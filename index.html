@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Text Toolkit Pro</title>
+
+<link rel="stylesheet" href="css/main.css">
+
+<link
+rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
+<script>
+    require.config({
+    paths:{
+        vs:"https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs"
+    }
+});
+</script>
+
+</head>
+
+<body>
+
+<div id="app">
+
+    <!-- TOP BAR -->
+
+    <header class="title-bar">
+
+        <div class="logo">
+
+            <i class="fa-solid fa-toolbox"></i>
+
+            <span>Text Toolkit Pro</span>
+
+        </div>
+
+        <div class="window-buttons">
+
+            <button id="themeBtn">
+
+                <i class="fa-solid fa-moon"></i>
+
+            </button>
+
+            <button>
+
+                <i class="fa-solid fa-gear"></i>
+
+            </button>
+
+            <button>
+
+                <i class="fa-solid fa-circle-question"></i>
+
+            </button>
+
+        </div>
+
+    </header>
+
+
+
+    <!-- RIBBON -->
+
+    <nav class="ribbon">
+
+        <button>File</button>
+
+        <button>Edit</button>
+
+        <button>Format</button>
+
+        <button>Search</button>
+
+        <button>Extract</button>
+
+        <button>JSON</button>
+
+        <button>SQL</button>
+
+        <button>HTML</button>
+
+        <button>Quiz</button>
+
+        <button>AI</button>
+
+        <button>Settings</button>
+
+    </nav>
+
+
+
+    <!-- TOOLBAR -->
+
+    <section class="toolbar">
+
+        <button>
+
+            <i class="fa-solid fa-folder-open"></i>
+
+            Open
+
+        </button>
+
+        <button>
+
+            <i class="fa-solid fa-floppy-disk"></i>
+
+            Save
+
+        </button>
+
+        <button>
+
+            <i class="fa-solid fa-download"></i>
+
+            Export
+
+        </button>
+
+        <button>
+
+            <i class="fa-solid fa-copy"></i>
+
+            Copy
+
+        </button>
+
+        <button>
+
+            <i class="fa-solid fa-scissors"></i>
+
+            Cut
+
+        </button>
+
+        <button>
+
+            <i class="fa-solid fa-paste"></i>
+
+            Paste
+
+        </button>
+
+    </section>
+
+<section class="toolbar">
+
+<button id="openBtn">
+<i class="fa-solid fa-folder-open"></i>
+Open
+</button>
+
+<button id="saveBtn">
+<i class="fa-solid fa-floppy-disk"></i>
+Save
+</button>
+
+<button id="downloadBtn">
+<i class="fa-solid fa-download"></i>
+Export
+</button>
+
+<button id="copyBtn">
+<i class="fa-solid fa-copy"></i>
+Copy
+</button>
+
+<button id="cutBtn">
+<i class="fa-solid fa-scissors"></i>
+Cut
+</button>
+
+<button id="pasteBtn">
+<i class="fa-solid fa-paste"></i>
+Paste
+</button>
+
+<input
+type="file"
+id="fileInput"
+hidden
+accept=".txt,.sql,.json,.html,.csv,.xml,.js,.css,.java,.php"
+/>
+
+</section>
+
+    <!-- MAIN -->
+
+    <main class="main-layout">
+
+        <!-- LEFT -->
+
+        <aside class="sidebar">
+
+            <h3>Tools</h3>
+
+            <ul>
+
+                <li>Formatting</li>
+
+                <li>Replace</li>
+
+                <li>Search</li>
+
+                <li>Duplicate</li>
+
+                <li>Extract</li>
+
+                <li>Programming</li>
+
+                <li>JSON</li>
+
+                <li>SQL</li>
+
+                <li>HTML</li>
+
+                <li>Translation</li>
+
+                <li>Quiz</li>
+
+                <li>AI</li>
+
+            </ul>
+
+        </aside>
+
+
+
+        <!-- CENTER -->
+
+        <section class="editor-panel">
+
+            <div class="editor-box">
+
+                <h2>INPUT</h2>
+
+               <div id="inputEditor"
+class="editor"></div>
+
+            </div>
+
+            <div class="editor-box">
+
+                <h2>REFERENCE</h2>
+
+              <div id="referenceEditor"
+class="editor"></div>
+
+            </div>
+
+            <div class="editor-box">
+
+                <h2>OUTPUT</h2>
+
+               <div id="outputEditor"
+class="editor"></div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- RIGHT -->
+
+        <aside class="stats-panel">
+
+            <h3>Statistics</h3>
+
+            <p>Words : <span id="words">0</span></p>
+
+            <p>Characters : <span id="chars">0</span></p>
+
+            <p>Lines : <span id="lines">0</span></p>
+
+            <p>Paragraphs : <span id="paras">0</span></p>
+
+            <p>Cursor : <span id="cursor">Ln1 Col1</span></p>
+
+        </aside>
+
+    </main>
+
+
+
+    <!-- STATUS BAR -->
+
+    <footer class="status-bar">
+
+        Ready |
+
+        UTF-8 |
+
+        Text Toolkit Pro v1.0
+
+    </footer>
+
+</div>
+
+<script src="js/app.js"></script>
+<script>
+
+var require={
+
+paths:{
+
+vs:"vendor/monaco/vs"
+
+}
+
+};
+
+</script>
+
+<script src="vendor/monaco/vs/loader.js"></script>
+
+<script src="js/editor.js"></script>
+
+<!--<script src="js/app.js"></script> -->
+
+</body>
+
+</html>
