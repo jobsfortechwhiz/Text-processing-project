@@ -1,134 +1,689 @@
 "use strict";
 
-let inputEditor;
-let referenceEditor;
-let outputEditor;
-const EditorManager = {
+/*=============================================================
+ TextToolkit Pro
+ Module : editorManager.js
+ Version : 2.0
+=============================================================*/
 
-    getInput() {
-        return inputEditor.getValue();
-    },
+window.TTP = window.TTP || {};
 
-    getReference() {
-        return referenceEditor.getValue();
-    },
+TTP.Editor = (() => {
 
-    getOutput() {
-        return outputEditor.getValue();
-    },
+    let inputEditor = null;
+    let outputEditor = null;
+    let referenceEditor = null;
 
-    setInput(text) {
-        inputEditor.setValue(text);
-    },
+    const config = {
 
-    setReference(text) {
-        referenceEditor.setValue(text);
-    },
+        theme: "vs-dark",
 
-    setOutput(text) {
-        outputEditor.setValue(text);
-    }
+        language: "plaintext",
 
-};
+        fontSize: 15,
 
-function inputText(){
+        wordWrap: "on",
 
-    return inputEditor.getValue();
+        automaticLayout: true,
 
-}
+        minimap: {
 
-function referenceText(){
+            enabled: true
 
-    return referenceEditor.getValue();
+        },
 
-}
+        roundedSelection: true,
 
-function outputText(){
+        smoothScrolling: true,
 
-    return outputEditor.getValue();
+        scrollBeyondLastLine: false,
 
-}
-const EditorManager = {
+        mouseWheelZoom: true,
 
-    init() {
+        cursorBlinking: "smooth",
 
-        require(["vs/editor/editor.main"], () => {
+        cursorSmoothCaretAnimation: "on",
 
-            inputEditor = this.createEditor(
-                "inputEditor",
-                "Input Text"
-            );
+        tabSize: 4,
 
-            referenceEditor = this.createEditor(
-                "referenceEditor",
-                "Reference Text"
-            );
+        insertSpaces: true,
 
-            outputEditor = this.createEditor(
-                "outputEditor",
-                ""
-            );
+        renderWhitespace: "selection",
 
-            this.bindEvents();
+        renderControlCharacters: false
 
-            App.init();
+    };
 
-        });
+    //-------------------------------------------------------
 
-    },
-
-    createEditor(id,value){
+    function createEditor(container) {
 
         return monaco.editor.create(
 
-            document.getElementById(id),
+            container,
 
             {
 
-                value:value,
+                value: "",
 
-                language:"plaintext",
+                language: config.language,
 
-                theme:"vs-dark",
+                theme: config.theme,
 
-                automaticLayout:true,
+                fontSize: config.fontSize,
 
-                fontSize:15,
+                wordWrap: config.wordWrap,
 
-                wordWrap:"on",
+                automaticLayout: config.automaticLayout,
 
-                roundedSelection:true,
+                minimap: config.minimap,
 
-                scrollBeyondLastLine:false,
+                roundedSelection: config.roundedSelection,
 
-                minimap:{
-                    enabled:true
-                }
+                smoothScrolling: config.smoothScrolling,
+
+                scrollBeyondLastLine: config.scrollBeyondLastLine,
+
+                mouseWheelZoom: config.mouseWheelZoom,
+
+                cursorBlinking: config.cursorBlinking,
+
+                cursorSmoothCaretAnimation:
+                    config.cursorSmoothCaretAnimation,
+
+                tabSize: config.tabSize,
+
+                insertSpaces: config.insertSpaces,
+
+                renderWhitespace:
+                    config.renderWhitespace,
+
+                renderControlCharacters:
+                    config.renderControlCharacters
 
             }
 
         );
 
-    },
+    }
 
-    bindEvents(){
+    //-------------------------------------------------------
 
-        inputEditor.onDidChangeModelContent(()=>{
+    function init() {
 
-            App.updateStatistics();
+        inputEditor = createEditor(
 
-            App.autoSave();
+            document.getElementById("inputEditor")
+
+        );
+
+        outputEditor = createEditor(
+
+            document.getElementById("outputEditor")
+
+        );
+
+        const ref = document.getElementById("referenceEditor");
+
+        if (ref) {
+
+            referenceEditor = createEditor(ref);
+
+        }
+
+        registerEvents();
+
+    }
+
+    //-------------------------------------------------------
+
+    function registerEvents() {
+
+        inputEditor.onDidChangeModelContent(() => {
+
+            if (TTP.Storage) {
+
+                TTP.Storage.autoSave();
+
+            }
+
+            if (TTP.Statistics) {
+
+                TTP.Statistics.update();
+
+            }
 
         });
 
     }
 
-};
+    //-------------------------------------------------------
 
-window.addEventListener(
+    function getInput() {
 
-"load",
+        return inputEditor.getValue();
 
-()=>EditorManager.init()
+    }
 
-);
+    //-------------------------------------------------------
+
+    function setInput(text) {
+
+        inputEditor.setValue(text || "");
+
+    }
+
+    //-------------------------------------------------------
+
+    function getOutput() {
+
+        return outputEditor.getValue();
+
+    }
+
+    //-------------------------------------------------------
+
+    function setOutput(text) {
+
+        outputEditor.setValue(text || "");
+
+    }
+    //-------------------------------------------------------
+    // Reference Editor
+    //-------------------------------------------------------
+
+    function getReference() {
+
+        if (!referenceEditor) return "";
+
+        return referenceEditor.getValue();
+
+    }
+
+    //-------------------------------------------------------
+
+    function setReference(text) {
+
+        if (!referenceEditor) return;
+
+        referenceEditor.setValue(text || "");
+
+    }
+
+    //-------------------------------------------------------
+    // Append Output
+    //-------------------------------------------------------
+
+    function appendOutput(text) {
+
+        outputEditor.setValue(
+
+            outputEditor.getValue() + text
+
+        );
+
+    }
+
+    //-------------------------------------------------------
+    // Clear Editors
+    //-------------------------------------------------------
+
+    function clearInput() {
+
+        inputEditor.setValue("");
+
+    }
+
+    //-------------------------------------------------------
+
+    function clearOutput() {
+
+        outputEditor.setValue("");
+
+    }
+
+    //-------------------------------------------------------
+
+    function clearReference() {
+
+        if(referenceEditor){
+
+            referenceEditor.setValue("");
+
+        }
+
+    }
+
+    //-------------------------------------------------------
+
+    function clearAll() {
+
+        clearInput();
+
+        clearOutput();
+
+        clearReference();
+
+    }
+
+    //-------------------------------------------------------
+    // Copy
+    //-------------------------------------------------------
+
+    function copyInputToOutput() {
+
+        setOutput(
+
+            getInput()
+
+        );
+
+    }
+
+    //-------------------------------------------------------
+
+    function copyOutputToInput() {
+
+        setInput(
+
+            getOutput()
+
+        );
+
+    }
+
+    //-------------------------------------------------------
+
+    function swapEditors() {
+
+        const temp = getInput();
+
+        setInput(
+
+            getOutput()
+
+        );
+
+        setOutput(temp);
+
+    }
+
+    //-------------------------------------------------------
+    // Focus
+    //-------------------------------------------------------
+
+    function focusInput() {
+
+        inputEditor.focus();
+
+    }
+
+    //-------------------------------------------------------
+
+    function focusOutput() {
+
+        outputEditor.focus();
+
+    }
+
+    //-------------------------------------------------------
+
+    function focusReference() {
+
+        if(referenceEditor){
+
+            referenceEditor.focus();
+
+        }
+
+    }
+
+    //-------------------------------------------------------
+    // Undo / Redo
+    //-------------------------------------------------------
+
+    function undoInput() {
+
+        inputEditor.trigger(
+
+            "keyboard",
+
+            "undo",
+
+            null
+
+        );
+
+    }
+
+    //-------------------------------------------------------
+
+    function redoInput() {
+
+        inputEditor.trigger(
+
+            "keyboard",
+
+            "redo",
+
+            null
+
+        );
+
+    }
+
+    //-------------------------------------------------------
+    // Themes
+    //-------------------------------------------------------
+
+    function setTheme(theme) {
+
+        config.theme = theme;
+
+        monaco.editor.setTheme(theme);
+
+    }
+
+    //-------------------------------------------------------
+
+    function getTheme() {
+
+        return config.theme;
+
+    }
+
+    //-------------------------------------------------------
+    // Language
+    //-------------------------------------------------------
+
+    function setLanguage(language) {
+
+        config.language = language;
+
+        monaco.editor.setModelLanguage(
+
+            inputEditor.getModel(),
+
+            language
+
+        );
+
+        monaco.editor.setModelLanguage(
+
+            outputEditor.getModel(),
+
+            language
+
+        );
+
+        if(referenceEditor){
+
+            monaco.editor.setModelLanguage(
+
+                referenceEditor.getModel(),
+
+                language
+
+            );
+
+        }
+
+    }
+
+    //-------------------------------------------------------
+
+    function getLanguage() {
+
+        return config.language;
+
+    }
+
+    //-------------------------------------------------------
+    // Font Size
+    //-------------------------------------------------------
+
+    function increaseFont() {
+
+        config.fontSize++;
+
+        updateOptions();
+
+    }
+
+    //-------------------------------------------------------
+
+    function decreaseFont() {
+
+        if(config.fontSize>8){
+
+            config.fontSize--;
+
+        }
+
+        updateOptions();
+
+    }
+
+    //-------------------------------------------------------
+
+    function updateOptions() {
+
+        inputEditor.updateOptions({
+
+            fontSize:config.fontSize
+
+        });
+
+        outputEditor.updateOptions({
+
+            fontSize:config.fontSize
+
+        });
+
+        if(referenceEditor){
+
+            referenceEditor.updateOptions({
+
+                fontSize:config.fontSize
+
+            });
+
+        }
+
+    }
+
+        //-------------------------------------------------------
+    // Layout
+    //-------------------------------------------------------
+
+    function layout() {
+
+        if (inputEditor) {
+
+            inputEditor.layout();
+
+        }
+
+        if (outputEditor) {
+
+            outputEditor.layout();
+
+        }
+
+        if (referenceEditor) {
+
+            referenceEditor.layout();
+
+        }
+
+    }
+
+    //-------------------------------------------------------
+    // Refresh
+    //-------------------------------------------------------
+
+    function refresh() {
+
+        layout();
+
+    }
+
+    //-------------------------------------------------------
+    // Fullscreen
+    //-------------------------------------------------------
+
+    function toggleFullscreen() {
+
+        const elem = document.documentElement;
+
+        if (!document.fullscreenElement) {
+
+            elem.requestFullscreen();
+
+        } else {
+
+            document.exitFullscreen();
+
+        }
+
+    }
+
+    //-------------------------------------------------------
+    // Get Editors
+    //-------------------------------------------------------
+
+    function getInputEditor() {
+
+        return inputEditor;
+
+    }
+
+    //-------------------------------------------------------
+
+    function getOutputEditor() {
+
+        return outputEditor;
+
+    }
+
+    //-------------------------------------------------------
+
+    function getReferenceEditor() {
+
+        return referenceEditor;
+
+    }
+
+    //-------------------------------------------------------
+    // Dispose
+    //-------------------------------------------------------
+
+    function dispose() {
+
+        if (inputEditor) {
+
+            inputEditor.dispose();
+
+        }
+
+        if (outputEditor) {
+
+            outputEditor.dispose();
+
+        }
+
+        if (referenceEditor) {
+
+            referenceEditor.dispose();
+
+        }
+
+    }
+
+    //-------------------------------------------------------
+    // Window Resize
+    //-------------------------------------------------------
+
+    window.addEventListener("resize", () => {
+
+        layout();
+
+    });
+
+    //-------------------------------------------------------
+    // Public API
+    //-------------------------------------------------------
+
+    return {
+
+        init,
+
+        refresh,
+
+        layout,
+
+        dispose,
+
+        toggleFullscreen,
+
+        getInput,
+
+        setInput,
+
+        getOutput,
+
+        setOutput,
+
+        getReference,
+
+        setReference,
+
+        appendOutput,
+
+        clearInput,
+
+        clearOutput,
+
+        clearReference,
+
+        clearAll,
+
+        copyInputToOutput,
+
+        copyOutputToInput,
+
+        swapEditors,
+
+        focusInput,
+
+        focusOutput,
+
+        focusReference,
+
+        undoInput,
+
+        redoInput,
+
+        increaseFont,
+
+        decreaseFont,
+
+        updateOptions,
+
+        setTheme,
+
+        getTheme,
+
+        setLanguage,
+
+        getLanguage,
+
+        getInputEditor,
+
+        getOutputEditor,
+
+        getReferenceEditor
+
+    };
+
+})();
