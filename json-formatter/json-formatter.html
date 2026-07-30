@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>JSON Formatter</title>
+
+    <link rel="stylesheet"
+          href="json-formatter.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+
+        <h1>JSON Formatter</h1>
+
+        <p>Format and beautify JSON instantly.</p>
+
+    </header>
+
+
+    <section class="editor">
+
+        <div class="panel">
+
+            <label for="inputJson">
+
+                Input JSON
+
+            </label>
+
+            <textarea
+                    id="inputJson"
+                    placeholder="Paste JSON here..."></textarea>
+
+        </div>
+
+
+        <div class="actions">
+
+            <button id="formatBtn">
+
+                Format
+
+            </button>
+
+            <button id="clearBtn">
+
+                Clear
+
+            </button>
+
+            <button id="copyBtn">
+
+                Copy
+
+            </button>
+
+            <button id="downloadBtn">
+
+                Download
+
+            </button>
+
+        </div>
+
+
+        <div class="panel">
+
+            <label for="outputJson">
+
+                Formatted Output
+
+            </label>
+
+            <textarea
+                    id="outputJson"
+                    readonly
+                    placeholder="Formatted JSON will appear here..."></textarea>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script src="json-formatter.js"></script>
+
+</body>
+
+</html>
