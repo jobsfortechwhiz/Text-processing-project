@@ -157,3 +157,13 @@ button:hover{
     }
 
 }
+
+.action-buttons{
+    display:flex;
+    gap:12px;
+    margin-top:20px;
+}
+
+.action-buttons button{
+    flex:1;
+}

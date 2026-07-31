@@ -32,14 +32,14 @@
 
         <div class="panel">
 
-            <label for="inputJson">
+            <label for="input">
 
                 Input JSON
 
             </label>
 
             <textarea
-                    id="inputJson"
+                    id="input"
                     placeholder="Paste JSON here..."></textarea>
 
         </div>
@@ -47,11 +47,17 @@
 
         <div class="actions">
 
-            <button id="formatBtn">
+          <div class="action-buttons">
 
-                Format
+    <button id="formatBtn">
+        Format
+    </button>
 
-            </button>
+    <button id="minifyBtn">
+        Minify
+    </button>
+
+</div>
 
             <button id="clearBtn">
 
@@ -76,14 +82,14 @@
 
         <div class="panel">
 
-            <label for="outputJson">
+            <label for="output">
 
                 Formatted Output
 
             </label>
 
             <textarea
-                    id="outputJson"
+                    id="output"
                     readonly
                     placeholder="Formatted JSON will appear here..."></textarea>
 

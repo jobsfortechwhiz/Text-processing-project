@@ -6,68 +6,89 @@ const clearBtn = document.getElementById("clearBtn");
 const copyBtn = document.getElementById("copyBtn");
 const downloadBtn = document.getElementById("downloadBtn");
 
-
+const API_BASE = "http://10.131.97.61:8080/api/v1/text/json";
 formatBtn.addEventListener("click", formatJson);
+
+
+document
+    .getElementById("minifyBtn")
+    .addEventListener(
+        "click",
+        minifyJson
+    );
 clearBtn.addEventListener("click", clearEditor);
 copyBtn.addEventListener("click", copyOutput);
 downloadBtn.addEventListener("click", downloadJson);
 
-async function formatJson() {
+async function callApi(endpoint){
 
-    const text = inputJson.value.trim();
+    const input = document
+        .getElementById("input")
+        .value;
 
-    if (text === "") {
+    const response = await fetch(
 
-        alert("Please enter JSON.");
+        `${API_BASE}/${endpoint}`,
 
-        return;
+        {
 
-    }
+            method:"POST",
 
-    try {
+            headers:{
+                "Content-Type":"application/json"
+            },
 
-        const response = await fetch(
-            "http://localhost:8080/api/v1/text/json/format",
-            {
+            body:JSON.stringify({
 
-                method: "POST",
+                content:input
 
-                headers: {
-
-                    "Content-Type": "application/json"
-
-                },
-
-                body: JSON.stringify({
-
-                    content: text,
-
-                    indent: 4
-
-                })
-
-            }
-        );
-
-        const result = await response.json();
-
-        if (!result.success) {
-
-            alert(result.message);
-
-            return;
+            })
 
         }
 
-        outputJson.value = result.data.formattedContent;
+    );
+
+    if(!response.ok){
+
+        throw new Error("Cannot connect to backend.");
 
     }
 
-    catch (error) {
+    return await response.json();
 
-        console.error(error);
+}
 
-        alert("Unable to connect to backend.");
+async function formatJson(){
+
+    try{
+
+        const result = await callApi("format");
+
+        document
+            .getElementById("output")
+            .value = result.data.formattedContent;
+
+    }catch(e){
+
+        alert(e.message);
+
+    }
+
+}
+
+async function minifyJson(){
+
+    try{
+
+        const result = await callApi("minify");
+
+        document
+            .getElementById("output")
+            .value = result.data.minifiedContent;
+
+    }catch(e){
+
+        alert(e.message);
 
     }
 
