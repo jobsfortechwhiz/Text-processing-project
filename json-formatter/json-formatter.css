@@ -179,3 +179,14 @@ button:hover{
     flex:1 1 150px;
 
 }
+
+.flex-container {
+  display: flex;
+  gap: 15px; /* Adds space between the two divs */
+}
+
+.box {
+  flex: 1; /* Makes both divs share the width equally */
+  background-color: lightblue;
+  padding: 20px;
+}

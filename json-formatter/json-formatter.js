@@ -1,6 +1,11 @@
 const inputJson = document.getElementById("input");
 const outputJson = document.getElementById("output");
 
+const input1 = document.getElementById("input1");
+const input2 = document.getElementById("input2");
+const output2 = document.getElementById("outputJson");
+
+
 const formatBtn=document.getElementById("formatBtn");
 const minifyBtn=document.getElementById("minifyBtn");
 const validateBtn=document.getElementById("validateBtn");
@@ -9,6 +14,11 @@ const unescapeBtn=document.getElementById("unescapeBtn");
 const clearBtn = document.getElementById("clearBtn");
 const copyBtn = document.getElementById("copyBtn");
 const downloadBtn = document.getElementById("downloadBtn");
+const sortKeysBtn = document.getElementById("sortKeysBtn");
+const flattenBtn =
+document.getElementById(
+"flattenBtn"
+);
 
 //const API_BASE = "http://10.131.97.61:8080/api/v1/text/json";
 const API_BASE = "http://127.0.0.1:8080/api/v1/text/json";
@@ -24,7 +34,135 @@ unescapeBtn.addEventListener("click",unescapeJson);
 clearBtn.addEventListener("click", clearEditor);
 copyBtn.addEventListener("click", copyOutput);
 downloadBtn.addEventListener("click", downloadJson);
+sortKeysBtn.addEventListener("click", sortKeysJson);
+flattenBtn.addEventListener(
+    "click",
+    flattenJson
+);
+const removeDuplicateBtn =
+    document.getElementById(
+        "removeDuplicateBtn"
+    );
+    removeDuplicateBtn.addEventListener(
 
+    "click",
+
+    removeDuplicateKeys
+
+);
+flattenBtn.addEventListener(
+
+"click",
+
+flattenJson
+
+);
+async function flattenJson()
+{
+    const result =
+        await callApi(
+            "flatten"
+        );
+
+    output.value =
+        result.data.flattenedContent;
+}
+const unflattenBtn =
+document.getElementById(
+"unflattenBtn"
+);
+
+unflattenBtn.addEventListener(
+"click",
+unflattenJson
+);
+
+async function unflattenJson()
+{
+    const result =
+        await callApi(
+            "unflatten"
+        );
+
+    output.value =
+        result.data.unflattenedContent;
+}
+
+const jsonToCsvBtn =
+document.getElementById(
+"jsonToCsvBtn"
+);
+
+jsonToCsvBtn.addEventListener(
+"click",
+jsonToCsv
+);
+
+async function jsonToCsv()
+{
+    const result =
+
+        await callApi(
+
+            "json-to-csv"
+
+        );
+
+    output.value =
+
+        result.data.csvContent;
+}
+
+const csvToJsonBtn =
+document.getElementById(
+"csvToJsonBtn"
+);
+
+csvToJsonBtn.addEventListener(
+"click",
+csvToJson
+);
+
+async function csvToJson()
+{
+    const result =
+
+        await callApi(
+
+            "csv-to-json"
+
+        );
+
+    output.value =
+
+        result.data.jsonContent;
+}
+async function removeDuplicateKeys()
+{
+    const result = await callApi(
+
+        "remove-duplicate-keys"
+    );
+
+    output.value =
+        result.data.cleanedContent;
+}
+async function flattenJson()
+{
+    const result =
+        await callApi("flatten");
+
+    output.value =
+        result.data.flattenedContent;
+}
+
+async function sortKeysJson() {
+
+    const result = await callApi("sort-keys");
+
+    document.getElementById("output").value =
+        result.data.sortedContent;
+}
 
 
 async function callApi(endpoint) {
@@ -214,4 +352,43 @@ function downloadJson() {
 
     URL.revokeObjectURL(url);
 
+}
+
+const diffBtn =
+document.getElementById("diffBtn");
+
+diffBtn.addEventListener(
+    "click",
+    diffJson
+);
+
+async function diffJson()
+{
+    const payload = {
+
+        leftContent:
+
+            input1.value,
+
+        rightContent:
+
+            input2.value
+
+    };
+
+    const result =
+        await callApi(
+            "diff",
+            payload
+        );
+
+    output2.value = JSON.stringify(
+
+        result.data.differences,
+
+        null,
+
+        4
+
+    );
 }
