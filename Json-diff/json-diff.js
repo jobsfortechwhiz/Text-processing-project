@@ -225,9 +225,9 @@ result.data.summary.join("\n\n");
 
 output2.value =
 JSON.stringify(
-result.data.mergedContent,
-null,
-4
+    JSON.parse(result.data.mergedContent),
+    null,
+    4
 );
 
 }

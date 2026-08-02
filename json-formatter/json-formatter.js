@@ -1,9 +1,7 @@
+document.addEventListener("DOMContentLoaded", () => {
+
 const inputJson = document.getElementById("input");
 const outputJson = document.getElementById("output");
-
-const input1 = document.getElementById("input1");
-const input2 = document.getElementById("input2");
-const output2 = document.getElementById("outputJson");
 
 
 const formatBtn=document.getElementById("formatBtn");
@@ -14,12 +12,12 @@ const unescapeBtn=document.getElementById("unescapeBtn");
 const clearBtn = document.getElementById("clearBtn");
 const copyBtn = document.getElementById("copyBtn");
 const downloadBtn = document.getElementById("downloadBtn");
-const sortKeysBtn = document.getElementById("sortKeysBtn");
+//const sortKeysBtn = document.getElementById("sortKeysBtn");
 const flattenBtn =
 document.getElementById(
 "flattenBtn"
 );
-
+const csvFile = document.getElementById("csvFile");
 //const API_BASE = "http://10.131.97.61:8080/api/v1/text/json";
 const API_BASE = "http://127.0.0.1:8080/api/v1/text/json";
 formatBtn.addEventListener("click",formatJson);
@@ -34,7 +32,7 @@ unescapeBtn.addEventListener("click",unescapeJson);
 clearBtn.addEventListener("click", clearEditor);
 copyBtn.addEventListener("click", copyOutput);
 downloadBtn.addEventListener("click", downloadJson);
-sortKeysBtn.addEventListener("click", sortKeysJson);
+//sortKeysBtn.addEventListener("click", sortKeysJson);
 flattenBtn.addEventListener(
     "click",
     flattenJson
@@ -111,6 +109,7 @@ async function jsonToCsv()
     output.value =
 
         result.data.csvContent;
+        renderCsvTable(result.data.csvContent);
 }
 
 const csvToJsonBtn =
@@ -136,6 +135,73 @@ async function csvToJson()
     output.value =
 
         result.data.jsonContent;
+}
+
+csvFile.addEventListener(
+
+"change",
+
+function(e)
+{
+
+    const file=e.target.files[0];
+
+    if(!file)return;
+
+    const reader=new FileReader();
+
+    reader.onload=function(ev)
+    {
+           console.log("CSV FILE CONTENT:");
+
+    console.log(e.target.result);
+       inputJson.value=ev.target.result;
+
+    };
+
+    reader.readAsText(file);
+
+});
+function renderCsvTable(csv)
+{
+    const rows = csv.trim().split(/\r?\n/);
+
+    if(rows.length===0)return;
+
+    const headers=rows[0].split(",");
+
+    let html="<table class='csv-table'>";
+
+    html+="<thead><tr>";
+
+    headers.forEach(h=>{
+
+        html+=`<th>${h}</th>`;
+
+    });
+
+    html+="</tr></thead>";
+
+    html+="<tbody>";
+
+    for(let i=1;i<rows.length;i++)
+    {
+        const cols=rows[i].split(",");
+
+        html+="<tr>";
+
+        cols.forEach(c=>{
+
+            html+=`<td>${c}</td>`;
+
+        });
+
+        html+="</tr>";
+    }
+
+    html+="</tbody></table>";
+
+    document.getElementById("csvTableContainer").innerHTML=html;
 }
 async function removeDuplicateKeys()
 {
@@ -354,6 +420,7 @@ function downloadJson() {
 
 }
 
+/*
 const diffBtn =
 document.getElementById("diffBtn");
 
@@ -392,3 +459,6 @@ async function diffJson()
 
     );
 }
+
+*/
+});
