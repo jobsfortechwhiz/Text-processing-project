@@ -22,6 +22,102 @@ document
 .getElementById("xmlToJsonBtn")
 .addEventListener("click",xmlToJson);
 
+jsonToYamlBtn.addEventListener(
+"click",
+jsonToYaml
+);
+
+yamlToJsonBtn.addEventListener(
+"click",
+yamlToJson
+);
+
+jsonToJavaBtn.addEventListener(
+"click",
+jsonToJava
+);
+
+javaToJsonBtn.addEventListener(
+
+    "click",
+
+    javaToJson
+
+);
+
+async function javaToJson(){
+
+    const res = await callApi(
+
+        "java-class-to-json",
+
+        {
+
+            content: inputJson.value
+
+        }
+
+    );
+
+    outputJson.value =
+
+        res.data.jsonContent;
+
+    currentDownloadType = "json";
+
+}
+
+
+async function jsonToYaml() {
+
+    const res = await callApi(
+        "json-to-yaml",
+        {
+            content: inputJson.value
+        }
+    );
+
+    outputJson.value =
+        res.data.yamlContent;
+
+}
+
+async function yamlToJson() {
+
+    const response = await callApi(
+
+        "yaml-to-json",
+
+        {
+            content: inputJson.value
+        }
+
+    );
+
+    console.log(response);
+
+    console.log(response.data);
+
+    console.log(response.data.jsonContent);
+
+    outputJson.value = response.data.jsonContent;
+
+}
+
+async function jsonToJava() {
+
+    const res = await callApi(
+        "json-to-java-class",
+        {
+            content: inputJson.value
+        }
+    );
+
+    outputJson.value =
+        res.data.javaCode;
+
+}
+
 async function jsonToXml(){
 
     const result =
