@@ -22,6 +22,22 @@ document
 .getElementById("xmlToJsonBtn")
 .addEventListener("click",xmlToJson);
 
+document
+.getElementById("jsonToAvroBtn")
+.addEventListener("click",jsonToAvro);
+
+document
+.getElementById("avroToJsonBtn")
+.addEventListener("click",avroToJson);
+
+document
+.getElementById("jsonToBase64Btn")
+.addEventListener("click",jsonToBase64);
+
+document
+.getElementById("Base64ToJsonBtn")
+.addEventListener("click",base64ToJson);
+
 jsonToYamlBtn.addEventListener(
 "click",
 jsonToYaml
@@ -44,6 +60,90 @@ javaToJsonBtn.addEventListener(
     javaToJson
 
 );
+
+async function avroToJson(){
+
+    const res = await callApi(
+
+        "avro-to-json",
+
+        {
+
+            content:inputJson.value
+
+        }
+
+    );
+
+    outputJson.value =
+
+        res.data.jsonContent;
+
+    currentDownloadType="json";
+
+}
+
+async function jsonToAvro(){
+
+    const res = await callApi(
+
+        "json-to-avro",
+
+        {
+
+            content:inputJson.value
+
+        }
+
+    );
+
+    outputJson.value =
+
+        res.data.schemaContent;
+
+    currentDownloadType="avsc";
+
+}
+
+async function base64ToJson(){
+
+    const res=await callApi(
+
+        "base64-to-json",
+
+        {
+            content:inputJson.value
+        }
+
+    );
+
+    outputJson.value=res.data.jsonContent;
+
+    currentDownloadType="json";
+
+}
+
+async function jsonToBase64(){
+
+    const res = await callApi(
+
+        "json-to-base64",
+
+        {
+
+            content: inputJson.value
+
+        }
+
+    );
+
+    outputJson.value =
+
+        res.data.Base64Content;
+
+    currentDownloadType = "txt";
+
+}
 
 async function javaToJson(){
 
