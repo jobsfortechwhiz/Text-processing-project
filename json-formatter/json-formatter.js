@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-
+let currentDownloadType = "txt";let text = "";
 const inputJson = document.getElementById("input");
 const outputJson = document.getElementById("output");
 
@@ -12,7 +12,7 @@ const unescapeBtn=document.getElementById("unescapeBtn");
 const clearBtn = document.getElementById("clearBtn");
 const copyBtn = document.getElementById("copyBtn");
 const downloadBtn = document.getElementById("downloadBtn");
-//const sortKeysBtn = document.getElementById("sortKeysBtn");
+const sortKeysBtn = document.getElementById("sortKeysBtn");
 const flattenBtn =
 document.getElementById(
 "flattenBtn"
@@ -32,7 +32,7 @@ unescapeBtn.addEventListener("click",unescapeJson);
 clearBtn.addEventListener("click", clearEditor);
 copyBtn.addEventListener("click", copyOutput);
 downloadBtn.addEventListener("click", downloadJson);
-//sortKeysBtn.addEventListener("click", sortKeysJson);
+sortKeysBtn.addEventListener("click", sortKeysJson);
 flattenBtn.addEventListener(
     "click",
     flattenJson
@@ -64,6 +64,8 @@ async function flattenJson()
 
     output.value =
         result.data.flattenedContent;
+
+        text= result.data.flattenedContent;
 }
 const unflattenBtn =
 document.getElementById(
@@ -84,6 +86,8 @@ async function unflattenJson()
 
     output.value =
         result.data.unflattenedContent;
+
+        text= result.data.unflattenedContent;
 }
 
 const jsonToCsvBtn =
@@ -107,9 +111,12 @@ async function jsonToCsv()
         );
 
     output.value =
-
         result.data.csvContent;
-        renderCsvTable(result.data.csvContent);
+        currentDownloadType = "csv";
+        lastCsvOutput =  result.data.csvContent;
+         text = lastCsvOutput;
+        renderCsvTable(lastCsvOutput);
+       
 }
 
 const csvToJsonBtn =
@@ -135,6 +142,8 @@ async function csvToJson()
     output.value =
 
         result.data.jsonContent;
+        currentDownloadType = "json";
+        text = result.data.jsonContent;
 }
 
 csvFile.addEventListener(
@@ -228,6 +237,8 @@ async function sortKeysJson() {
 
     document.getElementById("output").value =
         result.data.sortedContent;
+        
+        text =  result.data.sortedContent;
 }
 
 
@@ -283,6 +294,8 @@ async function formatJson(){
             .getElementById("output")
             .value = result.data.formattedContent;
 
+            text = result.data.formattedContent;
+
     }catch(e){
 
         alert(e.message);
@@ -301,6 +314,8 @@ async function minifyJson(){
             .getElementById("output")
             .value = result.data.minifiedContent;
 
+            text = result.data.minifiedContent;
+
     }catch(e){
 
         alert(e.message);
@@ -317,6 +332,8 @@ async function escapeJson(){
 
         output.value=result.data.escapedContent;
 
+        text = result.data.escapedContent;
+
     }else{
 
         alert(result.message);
@@ -332,6 +349,7 @@ async function unescapeJson(){
     if(result.success){
 
         output.value=result.data.unescapedContent;
+          text = result.data.unescapedContent;
 
     }else{
 
@@ -386,7 +404,9 @@ async function copyOutput() {
 
 function downloadJson() {
 
-    if (outputJson.value === "") {
+  //  const text = outputJson.value.trim();
+
+    if (!text) {
 
         alert("Nothing to download.");
 
@@ -394,16 +414,30 @@ function downloadJson() {
 
     }
 
+    let filename = "output.txt";
+
+   // let mime = "text/plain";
+   let mime = "application/json";
+
+    if (currentDownloadType === "json") {
+
+        filename = "output.json";
+        mime = "application/json";
+
+    }
+
+    else if (currentDownloadType === "csv") {
+
+        filename = "output.csv";
+        mime = "text/csv";
+
+    }
+
     const blob = new Blob(
-
-        [outputJson.value],
-
+        [text],
         {
-
-            type: "application/json"
-
+            type: mime
         }
-
     );
 
     const url = URL.createObjectURL(blob);
@@ -412,53 +446,16 @@ function downloadJson() {
 
     a.href = url;
 
-    a.download = "formatted.json";
+    a.download = filename;
+
+    document.body.appendChild(a);
 
     a.click();
+
+    document.body.removeChild(a);
 
     URL.revokeObjectURL(url);
 
 }
 
-/*
-const diffBtn =
-document.getElementById("diffBtn");
-
-diffBtn.addEventListener(
-    "click",
-    diffJson
-);
-
-async function diffJson()
-{
-    const payload = {
-
-        leftContent:
-
-            input1.value,
-
-        rightContent:
-
-            input2.value
-
-    };
-
-    const result =
-        await callApi(
-            "diff",
-            payload
-        );
-
-    output2.value = JSON.stringify(
-
-        result.data.differences,
-
-        null,
-
-        4
-
-    );
-}
-
-*/
 });

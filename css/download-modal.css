@@ -1,0 +1,255 @@
+.download-modal{
+
+    position:fixed;
+
+    inset:0;
+
+    background:rgba(0,0,0,.55);
+
+    display:none;
+
+    justify-content:center;
+
+    align-items:center;
+
+    z-index:9999;
+
+    backdrop-filter:blur(4px);
+
+}
+
+.download-modal.show{
+
+    display:flex;
+
+}
+
+.download-box{
+
+    width:620px;
+
+    max-width:92%;
+
+    background:#ffffff;
+
+    border-radius:18px;
+
+    padding:28px;
+
+    box-shadow:0 20px 60px rgba(0,0,0,.25);
+
+    animation:popup .25s ease;
+
+}
+
+@keyframes popup{
+
+    from{
+
+        opacity:0;
+
+        transform:scale(.92);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:scale(1);
+
+    }
+
+}
+
+.download-box h3{
+
+    margin:0 0 20px;
+
+    font-size:24px;
+
+    color:#1f2937;
+
+    text-align:center;
+
+}
+
+#downloadFileName{
+
+    width:100%;
+
+    padding:12px 15px;
+
+    border:1px solid #d1d5db;
+
+    border-radius:10px;
+
+    font-size:15px;
+
+    margin-bottom:18px;
+
+    outline:none;
+
+}
+
+#downloadFileName:focus{
+
+    border-color:#2563eb;
+
+    box-shadow:0 0 0 3px rgba(37,99,235,.15);
+
+}
+
+#downloadFormats{
+
+    display:grid;
+
+    grid-template-columns:repeat(4,1fr);
+
+    gap:12px;
+
+    margin-bottom:22px;
+
+}
+
+.download-format{
+
+    border:none;
+
+    border-radius:12px;
+
+    padding:15px;
+
+    font-size:15px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    background:#eef2ff;
+
+    color:#1e3a8a;
+
+    transition:.25s;
+
+}
+
+.download-format:hover{
+
+    transform:translateY(-2px);
+
+    background:#dbeafe;
+
+}
+
+.download-format.active{
+
+    background:#2563eb;
+
+    color:#fff;
+
+}
+
+.download-format:disabled{
+
+    opacity:.35;
+
+    cursor:not-allowed;
+
+}
+
+.download-actions{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-top:15px;
+
+}
+
+.download-actions label{
+
+    font-size:14px;
+
+    color:#444;
+
+}
+
+.download-actions button{
+
+    padding:10px 22px;
+
+    border:none;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+    font-weight:600;
+
+}
+
+#downloadCancel{
+
+    background:#ef4444;
+
+    color:white;
+
+}
+
+#downloadConfirm{
+
+    background:#2563eb;
+
+    color:white;
+
+}
+
+#downloadCancel:hover{
+
+    background:#dc2626;
+
+}
+
+#downloadConfirm:hover{
+
+    background:#1d4ed8;
+
+}
+
+.download-modal.show{
+
+display:flex;
+
+}
+
+.download-box{
+
+background:#fff;
+
+padding:20px;
+
+border-radius:10px;
+
+width:420px;
+
+}
+
+.download-format{
+
+margin:5px;
+
+padding:8px 12px;
+
+}
+
+.download-format.active{
+
+background:#007bff;
+
+color:#fff;
+
+}

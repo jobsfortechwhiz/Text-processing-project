@@ -146,7 +146,66 @@ CSV → JSON
     </section>
 
 </div>
+<div id="downloadModal" class="modal">
 
+    <div class="modal-content">
+
+        <h2>Download Output</h2>
+
+        <label>File Name</label>
+
+        <input
+            id="downloadFileName"
+            type="text"
+            value="output">
+
+        <label>File Format</label>
+
+        <div class="download-grid">
+
+            <button class="download-type" data-type="json">
+                JSON
+            </button>
+
+            <button class="download-type" data-type="csv">
+                CSV
+            </button>
+
+            <button class="download-type" data-type="txt">
+                TXT
+            </button>
+
+            <button class="download-type" data-type="pdf">
+                PDF
+            </button>
+
+            <button class="download-type" data-type="docx">
+                Word
+            </button>
+
+            <button class="download-type" data-type="xml">
+                XML
+            </button>
+
+            <button class="download-type" data-type="yaml">
+                YAML
+            </button>
+
+            <button class="download-type" data-type="xlsx">
+                Excel
+            </button>
+
+        </div>
+
+        <button id="confirmDownload">
+
+            Download
+
+        </button>
+
+    </div>
+
+</div>
 <script src="json-formatter.js"></script>
 
 </body>
