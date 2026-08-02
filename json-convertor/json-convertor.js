@@ -14,6 +14,35 @@ const API_BASE = "http://127.0.0.1:8080/api/v1/text/json";
 clearBtn.addEventListener("click", clearEditor);
 copyBtn.addEventListener("click", copyOutput);
 //downloadBtn.addEventListener("click", downloadJson);
+document
+.getElementById("jsonToXmlBtn")
+.addEventListener("click",jsonToXml);
+
+document
+.getElementById("xmlToJsonBtn")
+.addEventListener("click",xmlToJson);
+
+async function jsonToXml(){
+
+    const result =
+        await callApi("json-to-xml");
+
+    output.value =
+        result.data.xmlContent;
+
+    currentDownloadType="xml";
+}
+
+async function xmlToJson(){
+
+    const result =
+        await callApi("xml-to-json");
+
+    output.value =
+        result.data.jsonContent;
+
+    currentDownloadType="json";
+}
 
 downloadBtn.addEventListener("click", () => {
 
