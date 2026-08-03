@@ -35,8 +35,16 @@ document
 .addEventListener("click",jsonToBase64);
 
 document
+.getElementById("jsonToSql")
+.addEventListener("click",jsonToSql);
+
+document
 .getElementById("Base64ToJsonBtn")
 .addEventListener("click",base64ToJson);
+
+document
+.getElementById("sqlToJsonBtn")
+.addEventListener("click",sqlToJson);
 
 jsonToYamlBtn.addEventListener(
 "click",
@@ -60,6 +68,49 @@ javaToJsonBtn.addEventListener(
     javaToJson
 
 );
+
+async function sqlToJson(){
+
+    const res = await callApi(
+
+        "sql-to-json",
+
+        {
+
+            content:inputJson.value
+
+        }
+
+    );
+alert(JSON.stringify(res.errors));
+    outputJson.value =
+
+        res.data.jsonContent;
+
+    currentDownloadType = "json";
+
+}
+
+async function jsonToSql(){
+
+    const res = await callApi(
+
+        "json-to-sql",
+
+        {
+
+            content:inputJson.value
+
+        }
+
+    );
+
+    outputJson.value =
+        res.data.sqlContent;
+
+    currentDownloadType="sql";
+
+}
 
 async function avroToJson(){
 
