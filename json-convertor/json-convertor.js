@@ -69,6 +69,14 @@ javaToJsonBtn.addEventListener(
 
 );
 
+document
+.getElementById("jsonToProperties")
+.addEventListener("click",jsonToProperties);
+
+document
+.getElementById("propertiesToJsonBtn")
+.addEventListener("click",propertiesToJson);
+
 async function sqlToJson(){
 
     const res = await callApi(
@@ -88,6 +96,50 @@ alert(JSON.stringify(res.errors));
         res.data.jsonContent;
 
     currentDownloadType = "json";
+
+}
+
+async function jsonToProperties(){
+
+    const res = await callApi(
+
+        "json-to-properties",
+
+        {
+
+            content:inputJson.value
+
+        }
+
+    );
+
+    outputJson.value =
+
+        res.data.propertiesContent;
+
+    currentDownloadType="properties";
+
+}
+
+async function propertiesToJson(){
+
+    const res = await callApi(
+
+        "properties-to-json",
+
+        {
+
+            content:inputJson.value
+
+        }
+
+    );
+
+    outputJson.value =
+
+        res.data.jsonContent;
+
+    currentDownloadType="json";
 
 }
 
