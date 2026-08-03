@@ -77,6 +77,52 @@ document
 .getElementById("propertiesToJsonBtn")
 .addEventListener("click",propertiesToJson);
 
+document
+    .getElementById("btn-json-to-ini")
+    .addEventListener(
+        "click",
+        jsonToIni
+    );
+
+document
+    .getElementById("btn-ini-to-json")
+    .addEventListener(
+        "click",
+        iniToJson
+    );
+
+async function jsonToIni(){
+
+    const result = await callApi(
+
+        "json-to-ini",
+
+       inputJson.value,
+
+        "iniContent"
+
+    );
+
+     outputJson.value = result.data.iniContent;
+
+}
+
+async function iniToJson() {
+
+    const result = await callApi(
+
+        "ini-to-json",
+
+       inputJson.value,
+
+        "jsonContent"
+
+    );
+
+    outputJson.value = result.data.jsonContent;
+
+}
+
 async function sqlToJson(){
 
     const res = await callApi(

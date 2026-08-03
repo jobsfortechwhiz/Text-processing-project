@@ -2,9 +2,20 @@ let inputEditor;
 let referenceEditor;
 let outputEditor;
 
+console.log("editor.js loaded");
+console.log(document.readyState);
+console.log(document.getElementById("inputEditor"));
+
+require.config({
+    paths: {
+        vs: "../vendor/monaco/vs"
+    }
+});
+
+document.addEventListener("DOMContentLoaded", function () {
 require(["vs/editor/editor.main"],()=>{
 
-inputEditor=
+window.inputEditor=
 
 monaco.editor.create(
 
@@ -34,7 +45,7 @@ scrollBeyondLastLine:false
 
 );
 
-referenceEditor=
+window.referenceEditor=
 
 monaco.editor.create(
 
@@ -62,7 +73,7 @@ wordWrap:"on"
 
 );
 
-outputEditor=
+window.outputEditor=
 
 monaco.editor.create(
 
@@ -146,5 +157,7 @@ lang
 monaco.editor.setTheme("vs-dark");
 monaco.editor.setTheme("vs");
 monaco.editor.setTheme("hc-black");
+
+});
 
 });
