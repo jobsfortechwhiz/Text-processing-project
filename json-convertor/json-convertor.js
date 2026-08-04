@@ -91,6 +91,249 @@ document
         iniToJson
     );
 
+    document
+.getElementById("btn-json-to-hcl")
+.addEventListener(
+    "click",
+    jsonToHcl
+);
+
+document
+.getElementById("btn-hcl-to-json")
+.addEventListener(
+    "click",
+    hclToJson
+);
+
+document
+.getElementById("btn-json-to-graphql")
+.addEventListener(
+    "click",
+    jsonToGraphql
+);
+
+document
+.getElementById("btn-graphql-to-json")
+.addEventListener(
+    "click",
+    graphqlToJson
+);
+
+document
+.getElementById("btn-json-to-excel")
+.addEventListener(
+    "click",
+    jsonToExcel
+);
+
+document
+.getElementById("btn-excel-to-json")
+.addEventListener(
+    "click",
+    excelToJson
+);
+
+async function excelToJson(){
+
+    const file=
+
+        document
+        .getElementById("csvFile")
+        .files[0];
+
+    if(!file){
+
+        alert("Choose an Excel file.");
+
+        return;
+
+    }
+
+    const formData=new FormData();
+
+    formData.append(
+
+        "file",
+
+        file
+
+    );
+
+    const response=await fetch(
+
+        `${API_BASE}/excel-to-json`,
+
+        {
+
+            method:"POST",
+
+            body:formData
+
+        }
+
+    );
+
+    const result=await response.json();
+
+    if(!response.ok){
+
+        throw new Error(
+
+            result.message
+
+        );
+
+    }
+
+    outputJson.value=
+
+        result.data.jsonContent;
+
+}
+
+async function jsonToExcel(){
+
+    const res = await callApi(
+
+        "json-to-excel",
+
+        {
+
+            content: inputJson.value
+
+        }
+
+    );
+
+    const base64 =
+
+        res.data.excelContent;
+
+    const binary = atob(base64);
+
+    const bytes = new Uint8Array(binary.length);
+
+    for(let i=0;i<binary.length;i++){
+
+        bytes[i] =
+
+            binary.charCodeAt(i);
+
+    }
+
+    const blob = new Blob(
+
+        [bytes],
+
+        {
+
+            type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+        }
+
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+
+    a.download = "output.xlsx";
+
+    a.click();
+
+    URL.revokeObjectURL(url);
+
+}
+
+async function graphqlToJson(){
+
+    const res=await callApi(
+
+        "graphql-to-json",
+
+        {
+
+            content:inputJson.value
+
+        }
+
+    );
+
+    outputJson.value=
+
+        res.data.jsonContent;
+
+    currentDownloadType="json";
+
+}   
+
+async function jsonToGraphql(){
+
+    const res = await callApi(
+
+        "json-to-graphql",
+
+        {
+
+            content:inputJson.value
+
+        }
+
+    );
+
+    outputJson.value =
+
+        res.data.graphqlContent;
+
+    currentDownloadType = "graphql";
+
+}
+async function hclToJson(){
+
+    const res = await callApi(
+
+        "hcl-to-json",
+
+        {
+
+            content:inputJson.value
+
+        }
+
+    );
+
+    outputJson.value =
+
+        res.data.jsonContent;
+
+    currentDownloadType = "json";
+
+}
+
+async function jsonToHcl(){
+
+    const res = await callApi(
+
+        "json-to-hcl",
+
+        {
+
+            content:inputJson.value
+
+        }
+
+    );
+
+    outputJson.value =
+
+        res.data.hclContent;
+
+    currentDownloadType = "hcl";
+
+}
+
 async function jsonToIni(){
 
     const result = await callApi(
