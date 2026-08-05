@@ -191,47 +191,41 @@ async function excelToJson(){
 
 }
 
-async function jsonToExcel(){
+async function jsonToExcel() {
 
-    const res = await callApi(
+    const response = await fetch(
 
-        "json-to-excel",
+        `${API_BASE}/json-to-excel`,
 
         {
 
-            content: inputJson.value
+            method: "POST",
+
+            headers: {
+
+                "Content-Type": "application/json"
+
+            },
+
+            body: JSON.stringify({
+
+                content: inputJson.value
+
+            })
 
         }
 
     );
 
-    const base64 =
+    if (!response.ok) {
 
-        res.data.excelContent;
+        alert("Excel conversion failed.");
 
-    const binary = atob(base64);
-
-    const bytes = new Uint8Array(binary.length);
-
-    for(let i=0;i<binary.length;i++){
-
-        bytes[i] =
-
-            binary.charCodeAt(i);
+        return;
 
     }
 
-    const blob = new Blob(
-
-        [bytes],
-
-        {
-
-            type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-
-        }
-
-    );
+    const blob = await response.blob();
 
     const url = URL.createObjectURL(blob);
 
@@ -239,9 +233,13 @@ async function jsonToExcel(){
 
     a.href = url;
 
-    a.download = "output.xlsx";
+    a.download = "output_excel.zip";
+
+    document.body.appendChild(a);
 
     a.click();
+
+    a.remove();
 
     URL.revokeObjectURL(url);
 
@@ -699,20 +697,57 @@ jsonToCsv
 
 async function jsonToCsv()
 {
-    const result =
+    const input = inputJson.value;
 
-        await callApi(
+    const response = await fetch(
 
-            "json-to-csv"
+        `${API_BASE}/json-to-csv`,
 
-        );
+        {
 
-    output.value =
-        result.data.csvContent;
-        currentDownloadType = "csv";
-        lastCsvOutput =  result.data.csvContent;
-        renderCsvTable(lastCsvOutput);
-       
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify({
+
+                content:input
+
+            })
+
+        }
+
+    );
+
+    if(!response.ok)
+    {
+        alert("CSV conversion failed.");
+        return;
+    }
+
+    const blob =
+        await response.blob();
+
+    const url =
+        URL.createObjectURL(blob);
+
+    const a =
+        document.createElement("a");
+
+    a.href = url;
+
+    a.download = "output_csv.zip";
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    a.remove();
+
+    URL.revokeObjectURL(url);
+
 }
 
 const csvToJsonBtn =
