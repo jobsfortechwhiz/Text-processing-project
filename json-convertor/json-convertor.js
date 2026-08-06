@@ -695,6 +695,195 @@ jsonToCsvBtn.addEventListener(
 jsonToCsv
 );
 
+document.getElementById(
+"jsonToTsvBtn"
+).addEventListener(
+"click",
+jsonToTsv
+);
+
+document.getElementById(
+"jsonToMarkdownBtn"
+).addEventListener(
+"click",
+jsonToMarkdown
+);
+
+document.getElementById(
+"jsonToHtmlBtn"
+).addEventListener(
+"click",
+jsonToHtml
+);
+
+async function jsonToHtml()
+{
+    const input = inputJson.value;
+
+    const response = await fetch(
+
+        `${API_BASE}/json-to-html`,
+
+        {
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify({
+
+                content:input
+
+            })
+
+        }
+
+    );
+
+    if(!response.ok)
+    {
+        alert("Html conversion failed.");
+        return;
+    }
+
+    const blob =
+        await response.blob();
+
+    const url =
+        URL.createObjectURL(blob);
+
+    const a =
+        document.createElement("a");
+
+    a.href = url;
+
+   a.download =
+"output_html.zip";
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    a.remove();
+
+    URL.revokeObjectURL(url);
+
+}
+
+async function jsonToMarkdown()
+{
+    const input = inputJson.value;
+
+    const response = await fetch(
+
+        `${API_BASE}/json-to-markdown`,
+
+        {
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify({
+
+                content:input
+
+            })
+
+        }
+
+    );
+
+    if(!response.ok)
+    {
+        alert("Markdown conversion failed.");
+        return;
+    }
+
+    const blob =
+        await response.blob();
+
+    const url =
+        URL.createObjectURL(blob);
+
+    const a =
+        document.createElement("a");
+
+    a.href = url;
+
+   a.download =
+"output_md.zip";
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    a.remove();
+
+    URL.revokeObjectURL(url);
+
+}
+
+async function jsonToTsv()
+{
+    const input = inputJson.value;
+
+    const response = await fetch(
+
+        `${API_BASE}/json-to-tsv`,
+
+        {
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify({
+
+                content:input
+
+            })
+
+        }
+
+    );
+
+    if(!response.ok)
+    {
+        alert("TSV conversion failed.");
+        return;
+    }
+
+    const blob =
+        await response.blob();
+
+    const url =
+        URL.createObjectURL(blob);
+
+    const a =
+        document.createElement("a");
+
+    a.href = url;
+
+   a.download =
+"output_tsv.zip";
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    a.remove();
+
+    URL.revokeObjectURL(url);
+
+}
+
 async function jsonToCsv()
 {
     const input = inputJson.value;
