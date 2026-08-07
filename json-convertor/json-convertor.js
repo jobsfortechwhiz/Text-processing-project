@@ -710,11 +710,253 @@ jsonToMarkdown
 );
 
 document.getElementById(
+"MarkdownTojsonBtn"
+).addEventListener(
+"click",
+MarkdownToJson
+);
+document.getElementById(
+"HtmlTojsonBtn"
+).addEventListener(
+"click",
+HtmlToJson
+
+);
+
+document.getElementById(
 "jsonToHtmlBtn"
 ).addEventListener(
 "click",
 jsonToHtml
 );
+
+document.getElementById(
+    "TsvTojsonBtn"
+).addEventListener(
+    "click",
+    TsvToJson
+);
+
+async function HtmlToJson()
+{
+
+    const result =
+
+        await callApi(
+
+            "html-to-json"
+
+        );
+
+
+       output.value = result.jsonContent;
+
+    currentDownloadType =
+
+        "json";
+
+}
+
+
+async function MarkdownToJson()
+{
+
+    const result =
+
+        await callApi(
+
+            "markdown-to-json"
+
+        );
+
+     output.value = result.jsonContent;
+
+    currentDownloadType =
+
+        "json";
+
+}
+
+async function TsvToJson()
+{
+    try {
+
+        const result =
+            await callApi(
+                "tsv-to-json"
+            );
+
+        console.log(
+            "TSV result:",
+            result
+        );
+
+        if (!result.success) {
+
+            console.log(
+                "errors:",
+                result.errors
+            );
+
+            alert(
+                (result.errors || []).join("\n")
+            );
+
+            return;
+        }
+
+        output.value =
+            result.json;
+
+        currentDownloadType =
+            "json";
+
+    }
+    catch (error) {
+
+        console.error(
+            "TSV to JSON failed:",
+            error
+        );
+
+        alert(
+            error.message ||
+            "TSV to JSON conversion failed."
+        );
+    }
+}
+
+
+
+
+
+
+/*
+async function TsvTojson() 
+
+{
+
+    const file =
+
+        document.getElementById(
+            "csvFile"
+        ).files[0];
+
+    if (!file) {
+
+        alert("Choose a TSV file.");
+
+        return;
+
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = async function (e)
+    {
+
+        const formData = new FormData();
+
+        formData.append(
+
+            "content",
+
+            e.target.result
+
+        );
+
+        try
+        {
+
+            const response =
+
+                await fetch(
+
+                    API_BASE +
+
+                    "/tsv-to-json",
+
+                    {
+
+                        method: "POST",
+
+                        body: formData
+
+                    }
+
+                );
+
+            const result =
+
+                await response.json();
+
+            if (!result.success)
+            {
+
+                alert(
+
+                    result.errors.join("\n")
+
+                );
+
+                return;
+
+            }
+
+            downloadFile(
+
+                result.json,
+
+                "output.json",
+
+                "application/json"
+
+            );
+
+        }
+        catch(error)
+        {
+
+            console.error(error);
+
+            alert(
+
+                "Conversion failed."
+
+            );
+
+        }
+
+    };
+
+    reader.readAsText(file);
+
+}
+    */
+  
+/*
+
+async function TsvTojson()
+{
+
+    const result =
+
+        await callApi(
+
+            "tsv-to-json"
+
+        );
+
+    output.value =
+
+        result.data.jsonContent;
+
+    currentDownloadType =
+
+        "json";
+
+}
+ */
 
 async function jsonToHtml()
 {
