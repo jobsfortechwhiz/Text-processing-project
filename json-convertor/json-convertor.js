@@ -5,7 +5,11 @@ const outputJson = document.getElementById("output");
 
 const clearBtn = document.getElementById("clearBtn");
 const copyBtn = document.getElementById("copyBtn");
-const downloadBtn = document.getElementById("downloadBtn");
+var downloadBtn = document.getElementById("downloadBtn");
+
+const clearBtn2 = document.getElementById("clearBtn2");
+const copyBtn2 = document.getElementById("copyBtn2");
+ downloadBtn = document.getElementById("downloadBtn2");
 
 const csvFile = document.getElementById("csvFile");
 //const API_BASE = "http://10.131.97.61:8080/api/v1/text/json";
@@ -16,6 +20,11 @@ window.bsonToJson = bsonToJson;
 clearBtn.addEventListener("click", clearEditor);
 copyBtn.addEventListener("click", copyOutput);
 //downloadBtn.addEventListener("click", downloadJson);
+
+clearBtn2.addEventListener("click", clearEditor);
+copyBtn2.addEventListener("click", copyOutput);
+
+
 document
 .getElementById("jsonToXmlBtn")
 .addEventListener("click",jsonToXml);
@@ -1270,138 +1279,172 @@ function downloadJson(){
 
 }
 
+document.addEventListener("DOMContentLoaded", function () {
+
+    const jsonToBsonBtn =
+        document.getElementById("jsonToBsonBtn");
+
+    const bsonToJsonBtn =
+        document.getElementById("bsonToJsonBtn");
+
+
+    if (jsonToBsonBtn) {
+
+        jsonToBsonBtn.addEventListener(
+            "click",
+            jsonToBson
+        );
+
+    }
+
+
+    if (bsonToJsonBtn) {
+
+        bsonToJsonBtn.addEventListener(
+            "click",
+            bsonToJson
+        );
+
+    }
+
+});
+
 async function bsonToJson() {
-
-    const file = document.getElementById("csvFile")?.files[0];
-    const text = document.getElementById("input")?.value.trim();
-
-    const formData = new FormData();
-
-    if (file) {
-
-        formData.append("file", file);
-
-    } else if (text !== "") {
-
-        formData.append("content", text);
-
-    } else {
-
-        alert("Please enter BSON content or select a BSON file.");
-        return;
-
-    }
-
-    const result = await callBsonApi(
-        "bson-to-json",
-        formData
-    );
-
-    if (!result.success) {
-
-        alert((result.errors || []).join("\n"));
-        return;
-
-    }
-
-    output.value = result.data?.jsonContent ?? result.jsonContent ?? "";
-
-    currentDownloadType = "json";
-}
-/*
-async function jsonToBson() {
 
     const file =
         document.getElementById("csvFile")?.files[0];
 
-    const text =
-        document.getElementById("input")?.value.trim();
+    if (!file) {
 
-    const formData = new FormData();
-
-    if (file) {
-
-        formData.append("file", file);
-
-        console.log("JSON FILE SENT TO BSON:");
-        console.log(file.name);
-
-    } else if (text !== "") {
-
-        formData.append("content", text);
-
-        console.log("JSON TEXT SENT TO BSON:");
-        console.log(text);
-
-    } else {
-
-        alert(
-            "Please enter JSON content or select a JSON file."
-        );
+        alert("Please select a BSON file.");
 
         return;
     }
 
+    const formData =
+        new FormData();
+
+    formData.append(
+        "file",
+        file
+    );
+
+    console.log(
+        "BSON FILE:",
+        file.name,
+        file.size
+    );
+
     const result =
         await callBsonApi(
-            "json-to-bson",
+            "bson-to-json",
             formData
         );
 
     if (!result.success) {
 
         alert(
-            (result.errors || []).join("\n")
+            (result.errors || []).join("\n") ||
+            "BSON to JSON conversion failed."
         );
 
         return;
     }
 
-    currentDownloadType = "bson";
+    console.log(
+        "JSON RECEIVED FROM BSON:"
+    );
 
-    if (result.data?.bsonBase64) {
+    console.log(
+        result.jsonContent
+    );
 
-        const binary =
-            atob(result.data.bsonBase64);
+    /*
+     * Put converted JSON into
+     * the SAME textarea used by
+     * your other converters.
+     */
+    const textarea =
+        document.getElementById("input");
 
-        const bytes =
-            new Uint8Array(binary.length);
+    if (!textarea) {
 
-        for (
-            let i = 0;
-            i < binary.length;
-            i++
-        ) {
+        console.error(
+            'Textarea with id="input" was not found.'
+        );
 
-            bytes[i] =
-                binary.charCodeAt(i);
+        alert(
+            'Output textarea with id="input" was not found.'
+        );
 
-        }
+        return;
+    }
 
-        const blob =
-            new Blob(
-                [bytes],
-                {
-                    type:
-                        "application/octet-stream"
-                }
-            );
+      const output =
+        document.getElementById("output");
 
-        const url =
-            URL.createObjectURL(blob);
+    if (!output) {
+
+        console.error(
+            'Textarea with id="output" not found.'
+        );
+
+        return;
+    }
+
+    output.value =
+        result.jsonContent || "";
+
+    output.dispatchEvent(
+        new Event("input", {
+            bubbles: true
+        })
+    );
+
+    console.log(
+        "JSON successfully written to textarea."
+    );
+
+     /*
+     * =====================================
+     * 2. DOWNLOAD JSON FILE
+     * =====================================
+     */
+
+    const jsonBlob =
+        new Blob(
+            [
+                result.jsonContent || ""
+            ],
+            {
+                type: "application/json;charset=utf-8"
+            }
+        );
+
+    const url =
+        URL.createObjectURL(jsonBlob);
 
         const a =
-            document.createElement("a");
+        document.createElement("a");
 
-        a.href = url;
-        a.download = "output.bson";
+    a.href = url;
 
-        a.click();
+    a.download =
+        "output.json";
 
-        URL.revokeObjectURL(url);
-    }
+    document.body.appendChild(a);
+
+    a.click();
+
+    a.remove();
+
+    URL.revokeObjectURL(url);
+
+    console.log(
+        "JSON output displayed and downloaded."
+    );
 }
-*/
+
 
 async function jsonToBson() {
 
@@ -1412,16 +1455,9 @@ async function jsonToBson() {
 
     if (file) {
 
-        console.log("JSON → BSON: FILE");
-        console.log(file.name);
-
         formData.append("file", file);
 
     } else if (text !== "") {
-
-        console.log("JSON → BSON: TEXTAREA");
-        console.log("TEXT RECEIVED BY FRONTEND:");
-        console.log(text);
 
         formData.append("content", text);
 
@@ -1429,11 +1465,6 @@ async function jsonToBson() {
 
         alert("Please enter JSON content or select a JSON file.");
         return;
-    }
-
-    // Debug exactly what is being sent
-    for (const [key, value] of formData.entries()) {
-        console.log("FORM DATA:", key, value);
     }
 
     const result = await callBsonApi(
@@ -1444,57 +1475,104 @@ async function jsonToBson() {
     if (!result.success) {
 
         alert(
-            (result.errors || []).join("\n")
+            (result.errors || []).join("\n") ||
+            "JSON to BSON conversion failed."
         );
 
         return;
     }
 
-    currentDownloadType = "bson";
+    console.log("BSON conversion successful.");
 
-    if (result.data?.bsonBase64) {
+    /*
+     * BSON is binary.
+     * Therefore don't display it in the textarea.
+     */
 
-        const binary = atob(
-            result.data.bsonBase64
-        );
+    if (!result.bsonBase64) {
 
-        const bytes =
-            new Uint8Array(binary.length);
+        alert("BSON was generated but no BSON data was returned.");
 
-        for (
-            let i = 0;
-            i < binary.length;
-            i++
-        ) {
-            bytes[i] =
-                binary.charCodeAt(i);
-        }
-
-        const blob =
-            new Blob(
-                [bytes],
-                {
-                    type:
-                        "application/octet-stream"
-                }
-            );
-
-        const url =
-            URL.createObjectURL(blob);
-
-        const a =
-            document.createElement("a");
-
-        a.href = url;
-        a.download = "output.bson";
-
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-
-        URL.revokeObjectURL(url);
+        return;
     }
+
+    const output =
+        document.getElementById("output");
+
+    if (output) {
+
+        output.value =
+            result.bsonBase64 || "";
+
+        output.dispatchEvent(
+            new Event("input", {
+                bubbles: true
+            })
+        );
+    }
+    /*
+     * Base64 -> binary
+     */
+
+    const binary = atob(result.bsonBase64);
+
+    const bytes = new Uint8Array(
+        binary.length
+    );
+
+    for (
+        let i = 0;
+        i < binary.length;
+        i++
+    ) {
+
+        bytes[i] =
+            binary.charCodeAt(i);
+    }
+
+    /*
+     * Create BSON file
+     */
+
+    const blob = new Blob(
+        [bytes],
+        {
+            type: "application/octet-stream"
+        }
+    );
+
+    /*
+     * Download automatically
+     */
+
+    const url =
+        URL.createObjectURL(blob);
+
+    const a =
+        document.createElement("a");
+
+    a.href = url;
+
+    a.download =
+        result.filename ||
+        "output.bson";
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    a.remove();
+
+    URL.revokeObjectURL(url);
+
+    console.log(
+        "BSON file downloaded:",
+        a.download
+    );
 }
+
+
+
 function downloadBson(base64, filename = "converted.bson")
 {
     const binary = atob(base64);
@@ -1536,11 +1614,12 @@ function downloadBson(base64, filename = "converted.bson")
     URL.revokeObjectURL(url);
 }
 
+
 async function callBsonApi(action, formData = null) {
 
-    const url =
-        API_BASE + "/" +
-        action;
+    const url = API_BASE + "/" + action;
+
+    console.log("BSON API URL:", url);
 
     let response;
 
@@ -1563,15 +1642,37 @@ async function callBsonApi(action, formData = null) {
 
     }
 
-    const result = await response.json();
+    const raw = await response.text();
 
-    console.log("SERVER RESPONSE:");
+    console.log("HTTP STATUS:", response.status);
+    console.log("RAW SERVER RESPONSE:");
+    console.log(raw);
+
+    let result;
+
+    try {
+
+        result = JSON.parse(raw);
+
+    } catch (e) {
+
+        throw new Error(
+            "Server returned non-JSON response. HTTP " +
+            response.status +
+            "\n\n" +
+            raw
+        );
+
+    }
+
+    console.log("PARSED SERVER RESPONSE:");
     console.log(result);
 
     if (!response.ok) {
 
         throw new Error(
-            result.errors?.join("\n") ||
+            (result.errors || []).join("\n") ||
+            result.message ||
             "Server error"
         );
 

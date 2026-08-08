@@ -78,16 +78,6 @@ JSON → YAML
 YAML → JSON
 </button>
 
-<button id="jsonToJavaBtn">
-JSON → Java Class
-</button>
-
-<button id="javaToJsonBtn">
-
-Java → JSON
-
-</button>
-
 <button id="jsonToAvroBtn">
 JSON → Avro
 </button>
@@ -203,19 +193,15 @@ JSON → HTML
 HTML → JSON
 
 </button>
-
 <button
     type="button"
-    onclick="bsonToJson()"
->
-    BSON → JSON
-</button>
-
-<button
-    type="button"
-    onclick="jsonToBson()"
->
+    id="json-to-bson-btn"
+    onclick="window.jsonToBson();">
     JSON → BSON
+</button>
+<button id="bsonToJsonBtn" type="button"
+ onclick="window.bsonToJson();">
+    BSON → JSON
 </button>
    </div>
     <div class="button-group">
@@ -244,8 +230,78 @@ HTML → JSON
           
 
         </div>
+<hr>
+<h1>Class/Function based Conversions </h1>
+<br>
+ <div class="actions">
 
+          <div class="action-buttons">
+ <div class="button-group">
+<button id="jsonToJavaBtn">
+JSON → Java Class
+</button>
 
+<button id="javaToJsonBtn">
+
+Java → JSON
+
+</button>
+
+<button onclick="jsonToPython()">
+    JSON → Python
+</button>
+
+<button onclick="pythonToJson()">
+    Python → JSON
+</button>
+
+<button onclick="jsonToJavaScript()">
+    JSON → JavaScript
+</button>
+
+<button onclick="javaScriptToJson()">
+    JavaScript → JSON
+</button>
+
+<button onclick="jsonToCSharp()">
+    JSON → C#
+</button>
+
+<button onclick="cSharpToJson()">
+    C# → JSON
+</button>
+
+<button onclick="jsonToTypeScript()">
+    JSON → TypeScript
+</button>
+
+<button onclick="typeScriptToJson()">
+    TypeScript → JSON
+</button>
+
+ </div>
+
+ <div class="button-group">
+ 
+  <button id="clearBtn2">
+
+                Clear
+
+            </button>
+
+            <button id="copyBtn2">
+
+                Copy
+
+            </button>
+
+            <button id="downloadBtn2">
+
+                Download
+
+            </button>
+</div>
+            </div></div>
         <div class="panel">
 
             <label for="output">
