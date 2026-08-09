@@ -25,6 +25,15 @@ window.typeScriptToJson = typeScriptToJson;
 window.jsonToCSharp = jsonToCSharp;
 window.cSharpToJson = cSharpToJson;
 
+window.jsonToPhp = jsonToPhp;
+window.phpToJson = phpToJson;
+window.jsonToCPlusPlus = jsonToCPlusPlus;
+window.cPlusPlusToJson = cPlusPlusToJson;
+
+window.jsonToGo = jsonToGo;
+window.goToJson = goToJson;
+window.kotlinToJson = kotlinToJson;
+window.jsonToKotlin = jsonToKotlin;
 
 clearBtn.addEventListener("click", clearEditor);
 copyBtn.addEventListener("click", copyOutput);
@@ -615,18 +624,103 @@ async function yamlToJson() {
 }
 
 async function jsonToJava() {
+    try {
 
-    const res = await callApi(
-        "json-to-java-class",
-        {
-            content: inputJson.value
+        const content =
+            document.getElementById("input").value.trim();
+
+        if (!content) {
+            alert("Please enter JSON.");
+            return;
         }
-    );
 
-    outputJson.value =
-        res.data.javaCode;
+        const payload = {
+            content: content
+        };
 
+        console.log("PAYLOAD:", payload);
+        console.log("JSON SENT:", JSON.stringify(payload));
+
+       const response = await callApi(
+    "json-to-java-class",
+    payload
+);
+
+        console.log("SERVER RESPONSE:", response);
+
+        if (!response || !response.success) {
+
+            throw new Error(
+                response?.errors?.join(", ") ||
+                "Java conversion failed."
+            );
+        }
+
+        /*
+         * IMPORTANT:
+         * Backend returns javaContent,
+         * NOT javaCode.
+         */
+        const javaCode =
+            response.javaContent || "";
+
+        if (!javaCode.trim()) {
+            throw new Error(
+                "Conversion succeeded, but server returned empty Java code."
+            );
+        }
+
+        /*
+         * Put generated Java into output textarea
+         */
+        document.getElementById("output").value =
+            javaCode;
+
+        /*
+         * Download Java file
+         */
+        const blob =
+            new Blob(
+                [javaCode],
+                {
+                    type: "text/plain;charset=utf-8"
+                }
+            );
+
+        const url =
+            URL.createObjectURL(blob);
+
+        const a =
+            document.createElement("a");
+
+        a.href = url;
+        a.download =
+            response.filename ||
+            "Root.java";
+
+        document.body.appendChild(a);
+
+        a.click();
+
+        a.remove();
+
+        URL.revokeObjectURL(url);
+
+    } catch (error) {
+
+        console.error(
+            "JSON TO JAVA ERROR:",
+            error
+        );
+
+        alert(
+            error.message ||
+            "Java conversion failed."
+        );
+    }
 }
+
+window.jsonToJava = jsonToJava;
 
 async function jsonToXml(){
 
@@ -1689,80 +1783,6 @@ async function callBsonApi(action, formData = null) {
 
     return result;
 }
-/*
-async function jsonToPython() {
-
-    const file =
-        document.getElementById("csvFile")
-            ?.files[0];
-
-    const text =
-        document.getElementById("input")
-            ?.value.trim();
-
-    const formData =
-        new FormData();
-
-    if (file) {
-
-        formData.append(
-            "file",
-            file
-        );
-
-    } else if (text) {
-
-        formData.append(
-            "content",
-            text
-        );
-
-    } else {
-
-        alert(
-            "Please enter JSON or select a file."
-        );
-
-        return;
-    }
-
-    const result =
-        await callJsonPythonApi(
-            "json-to-python",
-            formData
-        );
-
-    if (!result.success) {
-
-        alert(
-            (result.errors || [])
-                .join("\n")
-        );
-
-        return;
-    }
-
-    const output =
-        document.getElementById("output");
-
-    output.value =
-        result.output || "";
-
-    output.dispatchEvent(
-        new Event(
-            "input",
-            { bubbles: true }
-        )
-    );
-
-    downloadTextFile(
-        result.output,
-        result.filename ||
-        "output.py",
-        "text/x-python"
-    );
-}
-    */
 
 async function jsonToPython() {
 
@@ -2972,7 +2992,6 @@ async function typeScriptToJson() {
     }
 }
 
-
 async function jsonToCSharp() {
 
     try {
@@ -3007,6 +3026,7 @@ async function jsonToCSharp() {
         alert(error.message);
     }
 }
+
 
 async function cSharpToJson() {
 
@@ -3187,7 +3207,773 @@ async function cSharpToJson() {
     }
 }
 
+function setConversionOutput(result, propertyName) {
 
+    if (!result || typeof result !== "object") {
+        throw new Error("Invalid server response.");
+    }
 
+    if (result.success !== true) {
 
+        throw new Error(
+            result.errors?.join("\n") ||
+            result.message ||
+            "Conversion failed."
+        );
+    }
+
+    if (!result.data || typeof result.data !== "object") {
+        console.error("INVALID DATA:", result.data);
+        throw new Error("Invalid response data.");
+    }
+
+    const content = result.data[propertyName];
+
+    console.log("EXPECTED PROPERTY:", propertyName);
+    console.log("RESPONSE DATA:", result.data);
+    console.log("EXTRACTED CONTENT:", content);
+    console.log("CONTENT TYPE:", typeof content);
+
+    if (typeof content !== "string") {
+        throw new Error(
+            `Invalid response: expected "${propertyName}" to be a string.`
+        );
+    }
+
+    const outputElement =
+        document.getElementById("output");
+
+    if (!outputElement) {
+        throw new Error("Output textarea not found.");
+    }
+
+    outputElement.value = content;
+}
+
+async function jsonToPhp() {
+
+    try {
+
+        const result =
+            await callClassApi("json-to-php");
+
+        setConversionOutput(
+            result,
+            "phpContent"
+        );
+
+    } catch (error) {
+
+        console.error(
+            "JSON TO PHP ERROR:",
+            error
+        );
+
+        alert(error.message);
+    }
+}
+
+async function jsonToCPlusPlus() {
+
+    try {
+
+        const result =
+            await callClassApi("json-to-cplusplus");
+
+        setConversionOutput(
+            result,
+            "cppContent"
+        );
+
+    } catch (error) {
+
+        console.error(
+            "JSON TO C++ ERROR:",
+            error
+        );
+
+        alert(error.message);
+    }
+}
+
+async function jsonToKotlin() {
+
+    try {
+
+        const result =
+            await callClassApi("json-to-kotlin");
+
+        setConversionOutput(
+            result,
+            "kotlinContent"
+        );
+
+    } catch (error) {
+
+        console.error(
+            "JSON TO KOTLIN ERROR:",
+            error
+        );
+
+        alert(error.message);
+    }
+}
+
+async function jsonToGo() {
+
+    try {
+
+        const result =
+            await callClassApi("json-to-go");
+
+        setConversionOutput(
+            result,
+            "goContent"
+        );
+
+    } catch (error) {
+
+        console.error(
+            "JSON TO GO ERROR:",
+            error
+        );
+
+        alert(error.message);
+    }
+
+}
+async function goToJson() {
+
+    try {
+
+        const res = await callClassApi(
+            "go-to-json"
+        );
+console.log("FULL RESPONSE:", JSON.stringify(res, null, 2));
+        outputJson.value =
+            res.data.jsonContent;
+
+        currentDownloadType = "json";
+
+    } catch (error) {
+
+        console.error(
+            "GO TO JSON ERROR:",
+            error
+        );
+
+        alert(error.message);
+    }
+}
+async function phpToJson() {
+
+    try {
+
+        const json =
+            await callReverseApi("php-to-json");
+
+        document.getElementById("output").value =
+            json;
+
+    } catch (error) {
+
+        console.error(
+            "PHP TO JSON ERROR:",
+            error
+        );
+
+        alert(error.message);
+    }
+}
+
+async function cPlusPlusToJson() {
+
+    try {
+
+        const json =
+            await callReverseApi("cplusplus-to-json");
+
+        document.getElementById("output").value =
+            json;
+
+    } catch (error) {
+
+        console.error(
+            "C++ TO JSON ERROR:",
+            error
+        );
+
+        alert(error.message);
+    }
+}
+
+async function kotlinToJson() {
+
+    try {
+
+        const json =
+            await callReverseApi("kotlin-to-json");
+
+        document.getElementById("output").value =
+            json;
+
+    } catch (error) {
+
+        console.error(
+            "KOTLIN TO JSON ERROR:",
+            error
+        );
+
+        alert(error.message);
+    }
+}
+async function callReverseApi(endpoint) {
+
+    const inputElement =
+        document.getElementById("input");
+
+    if (!inputElement) {
+        throw new Error("Input element not found.");
+    }
+
+    const input =
+        inputElement.value.trim();
+
+    if (!input) {
+        throw new Error("Input content cannot be empty.");
+    }
+
+    const payload = {
+        content: input
+    };
+
+    const url =
+        `${API_BASE}/${endpoint}`;
+
+    console.log("REVERSE INPUT:", input);
+    console.log("REVERSE PAYLOAD:", payload);
+    console.log("REVERSE POST:", url);
+
+    const response = await fetch(url, {
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+        },
+
+        body: JSON.stringify(payload)
+    });
+
+    const rawResponse =
+        await response.text();
+
+    console.log(
+        "HTTP STATUS:",
+        response.status
+    );
+
+    console.log(
+        "RAW SERVER RESPONSE:",
+        rawResponse
+    );
+
+    let result;
+
+    try {
+        result =
+            JSON.parse(rawResponse);
+    } catch (error) {
+
+        throw new Error(
+            `Server returned invalid JSON. HTTP ${response.status}`
+        );
+    }
+
+    console.log(
+        "PARSED SERVER RESPONSE:",
+        result
+    );
+
+    if (!response.ok || result.success !== true) {
+
+        throw new Error(
+            result.errors?.join("\n") ||
+            result.message ||
+            `Conversion failed (${response.status})`
+        );
+    }
+
+    if (
+        !result.data ||
+        typeof result.data.jsonContent !== "string"
+    ) {
+        console.error(
+            "INVALID JSON CONTENT:",
+            result.data
+        );
+
+        throw new Error(
+            "Server response does not contain valid jsonContent."
+        );
+    }
+
+    return result.data.jsonContent;
+}
+async function callClassApi(endpoint) {
+
+    const inputElement =
+        document.getElementById("input");
+
+    if (!inputElement) {
+        throw new Error("Input element not found.");
+    }
+
+    const input =
+        inputElement.value.trim();
+
+    if (!input) {
+        throw new Error("Input content cannot be empty.");
+    }
+
+    const payload = {
+        content: input
+    };
+
+    const url =
+        `${API_BASE}/${endpoint}`;
+
+    console.log("INPUT TEXT:");
+    console.log(input);
+
+    console.log("PAYLOAD:");
+    console.log(payload);
+
+    console.log("JSON SENT:");
+    console.log(JSON.stringify(payload));
+
+    console.log("POST:", url);
+
+    const response = await fetch(
+        url,
+        {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+
+            body: JSON.stringify(payload)
+        }
+    );
+
+    const rawResponse =
+        await response.text();
+         console.log("HTTP STATUS:", response.status);
+    console.log("RAW SERVER RESPONSE:",  rawResponse);
+
+    console.log(
+        "HTTP STATUS:",
+        response.status
+    );
+
+    console.log(
+        "RAW SERVER RESPONSE:",
+        rawResponse
+    );
+
+    let result = {};
+
+    try {
+
+        result =
+            rawResponse
+                ? JSON.parse(rawResponse)
+                : {};
+
+    } catch (error) {
+
+        console.error(
+            "SERVER RESPONSE IS NOT VALID JSON:",
+            rawResponse
+        );
+
+        throw new Error(
+            `Server returned invalid JSON. HTTP ${response.status}`
+        );
+    }
+
+    console.log(
+        "PARSED SERVER RESPONSE:",
+        result
+    );
+ console.log("PARSED SERVER RESPONSE:");
+    console.log(result);
+    if (!response.ok) {
+
+        throw new Error(
+            result.errors?.join("\n") ||
+            result.message ||
+            `Server error (${response.status})`
+        );
+    }
+
+    if (result.success === false) {
+
+        throw new Error(
+            result.errors?.join("\n") ||
+            result.message ||
+            "Conversion failed."
+        );
+    }
+
+    return result;
+}
+/*
+async function jsonToPhp() {
+    try {
+        const result = await callClassApi("json-to-php");
+
+        console.log("JSON TO PHP FULL RESULT:", result);
+        console.log("JSON TO PHP DATA:", result.data);
+        console.log("JSON TO PHP CONTENT:", result.data.phpContent);
+
+        const phpCode = result.data.phpContent;
+
+        if (typeof phpCode !== "string") {
+            throw new Error(
+                "PHP converter returned an invalid response."
+            );
+        }
+
+        const outputElement =
+            document.getElementById("output");
+
+        if (!outputElement) {
+            throw new Error("Output element not found.");
+        }
+
+        outputElement.value = phpCode;
+
+    } catch (error) {
+
+        console.error(
+            "JSON TO PHP ERROR:",
+            error
+        );
+
+        alert(error.message);
+    }
+}
+
+async function callClassApi(endpoint) {
+
+    const inputElement =
+        document.getElementById("input");
+
+    if (!inputElement) {
+        throw new Error("Input element not found.");
+    }
+
+    const input =
+        inputElement.value.trim();
+
+    if (!input) {
+        throw new Error("Input content cannot be empty.");
+    }
+
+    const payload = {
+        content: input
+    };
+
+    const url =
+        `${API_BASE}/${endpoint}`;
+
+    console.log("INPUT TEXT:");
+    console.log(input);
+
+    console.log("PAYLOAD:");
+    console.log(payload);
+
+    console.log("JSON SENT:");
+    console.log(JSON.stringify(payload));
+
+    console.log("POST:", url);
+
+    const response = await fetch(
+        url,
+        {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+
+            body: JSON.stringify(payload)
+        }
+    );
+
+    const rawResponse =
+        await response.text();
+         console.log("HTTP STATUS:", response.status);
+    console.log("RAW SERVER RESPONSE:",  rawResponse);
+
+    console.log(
+        "HTTP STATUS:",
+        response.status
+    );
+
+    console.log(
+        "RAW SERVER RESPONSE:",
+        rawResponse
+    );
+
+    let result = {};
+
+    try {
+
+        result =
+            rawResponse
+                ? JSON.parse(rawResponse)
+                : {};
+
+    } catch (error) {
+
+        console.error(
+            "SERVER RESPONSE IS NOT VALID JSON:",
+            rawResponse
+        );
+
+        throw new Error(
+            `Server returned invalid JSON. HTTP ${response.status}`
+        );
+    }
+
+    console.log(
+        "PARSED SERVER RESPONSE:",
+        result
+    );
+ console.log("PARSED SERVER RESPONSE:");
+    console.log(result);
+    if (!response.ok) {
+
+        throw new Error(
+            result.errors?.join("\n") ||
+            result.message ||
+            `Server error (${response.status})`
+        );
+    }
+
+    if (result.success === false) {
+
+        throw new Error(
+            result.errors?.join("\n") ||
+            result.message ||
+            "Conversion failed."
+        );
+    }
+
+    return result;
+}
+
+async function phpToJson() {
+
+    try {
+
+        const res = await callClassApi(
+            "php-to-json"
+        );
+console.log("FULL RESPONSE:", JSON.stringify(res, null, 2));
+        outputJson.value =
+            res.data.jsonContent;
+
+        currentDownloadType = "json";
+
+    } catch (error) {
+
+        console.error(
+            "PHP TO JSON ERROR:",
+            error
+        );
+
+        alert(error.message);
+    }
+}
+
+async function jsonToCPlusPlus() {
+    try {
+
+        const res = await callClassApi(
+            "json-to-cplusplus"
+        );
+console.log("FULL RESPONSE:", JSON.stringify(res, null, 2));
+        console.log("C++ RESPONSE:", res);
+        console.log("C++ DATA:", res.data);
+
+        outputJson.value = res.data.cppContent;
+
+        currentDownloadType = "cpp";
+
+    } catch (error) {
+
+        console.error("JSON TO C++ ERROR:", error);
+        alert(error.message);
+    }
+}
+
+async function cPlusPlusToJson() {
+
+    try {
+
+        const res = await callClassApi(
+            "cplusplus-to-json"
+        );
+console.log("FULL RESPONSE:", JSON.stringify(res, null, 2));
+        outputJson.value =
+            res.data.jsonContent;
+
+        currentDownloadType = "json";
+
+    } catch (error) {
+
+        console.error(
+            "C++ TO JSON ERROR:",
+            error
+        );
+
+        alert(error.message);
+    }
+}
+
+async function jsonToGo() {
+
+    try {
+
+        const res =
+            await callClassApi(
+                "json-to-go"
+            );
+console.log("FULL RESPONSE:", JSON.stringify(res, null, 2));
+        const goCode =
+            res.data?.goContent ??
+            res.goContent ??
+            "";
+
+        if (!goCode.trim()) {
+            throw new Error(
+                "Conversion succeeded, but server returned empty Go code."
+            );
+        }
+
+        outputJson.value = goCode;
+
+        currentDownloadType = "go";
+
+        console.log(
+            "JSON → GO OUTPUT:",
+            goCode
+        );
+
+    } catch (error) {
+
+        console.error(
+            "JSON TO GO ERROR:",
+            error
+        );
+
+        alert(
+            error.message ||
+            "JSON to Go conversion failed."
+        );
+    }
+}
+async function goToJson() {
+
+    try {
+
+        const res = await callClassApi(
+            "go-to-json"
+        );
+console.log("FULL RESPONSE:", JSON.stringify(res, null, 2));
+        outputJson.value =
+            res.data.jsonContent;
+
+        currentDownloadType = "json";
+
+    } catch (error) {
+
+        console.error(
+            "GO TO JSON ERROR:",
+            error
+        );
+
+        alert(error.message);
+    }
+}
+async function kotlinToJson() {
+    try {
+        const res = await callClassApi(
+            "kotlin-to-json"
+        );
+console.log("FULL RESPONSE:", JSON.stringify(res, null, 2));
+        outputJson.value = res.data.jsonContent;
+        currentDownloadType = "json";
+
+    } catch (error) {
+        console.error("KOTLIN TO JSON ERROR:", error);
+        alert(error.message);
+    }
+}
+
+async function jsonToKotlin() {
+    try {
+        const result =
+            await callClassApi("json-to-kotlin");
+
+        console.log(
+            "JSON TO KOTLIN FULL RESULT:",
+            result
+        );
+
+        console.log(
+            "JSON TO KOTLIN DATA:",
+            result.data
+        );
+
+        console.log(
+            "JSON TO KOTLIN CONTENT:",
+            result.data?.kotlinContent
+        );
+
+        const kotlinCode =
+            result.data?.kotlinContent;
+
+        if (typeof kotlinCode !== "string") {
+            throw new Error(
+                "Kotlin converter returned an invalid response."
+            );
+        }
+
+        const outputElement =
+            document.getElementById("output");
+
+        if (!outputElement) {
+            throw new Error("Output element not found.");
+        }
+
+        outputElement.value = kotlinCode;
+
+    } catch (error) {
+
+        console.error(
+            "JSON TO KOTLIN ERROR:",
+            error
+        );
+
+        alert(error.message);
+    }
+}
+    */ 
 });
