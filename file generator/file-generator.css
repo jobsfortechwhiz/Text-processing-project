@@ -1,0 +1,521 @@
+/* =========================================================
+   FILE GENERATOR
+   TextToolkit - Frontend UI
+   ========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7fb;
+    color: #1f2937;
+}
+
+/* =========================================================
+   MAIN CONTAINER
+   ========================================================= */
+
+.file-generator-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.file-generator-header {
+    margin-bottom: 25px;
+}
+
+.file-generator-header h1 {
+    margin: 0 0 8px;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.file-generator-header p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   GENERATOR CARD
+   ========================================================= */
+
+.file-generator-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+}
+
+/* =========================================================
+   TARGET SELECTOR
+   ========================================================= */
+
+.target-selector-section {
+    margin-bottom: 24px;
+}
+
+.target-selector-section label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.target-selector-section select {
+    width: 100%;
+    max-width: 420px;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #111827;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+}
+
+.target-selector-section select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* =========================================================
+   TABS
+   ========================================================= */
+
+.generator-tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 20px;
+}
+
+.generator-tab {
+    border: none;
+    background: transparent;
+    padding: 11px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #6b7280;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+}
+
+.generator-tab:hover {
+    color: #2563eb;
+}
+
+.generator-tab.active {
+    color: #2563eb;
+    border-bottom-color: #2563eb;
+}
+
+/* =========================================================
+   TAB CONTENT
+   ========================================================= */
+
+.generator-tab-content {
+    display: none;
+}
+
+.generator-tab-content.active {
+    display: block;
+}
+
+/* =========================================================
+   KEY/VALUE TABLE
+   ========================================================= */
+
+.key-value-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.key-value-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.key-value-table th {
+    padding: 12px 10px;
+    text-align: left;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 13px;
+    font-weight: 700;
+    color: #374151;
+}
+
+.key-value-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #eef0f3;
+    vertical-align: middle;
+}
+
+/* =========================================================
+   INPUTS
+   ========================================================= */
+
+.key-value-table input,
+.key-value-table select {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #111827;
+    font-size: 14px;
+    outline: none;
+}
+
+.key-value-table input:focus,
+.key-value-table select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+.key-value-table input::placeholder {
+    color: #9ca3af;
+}
+
+/* =========================================================
+   COLUMN WIDTHS
+   ========================================================= */
+
+.key-value-table th:nth-child(1),
+.key-value-table td:nth-child(1) {
+    width: 30%;
+}
+
+.key-value-table th:nth-child(2),
+.key-value-table td:nth-child(2) {
+    width: 20%;
+}
+
+.key-value-table th:nth-child(3),
+.key-value-table td:nth-child(3) {
+    width: 42%;
+}
+
+.key-value-table th:nth-child(4),
+.key-value-table td:nth-child(4) {
+    width: 8%;
+    text-align: center;
+}
+
+/* =========================================================
+   DELETE ROW BUTTON
+   ========================================================= */
+
+.delete-row-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 7px;
+    background: #fee2e2;
+    color: #dc2626;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.delete-row-btn:hover {
+    background: #fecaca;
+    color: #b91c1c;
+}
+
+.delete-row-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* =========================================================
+   ADD ROW
+   ========================================================= */
+
+.generator-add-row {
+    margin-top: 15px;
+}
+
+.add-row-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    min-height: 40px;
+    padding: 0 15px;
+
+    border: 1px solid #2563eb;
+    border-radius: 7px;
+
+    background: #ffffff;
+    color: #2563eb;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.add-row-btn:hover {
+    background: #eff6ff;
+}
+
+.add-row-btn .plus-icon {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* =========================================================
+   ACTION BAR
+   ========================================================= */
+
+.generator-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-top: 25px;
+    padding-top: 20px;
+
+    border-top: 1px solid #e5e7eb;
+}
+
+.generator-actions-left,
+.generator-actions-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* =========================================================
+   COMMON BUTTON
+   ========================================================= */
+
+.generator-btn {
+    min-height: 40px;
+    padding: 0 16px;
+
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+
+    background: #ffffff;
+    color: #374151;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.generator-btn:hover {
+    background: #f9fafb;
+}
+
+/* =========================================================
+   PRIMARY BUTTON
+   ========================================================= */
+
+.generator-btn.primary {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.generator-btn.primary:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+/* =========================================================
+   SECONDARY BUTTON
+   ========================================================= */
+
+.generator-btn.secondary {
+    border-color: #d1d5db;
+    background: #ffffff;
+    color: #374151;
+}
+
+.generator-btn.secondary:hover {
+    background: #f3f4f6;
+}
+
+/* =========================================================
+   GENERATED OUTPUT
+   ========================================================= */
+
+.generated-output-wrapper {
+    position: relative;
+}
+
+.generated-output {
+    width: 100%;
+    min-height: 420px;
+
+    padding: 16px;
+
+    resize: vertical;
+
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+
+    background: #111827;
+    color: #e5e7eb;
+
+    font-family: Consolas, Monaco, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.6;
+
+    outline: none;
+}
+
+.generated-output:focus {
+    border-color: #2563eb;
+}
+
+/* =========================================================
+   OUTPUT ACTIONS
+   ========================================================= */
+
+.output-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+
+    margin-top: 12px;
+}
+
+/* =========================================================
+   EMPTY STATE
+   ========================================================= */
+
+.generator-empty-state {
+    padding: 35px 20px;
+    text-align: center;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+/* =========================================================
+   VALIDATION / ERROR
+   ========================================================= */
+
+.generator-error {
+    margin-top: 10px;
+    padding: 10px 12px;
+
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+
+    background: #fef2f2;
+    color: #b91c1c;
+
+    font-size: 13px;
+}
+
+.input-error {
+    border-color: #dc2626 !important;
+    background: #fff7f7 !important;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    .file-generator-container {
+        margin: 20px auto;
+        padding: 0 12px;
+    }
+
+    .file-generator-card {
+        padding: 16px;
+        border-radius: 10px;
+    }
+
+    .file-generator-header h1 {
+        font-size: 24px;
+    }
+
+    .generator-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .generator-actions-left,
+    .generator-actions-right {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .generator-actions-left .generator-btn,
+    .generator-actions-right .generator-btn {
+        flex: 1;
+    }
+
+    .target-selector-section select {
+        max-width: 100%;
+    }
+}
+
+/* =========================================================
+   SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 480px) {
+
+    .file-generator-card {
+        padding: 12px;
+    }
+
+    .generator-tabs {
+        overflow-x: auto;
+    }
+
+    .generator-tab {
+        padding: 10px 13px;
+        white-space: nowrap;
+    }
+
+    .generator-actions-left,
+    .generator-actions-right {
+        flex-direction: column;
+    }
+
+    .generator-actions-left .generator-btn,
+    .generator-actions-right .generator-btn {
+        width: 100%;
+        flex: none;
+    }
+
+    .output-actions {
+        flex-direction: column;
+    }
+
+    .output-actions .generator-btn {
+        width: 100%;
+    }
+}

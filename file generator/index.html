@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>File Generator - TextToolkit</title>
+
+    <!-- Add your existing TextToolkit common CSS here later -->
+    <link rel="stylesheet" href="file-generator.css">
+</head>
+
+<body>
+
+    <main class="file-generator-page">
+
+        <!-- =========================================
+             HEADER
+        ========================================== -->
+        <section class="file-generator-header">
+
+            <div>
+                <h1>File Generator</h1>
+
+                <p>
+                    Generate files, JSON, SQL, YAML and model classes
+                    from key/value data.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- =========================================
+             GENERATOR CONTROLS
+        ========================================== -->
+        <section class="generator-controls">
+
+            <div class="target-selector-group">
+
+                <label for="targetType">
+                    Generate As
+                </label>
+
+                <select id="targetType">
+                    <option value="json">JSON</option>
+                    <option value="yaml">YAML</option>
+                    <option value="sql">SQL</option>
+                    <option value="csv">CSV</option>
+                    <option value="xml">XML</option>
+                    <option value="txt">TXT</option>
+
+                    <option value="php">PHP Model</option>
+                    <option value="java">Java Model</option>
+                    <option value="kotlin">Kotlin Model</option>
+                    <option value="csharp">C# Model</option>
+                    <option value="cpp">C++ Model</option>
+                    <option value="go">Go Model</option>
+                    <option value="python">Python Model</option>
+                    <option value="typescript">TypeScript Model</option>
+                </select>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================================
+             TABS
+        ========================================== -->
+        <section class="generator-workspace">
+
+            <div class="generator-tabs">
+
+                <button
+                    type="button"
+                    class="generator-tab active"
+                    data-tab="key-value-tab"
+                >
+                    Key / Value
+                </button>
+
+                <button
+                    type="button"
+                    class="generator-tab"
+                    data-tab="output-tab"
+                >
+                    Generated Output
+                </button>
+
+            </div>
+
+
+            <!-- =====================================
+                 KEY / VALUE TAB
+            ====================================== -->
+            <div
+                id="key-value-tab"
+                class="generator-tab-content active"
+            >
+
+                <div class="key-value-toolbar">
+
+                    <div>
+                        <h2>Key / Value Data</h2>
+
+                        <p>
+                            Add your data and select the datatype
+                            appropriate for the selected target.
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="addRowBtn"
+                        class="add-row-btn"
+                    >
+                        <span aria-hidden="true">+</span>
+                        Add Row
+                    </button>
+
+                </div>
+
+
+                <!-- =================================
+                     DATA TABLE
+                ================================== -->
+                <div class="key-value-table-wrapper">
+
+                    <table class="key-value-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>
+                                    Key
+                                </th>
+
+                                <th>
+                                    Value
+                                </th>
+
+                                <th>
+                                    Data Type
+                                </th>
+
+                                <th>
+                                    Action
+                                </th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="keyValueTableBody">
+
+                            <!-- Rows will be created by JS -->
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- =================================
+                     EMPTY STATE
+                ================================== -->
+                <div
+                    id="keyValueEmptyState"
+                    class="key-value-empty-state"
+                >
+
+                    <div class="empty-state-icon">
+                        +
+                    </div>
+
+                    <h3>No data rows yet</h3>
+
+                    <p>
+                        Click <strong>Add Row</strong> to start
+                        entering key/value data.
+                    </p>
+
+                    <button
+                        type="button"
+                        id="emptyAddRowBtn"
+                        class="empty-add-row-btn"
+                    >
+                        + Add First Row
+                    </button>
+
+                </div>
+
+
+                <!-- =================================
+                     GENERATE BUTTON
+                ================================== -->
+                <div class="generator-actions">
+
+                    <button
+                        type="button"
+                        id="generateBtn"
+                        class="generate-btn"
+                    >
+                        Generate
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================
+                 GENERATED OUTPUT TAB
+            ====================================== -->
+            <div
+                id="output-tab"
+                class="generator-tab-content"
+            >
+
+                <div class="output-header">
+
+                    <div>
+                        <h2>Generated Output</h2>
+
+                        <p>
+                            Your generated file content will
+                            appear here.
+                        </p>
+                    </div>
+
+                    <div class="output-actions">
+
+                        <button
+                            type="button"
+                            id="copyOutputBtn"
+                            class="output-action-btn"
+                        >
+                            Copy
+                        </button>
+
+                        <button
+                            type="button"
+                            id="downloadOutputBtn"
+                            class="output-action-btn"
+                        >
+                            Download
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div class="output-editor-wrapper">
+
+                    <textarea
+                        id="generatedOutput"
+                        class="generated-output"
+                        placeholder="Generated output will appear here..."
+                        spellcheck="false"
+                    ></textarea>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- JavaScript will be added in the next step -->
+    <script src="file-generator.js"></script>
+
+</body>
+</html>
