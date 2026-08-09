@@ -16,6 +16,15 @@ const csvFile = document.getElementById("csvFile");
 const API_BASE = "http://127.0.0.1:8080/api/v1/text/json";
 window.jsonToBson = jsonToBson;
 window.bsonToJson = bsonToJson;
+window.jsonToPython = jsonToPython;
+window.javascriptToJson = javascriptToJson;
+
+window.jsonToJavaScript = jsonToJavaScript;
+window.jsonToTypeScript = jsonToTypeScript;
+window.typeScriptToJson = typeScriptToJson;
+window.jsonToCSharp = jsonToCSharp;
+window.cSharpToJson = cSharpToJson;
+
 
 clearBtn.addEventListener("click", clearEditor);
 copyBtn.addEventListener("click", copyOutput);
@@ -1680,5 +1689,1505 @@ async function callBsonApi(action, formData = null) {
 
     return result;
 }
+/*
+async function jsonToPython() {
+
+    const file =
+        document.getElementById("csvFile")
+            ?.files[0];
+
+    const text =
+        document.getElementById("input")
+            ?.value.trim();
+
+    const formData =
+        new FormData();
+
+    if (file) {
+
+        formData.append(
+            "file",
+            file
+        );
+
+    } else if (text) {
+
+        formData.append(
+            "content",
+            text
+        );
+
+    } else {
+
+        alert(
+            "Please enter JSON or select a file."
+        );
+
+        return;
+    }
+
+    const result =
+        await callJsonPythonApi(
+            "json-to-python",
+            formData
+        );
+
+    if (!result.success) {
+
+        alert(
+            (result.errors || [])
+                .join("\n")
+        );
+
+        return;
+    }
+
+    const output =
+        document.getElementById("output");
+
+    output.value =
+        result.output || "";
+
+    output.dispatchEvent(
+        new Event(
+            "input",
+            { bubbles: true }
+        )
+    );
+
+    downloadTextFile(
+        result.output,
+        result.filename ||
+        "output.py",
+        "text/x-python"
+    );
+}
+    */
+
+async function jsonToPython() {
+
+    const file =
+        document.getElementById("csvFile")?.files[0];
+
+    const text =
+        document.getElementById("input")?.value.trim();
+
+    const formData = new FormData();
+
+    if (file) {
+
+        formData.append("file", file);
+
+    } else if (text !== "") {
+
+        formData.append("content", text);
+
+    } else {
+
+        alert(
+            "Please enter JSON content or select a JSON file."
+        );
+
+        return;
+    }
+
+    try {
+
+        const result = await callJsonPythonApi(
+            "json-to-python",
+            formData
+        );
+
+        if (!result.success) {
+
+            alert(
+                (result.errors || []).join("\n")
+            );
+
+            return;
+        }
+
+        const pythonContent =
+            result.pythonContent || "";
+
+        // Show generated Python in existing output textarea
+        const output =
+            document.getElementById("output");
+
+        if (output) {
+            output.value = pythonContent;
+        }
+
+        // Download the same generated Python file
+        const blob = new Blob(
+            [pythonContent],
+            {
+                type: "text/x-python"
+            }
+        );
+
+        const url =
+            URL.createObjectURL(blob);
+
+        const a =
+            document.createElement("a");
+
+        a.href = url;
+
+        a.download =
+            result.filename ||
+            "output.py";
+
+        document.body.appendChild(a);
+
+        a.click();
+
+        a.remove();
+
+        URL.revokeObjectURL(url);
+
+    } catch (error) {
+
+        console.error(
+            "JSON TO PYTHON ERROR:",
+            error
+        );
+
+        alert(error.message);
+    }
+}
+
+
+function downloadTextFile(
+    content,
+    filename,
+    mimeType = "text/plain"
+) {
+
+    const blob =
+        new Blob(
+            [content],
+            {
+                type: mimeType +
+                    ";charset=utf-8"
+            }
+        );
+
+    const url =
+        URL.createObjectURL(blob);
+
+    const a =
+        document.createElement("a");
+
+    a.href = url;
+    a.download = filename;
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    a.remove();
+
+    URL.revokeObjectURL(url);
+}
+
+async function callJsonPythonApi(
+    action,
+    formData
+) {
+
+    const url =
+        API_BASE + "/" + action;
+
+    console.log(
+        "JSON → PYTHON API URL:",
+        url
+    );
+
+    const response = await fetch(
+        url,
+        {
+            method: "POST",
+            body: formData
+        }
+    );
+
+    const raw =
+        await response.text();
+
+    console.log(
+        "HTTP STATUS:",
+        response.status
+    );
+
+    console.log(
+        "RAW SERVER RESPONSE:",
+        raw
+    );
+
+    let result;
+
+    try {
+
+        result =
+            JSON.parse(raw);
+
+    } catch (error) {
+
+        throw new Error(
+            "Invalid server response: " +
+            raw
+        );
+    }
+
+    console.log(
+        "PARSED SERVER RESPONSE:",
+        result
+    );
+
+    if (!response.ok) {
+
+        throw new Error(
+            (result.errors || [])
+                .join("\n") ||
+            "Server error"
+        );
+    }
+
+    return result;
+}
+
+async function pythonToJson() {
+
+    const file =
+        document.getElementById("csvFile")?.files[0];
+
+    const text =
+        document.getElementById("input")?.value.trim();
+
+    const formData = new FormData();
+
+    if (file) {
+
+        formData.append("file", file);
+
+    } else if (text !== "") {
+
+        formData.append("content", text);
+
+    } else {
+
+        alert(
+            "Please enter Python content or select a Python file."
+        );
+
+        return;
+    }
+
+    try {
+
+        const result =
+            await callPythonJsonApi(
+                "python-to-json",
+                formData
+            );
+
+        if (!result.success) {
+
+            alert(
+                (result.errors || []).join("\n")
+            );
+
+            return;
+        }
+
+        const jsonContent =
+            result.jsonContent || "";
+
+        /*
+         * Show JSON in output textarea
+         */
+        const output =
+            document.getElementById("output");
+
+        if (output) {
+
+            output.value =
+                jsonContent;
+        }
+
+        /*
+         * Download JSON simultaneously
+         */
+        const blob =
+            new Blob(
+                [jsonContent],
+                {
+                    type: "application/json"
+                }
+            );
+
+        const url =
+            URL.createObjectURL(blob);
+
+        const a =
+            document.createElement("a");
+
+        a.href = url;
+
+        a.download =
+            result.filename ||
+            "output.json";
+
+        document.body.appendChild(a);
+
+        a.click();
+
+        a.remove();
+
+        URL.revokeObjectURL(url);
+
+    } catch (error) {
+
+        console.error(
+            "PYTHON TO JSON ERROR:",
+            error
+        );
+
+        alert(error.message);
+    }
+}
+
+window.pythonToJson = pythonToJson;
+
+async function callPythonJsonApi(
+    action,
+    formData
+) {
+
+    const url =
+        API_BASE + "/" + action;
+
+    console.log(
+        "PYTHON → JSON API URL:",
+        url
+    );
+
+    const response =
+        await fetch(
+            url,
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+    const raw =
+        await response.text();
+
+    console.log(
+        "HTTP STATUS:",
+        response.status
+    );
+
+    console.log(
+        "RAW SERVER RESPONSE:",
+        raw
+    );
+
+    let result;
+
+    try {
+
+        result =
+            JSON.parse(raw);
+
+    } catch (error) {
+
+        throw new Error(
+            "Invalid server response: " +
+            raw
+        );
+    }
+
+    console.log(
+        "PARSED SERVER RESPONSE:",
+        result
+    );
+
+    if (!response.ok) {
+
+        throw new Error(
+            (result.errors || [])
+                .join("\n") ||
+            "Server error"
+        );
+    }
+
+    return result;
+}
+
+async function javascriptToJson() {
+
+    const file =
+        document.getElementById("csvFile")?.files[0];
+
+    const text =
+        document.getElementById("input")?.value.trim();
+
+    const formData = new FormData();
+
+    if (file) {
+
+        formData.append("file", file);
+
+    } else if (text !== "") {
+
+        formData.append("content", text);
+
+    } else {
+
+        alert(
+            "Please enter JavaScript content or select a JavaScript file."
+        );
+
+        return;
+    }
+
+    console.log("JAVASCRIPT SENT TO JSON:");
+    console.log(file ? file.name : text);
+
+    try {
+
+        const result = await callJavaScriptJsonApi(
+            "javascript-to-json",
+            formData
+        );
+
+        if (!result.success) {
+
+            alert(
+                (result.errors || []).join("\n")
+            );
+
+            return;
+        }
+
+        /*
+         * Put converted JSON into the existing
+         * output textarea.
+         */
+        const output =
+            document.getElementById("output");
+
+        if (output) {
+
+            output.value =
+                result.jsonContent || "";
+        }
+
+        /*
+         * Make converted JSON downloadable
+         * at the same time.
+         */
+        const jsonContent =
+            result.jsonContent || "";
+
+        const blob =
+            new Blob(
+                [jsonContent],
+                {
+                    type: "application/json;charset=utf-8"
+                }
+            );
+
+        const url =
+            URL.createObjectURL(blob);
+
+        const a =
+            document.createElement("a");
+
+        a.href = url;
+
+        a.download =
+            result.filename || "output.json";
+
+        document.body.appendChild(a);
+
+        a.click();
+
+        a.remove();
+
+        URL.revokeObjectURL(url);
+
+    } catch (error) {
+
+        console.error(
+            "JAVASCRIPT TO JSON ERROR:",
+            error
+        );
+
+        alert(
+            error.message ||
+            "JavaScript to JSON conversion failed."
+        );
+    }
+}
+
+async function callJavaScriptJsonApi(
+    action,
+    formData = null
+) {
+
+    const url =
+        API_BASE + "/" + action;
+
+    console.log(
+        "JAVASCRIPT → JSON API URL:",
+        url
+    );
+
+    let response;
+
+    if (formData) {
+
+        response = await fetch(url, {
+
+            method: "POST",
+
+            body: formData
+
+        });
+
+    } else {
+
+        response = await fetch(url, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type":
+                    "application/json"
+            },
+
+            body: JSON.stringify({})
+        });
+    }
+
+    console.log(
+        "HTTP STATUS:",
+        response.status
+    );
+
+    const raw =
+        await response.text();
+
+    console.log(
+        "RAW SERVER RESPONSE:",
+        raw
+    );
+
+    let result = null;
+
+    if (raw.trim() !== "") {
+
+        try {
+
+            result =
+                JSON.parse(raw);
+
+        } catch (e) {
+
+            console.error(
+                "JSON RESPONSE PARSE ERROR:",
+                e
+            );
+
+            throw new Error(
+                "Invalid JSON response from server."
+            );
+        }
+    }
+
+    console.log(
+        "PARSED SERVER RESPONSE:",
+        result
+    );
+
+    if (!response.ok) {
+
+        throw new Error(
+            result?.errors?.join("\n") ||
+            "Server error"
+        );
+    }
+
+    if (!result) {
+
+        throw new Error(
+            "Empty response from server."
+        );
+    }
+
+    return result;
+}
+
+function handleConversionOutput(result, defaultFilename) {
+
+    console.log("========== CONVERSION RESULT ==========");
+    console.log(result);
+    console.log("RESULT KEYS:", Object.keys(result));
+
+    for (const key of Object.keys(result)) {
+
+        console.log(
+            "KEY:",
+            key,
+            "VALUE:",
+            result[key]
+        );
+    }
+
+    const output =
+        document.getElementById("output");
+
+    /*
+     * Find the first non-empty string returned
+     * by the server, excluding filename/errors.
+     */
+    let content = "";
+
+    for (const key of Object.keys(result)) {
+
+        if (
+            key === "filename" ||
+            key === "errors" ||
+            key === "success"
+        ) {
+            continue;
+        }
+
+        if (
+            typeof result[key] === "string" &&
+            result[key].trim() !== ""
+        ) {
+
+            content = result[key];
+
+            console.log(
+                "FOUND OUTPUT IN FIELD:",
+                key
+            );
+
+            break;
+        }
+    }
+
+    console.log("FINAL OUTPUT CONTENT:");
+    console.log(content);
+
+    if (!content) {
+
+        alert(
+            "Server returned success, but no output field was found. Check console RESULT KEYS."
+        );
+
+        return;
+    }
+
+    /*
+     * Show in textarea
+     */
+    if (output) {
+
+        output.value = content;
+
+    }
+
+    /*
+     * Download
+     */
+    const filename =
+        result.filename ||
+        defaultFilename;
+
+    const blob =
+        new Blob(
+            [content],
+            {
+                type: "text/plain;charset=utf-8"
+            }
+        );
+
+    const url =
+        URL.createObjectURL(blob);
+
+    const a =
+        document.createElement("a");
+
+    a.href = url;
+    a.download = filename;
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    document.body.removeChild(a);
+
+    setTimeout(() => {
+
+        URL.revokeObjectURL(url);
+
+    }, 1000);
+}
+
+function showCodeOutput(content, filename) {
+
+    console.log("CODE OUTPUT:");
+    console.log(content);
+
+    const output =
+        document.getElementById("output");
+
+    if (!output) {
+        console.error("Textarea #output not found.");
+        return;
+    }
+
+    /*
+     * Show generated code in textarea
+     */
+    output.value = content;
+
+    /*
+     * Also download it
+     */
+    const blob = new Blob(
+        [content],
+        {
+            type: "text/plain;charset=utf-8"
+        }
+    );
+
+    const url =
+        URL.createObjectURL(blob);
+
+    const a =
+        document.createElement("a");
+
+    a.href = url;
+    a.download = filename;
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    document.body.removeChild(a);
+
+    setTimeout(() => {
+        URL.revokeObjectURL(url);
+    }, 1000);
+}
+function getConversionFormData() {
+
+    const file =
+        document.getElementById("csvFile")?.files[0];
+
+    const text =
+        document.getElementById("input")?.value.trim();
+
+    const formData = new FormData();
+
+    if (file) {
+
+        formData.append("file", file);
+
+    } else if (text) {
+
+        formData.append("content", text);
+
+    } else {
+
+        throw new Error(
+            "Please enter content or select a file."
+        );
+    }
+
+    return formData;
+}
+
+async function callConversionApi(action, formData) {
+
+    const url = API_BASE + "/" + action;
+
+    console.log("CONVERSION API URL:", url);
+
+    let response;
+
+    try {
+
+        response = await fetch(url, {
+            method: "POST",
+            body: formData
+        });
+
+    } catch (error) {
+
+        console.error("FETCH ERROR:", error);
+
+        throw new Error(
+            "Unable to connect to conversion API."
+        );
+    }
+
+    const rawResponse = await response.text();
+
+    console.log("HTTP STATUS:", response.status);
+    console.log("RAW SERVER RESPONSE:", rawResponse);
+
+    let result = {};
+
+    try {
+
+        result = rawResponse
+            ? JSON.parse(rawResponse)
+            : {};
+
+    } catch (error) {
+
+        console.error(
+            "JSON RESPONSE PARSE ERROR:",
+            error
+        );
+
+        throw new Error(
+            "Invalid response received from server."
+        );
+    }
+
+    console.log("PARSED SERVER RESPONSE:", result);
+
+    if (!response.ok || !result.success) {
+
+        throw new Error(
+            (result.errors || []).join("\n") ||
+            "Server error"
+        );
+    }
+
+    return result;
+}
+
+async function callCodeJsonApi(
+    action,
+    formData
+) {
+
+    const url =
+        API_BASE + "/" + action;
+
+    console.log(
+        "CODE → JSON API URL:",
+        url
+    );
+
+    const response =
+        await fetch(
+            url,
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+    console.log(
+        "HTTP STATUS:",
+        response.status
+    );
+
+    const raw =
+        await response.text();
+
+    console.log(
+        "RAW SERVER RESPONSE:",
+        raw
+    );
+
+    let result;
+
+    try {
+
+        result =
+            JSON.parse(raw);
+
+    } catch (error) {
+
+        console.error(
+            "INVALID SERVER JSON:",
+            error
+        );
+
+        throw new Error(
+            "Server returned invalid JSON."
+        );
+    }
+
+    console.log(
+        "PARSED SERVER RESPONSE:",
+        result
+    );
+
+    if (!response.ok) {
+
+        throw new Error(
+            (result.errors || []).join("\n") ||
+            "Server error"
+        );
+    }
+
+    if (!result.success) {
+
+        throw new Error(
+            (result.errors || []).join("\n") ||
+            "Conversion failed."
+        );
+    }
+
+    return result;
+}
+function showJsonOutput(
+    jsonContent,
+    filename = "output.json"
+) {
+
+    console.log(
+        "JSON OUTPUT:",
+        jsonContent
+    );
+
+    if (!jsonContent) {
+
+        throw new Error(
+            "Server returned empty JSON content."
+        );
+    }
+
+    const output =
+        document.getElementById("output");
+
+    if (!output) {
+
+        throw new Error(
+            "Textarea with id='output' was not found."
+        );
+    }
+
+    /*
+     * Show JSON in textarea
+     */
+    output.value =
+        jsonContent;
+
+    /*
+     * Download JSON
+     */
+    const blob =
+        new Blob(
+            [jsonContent],
+            {
+                type:
+                    "application/json;charset=utf-8"
+            }
+        );
+
+    const url =
+        URL.createObjectURL(blob);
+
+    const a =
+        document.createElement("a");
+
+    a.href = url;
+
+    a.download =
+        filename;
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    document.body.removeChild(a);
+
+    setTimeout(
+        () => URL.revokeObjectURL(url),
+        1000
+    );
+}
+
+async function jsonToJavaScript() {
+
+    try {
+
+        const formData =
+            getConversionFormData();
+
+        const result =
+            await callConversionApi(
+                "json-to-javascript",
+                formData
+            );
+
+        if (!result.success) {
+            throw new Error(
+                (result.errors || []).join("\n")
+            );
+        }
+
+        showCodeOutput(
+            result.javascriptContent,
+            result.filename || "output.js"
+        );
+
+    } catch (error) {
+
+        console.error(
+            "JSON TO JAVASCRIPT ERROR:",
+            error
+        );
+
+        alert(error.message);
+    }
+}
+
+async function jsonToTypeScript() {
+
+    try {
+
+        const formData =
+            getConversionFormData();
+
+        const result =
+            await callConversionApi(
+                "json-to-typescript",
+                formData
+            );
+
+        if (!result.success) {
+            throw new Error(
+                (result.errors || []).join("\n")
+            );
+        }
+
+        showCodeOutput(
+            result.typescriptContent,
+            result.filename || "output.ts"
+        );
+
+    } catch (error) {
+
+        console.error(
+            "JSON TO TYPESCRIPT ERROR:",
+            error
+        );
+
+        alert(error.message);
+    }
+}
+
+async function typeScriptToJson() {
+
+    try {
+
+        const file =
+            document.getElementById("csvFile")?.files[0];
+
+        const input =
+            document.getElementById("input");
+
+        const content =
+            input?.value.trim() || "";
+
+        const formData =
+            new FormData();
+
+        if (file) {
+
+            console.log(
+                "TYPESCRIPT FILE:",
+                file.name
+            );
+
+            formData.append(
+                "file",
+                file
+            );
+
+        } else if (content !== "") {
+
+            console.log(
+                "TYPESCRIPT CONTENT:",
+                content
+            );
+
+            formData.append(
+                "content",
+                content
+            );
+
+        } else {
+
+            alert(
+                "Please enter TypeScript code or select a TypeScript file."
+            );
+
+            return;
+        }
+
+        const url =
+            API_BASE +
+            "/typescript-to-json";
+
+        console.log(
+            "TYPESCRIPT → JSON API URL:",
+            url
+        );
+
+        const response =
+            await fetch(
+                url,
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+        console.log(
+            "HTTP STATUS:",
+            response.status
+        );
+
+        const raw =
+            await response.text();
+
+        console.log(
+            "RAW SERVER RESPONSE:",
+            raw
+        );
+
+        let result;
+
+        try {
+
+            result =
+                JSON.parse(raw);
+
+        } catch (e) {
+
+            throw new Error(
+                "Server returned invalid JSON."
+            );
+        }
+
+        console.log(
+            "PARSED SERVER RESPONSE:",
+            result
+        );
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                (result.errors || []).join("\n") ||
+                "TypeScript → JSON conversion failed."
+            );
+        }
+
+        if (!result.jsonContent) {
+
+            throw new Error(
+                "Conversion succeeded, but server returned empty JSON content."
+            );
+        }
+
+        /*
+         * SHOW OUTPUT
+         */
+        const output =
+            document.getElementById("output");
+
+        if (!output) {
+
+            throw new Error(
+                "Output textarea #output was not found."
+            );
+        }
+
+        output.value =
+            result.jsonContent;
+
+        /*
+         * DOWNLOAD OUTPUT
+         */
+        const blob =
+            new Blob(
+                [result.jsonContent],
+                {
+                    type:
+                        "application/json;charset=utf-8"
+                }
+            );
+
+        const downloadUrl =
+            URL.createObjectURL(blob);
+
+        const a =
+            document.createElement("a");
+
+        a.href =
+            downloadUrl;
+
+        a.download =
+            result.filename ||
+            "output.json";
+
+        document.body.appendChild(a);
+
+        a.click();
+
+        document.body.removeChild(a);
+
+        setTimeout(
+            () => URL.revokeObjectURL(downloadUrl),
+            1000
+        );
+
+    } catch (error) {
+
+        console.error(
+            "TYPESCRIPT TO JSON ERROR:",
+            error
+        );
+
+        alert(
+            error.message
+        );
+    }
+}
+
+
+async function jsonToCSharp() {
+
+    try {
+
+        const formData =
+            getConversionFormData();
+
+        const result =
+            await callConversionApi(
+                "json-to-csharp",
+                formData
+            );
+
+        if (!result.success) {
+            throw new Error(
+                (result.errors || []).join("\n")
+            );
+        }
+
+        showCodeOutput(
+            result.csharpContent,
+            result.filename || "Data.cs"
+        );
+
+    } catch (error) {
+
+        console.error(
+            "JSON TO CSHARP ERROR:",
+            error
+        );
+
+        alert(error.message);
+    }
+}
+
+async function cSharpToJson() {
+
+    try {
+
+        const file =
+            document.getElementById("csvFile")?.files[0];
+
+        const input =
+            document.getElementById("input");
+
+        const content =
+            input?.value.trim() || "";
+
+        const formData =
+            new FormData();
+
+        if (file) {
+
+            console.log(
+                "CSHARP FILE:",
+                file.name
+            );
+
+            formData.append(
+                "file",
+                file
+            );
+
+        } else if (content !== "") {
+
+            console.log(
+                "CSHARP CONTENT:",
+                content
+            );
+
+            formData.append(
+                "content",
+                content
+            );
+
+        } else {
+
+            alert(
+                "Please enter C# code or select a C# file."
+            );
+
+            return;
+        }
+
+        const url =
+            API_BASE +
+            "/csharp-to-json";
+
+        console.log(
+            "C# → JSON API URL:",
+            url
+        );
+
+        const response =
+            await fetch(
+                url,
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+        console.log(
+            "HTTP STATUS:",
+            response.status
+        );
+
+        const raw =
+            await response.text();
+
+        console.log(
+            "RAW SERVER RESPONSE:",
+            raw
+        );
+
+        let result;
+
+        try {
+
+            result =
+                JSON.parse(raw);
+
+        } catch (e) {
+
+            throw new Error(
+                "Server returned invalid JSON."
+            );
+        }
+
+        console.log(
+            "PARSED SERVER RESPONSE:",
+            result
+        );
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                (result.errors || []).join("\n") ||
+                "C# → JSON conversion failed."
+            );
+        }
+
+        if (!result.jsonContent) {
+
+            throw new Error(
+                "Conversion succeeded, but server returned empty JSON content."
+            );
+        }
+
+        /*
+         * SHOW OUTPUT
+         */
+        const output =
+            document.getElementById("output");
+
+        if (!output) {
+
+            throw new Error(
+                "Output textarea #output was not found."
+            );
+        }
+
+        output.value =
+            result.jsonContent;
+
+        /*
+         * DOWNLOAD OUTPUT
+         */
+        const blob =
+            new Blob(
+                [result.jsonContent],
+                {
+                    type:
+                        "application/json;charset=utf-8"
+                }
+            );
+
+        const downloadUrl =
+            URL.createObjectURL(blob);
+
+        const a =
+            document.createElement("a");
+
+        a.href =
+            downloadUrl;
+
+        a.download =
+            result.filename ||
+            "output.json";
+
+        document.body.appendChild(a);
+
+        a.click();
+
+        document.body.removeChild(a);
+
+        setTimeout(
+            () => URL.revokeObjectURL(downloadUrl),
+            1000
+        );
+
+    } catch (error) {
+
+        console.error(
+            "CSHARP TO JSON ERROR:",
+            error
+        );
+
+        alert(
+            error.message
+        );
+    }
+}
+
+
+
 
 });
