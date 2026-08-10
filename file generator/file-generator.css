@@ -557,3 +557,16 @@ body {
 .delete-row-btn {
     white-space: nowrap;
 }
+
+.row-sql-extra-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.row-sql-extra-inputs input {
+    width: 180px;
+    box-sizing: border-box;
+    padding: 4px 6px;
+}

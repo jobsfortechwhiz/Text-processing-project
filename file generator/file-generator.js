@@ -1447,110 +1447,96 @@ function updateSqlConstraintInputs(row) {
         return;
     }
 
-    const isSql =
-        targetType.value === "sql";
-
-    if (!isSql) {
-        return;
-    }
-
-
     /*
-     * FK
-     */
-
-    const foreignKey =
-        row.querySelector(
-            ".constraint-fk"
-        );
-
-    const referenceTable =
-        row.querySelector(
-            ".constraint-reference-table"
-        );
-
-    const referenceColumn =
-        row.querySelector(
-            ".constraint-reference-column"
-        );
-
-
-    const showForeignKey =
-        foreignKey &&
-        foreignKey.checked;
-
-
-    if (referenceTable) {
-        referenceTable.style.display =
-            showForeignKey
-                ? ""
-                : "none";
-    }
-
-
-    if (referenceColumn) {
-        referenceColumn.style.display =
-            showForeignKey
-                ? ""
-                : "none";
-    }
-
-
-    /*
+     * =====================================================
      * DEFAULT
+     * =====================================================
      */
 
     const defaultCheckbox =
         row.querySelector(
-            ".constraint-default"
+            '.row-sql-constraint[data-constraint="default"]'
         );
 
     const defaultInput =
         row.querySelector(
-            ".constraint-default-value"
+            ".row-sql-default-value"
         );
 
+    if (defaultCheckbox && defaultInput) {
 
-    const showDefault =
-        defaultCheckbox &&
-        defaultCheckbox.checked;
-
-
-    if (defaultInput) {
         defaultInput.style.display =
-            showDefault
-                ? ""
+            defaultCheckbox.checked
+                ? "block"
                 : "none";
     }
 
 
     /*
+     * =====================================================
      * CHECK
+     * =====================================================
      */
 
     const checkCheckbox =
         row.querySelector(
-            ".constraint-check"
+            '.row-sql-constraint[data-constraint="check"]'
         );
 
     const checkInput =
         row.querySelector(
-            ".constraint-check-expression"
+            ".row-sql-check-value"
         );
 
+    if (checkCheckbox && checkInput) {
 
-    const showCheck =
-        checkCheckbox &&
-        checkCheckbox.checked;
-
-
-    if (checkInput) {
         checkInput.style.display =
-            showCheck
-                ? ""
+            checkCheckbox.checked
+                ? "block"
                 : "none";
     }
 
+
+    /*
+     * =====================================================
+     * FOREIGN KEY
+     * =====================================================
+     */
+
+    const fkCheckbox =
+        row.querySelector(
+            '.row-sql-constraint[data-constraint="foreign_key"]'
+        );
+
+    const fkTableInput =
+        row.querySelector(
+            ".row-sql-fk-table"
+        );
+
+    const fkColumnInput =
+        row.querySelector(
+            ".row-sql-fk-column"
+        );
+
+    if (
+        fkCheckbox &&
+        fkTableInput &&
+        fkColumnInput
+    ) {
+
+        const visible =
+            fkCheckbox.checked;
+
+        fkTableInput.style.display =
+            visible
+                ? "block"
+                : "none";
+
+        fkColumnInput.style.display =
+            visible
+                ? "block"
+                : "none";
+    }
 }
 
 function collectGeneratorData() {
@@ -1682,12 +1668,29 @@ case "check": {
             ".row-sql-check-value"
         );
 
+    console.log(
+        "CHECK INPUT:",
+        checkInput
+    );
+
+    console.log(
+        "CHECK VALUE:",
+        checkInput
+            ? checkInput.value
+            : "INPUT NOT FOUND"
+    );
+
     constraints.check = true;
 
     constraints.checkExpression =
         checkInput
             ? checkInput.value.trim()
             : "";
+
+    console.log(
+        "CHECK CONSTRAINT:",
+        constraints
+    );
 
     break;
 }
@@ -1913,18 +1916,29 @@ if (constraints.default) {
     }
 }
 
-        /*
-         * CHECK
-         */
-       /*
- * CHECK
+/*
+ * =====================================================
+ * CHECK CONSTRAINT
+ * =====================================================
  */
-if (constraints.check) {
+console.log(
+    "GENERATE SQL CONSTRAINTS:",
+    item.key,
+    constraints
+);
+
+if (constraints.check === true) {
 
     const checkExpression =
-        typeof constraints.check === "string"
-            ? constraints.check.trim()
-            : "";
+        String(
+            constraints.checkExpression ?? ""
+        ).trim();
+
+    console.log(
+        "SQL CHECK:",
+        item.key,
+        checkExpression
+    );
 
     if (checkExpression === "") {
 
@@ -1935,31 +1949,11 @@ if (constraints.check) {
         );
     }
 
-    /*
-     * Remove an accidentally supplied
-     * CHECK (...) wrapper.
-     */
-    const normalizedCheck =
-        checkExpression
-            .replace(/^CHECK\s*\(/i, "")
-            .replace(/\)\s*$/i, "")
-            .trim();
-
-    if (normalizedCheck === "") {
-
-        throw new Error(
-            "CHECK constraint requires a valid condition.\n\n" +
-            "Column: " +
-            item.key
-        );
-    }
-
     column +=
         " CHECK (" +
-        normalizedCheck +
+        checkExpression +
         ")";
 }
-
 
         columns.push(
             "    " + column
@@ -1989,12 +1983,58 @@ console.log(
     ...foreignKeys
 ];
 
-return (
+const insertColumns = [];
+const insertValues = [];
+
+data.forEach(item => {
+
+    if (!item.key) {
+        return;
+    }
+
+    const constraints =
+        item.constraints || {};
+
+    /*
+     * AUTO_INCREMENT:
+     * Let the database generate this value.
+     */
+    if (constraints.autoIncrement) {
+        return;
+    }
+
+    insertColumns.push(
+        escapeSqlIdentifier(item.key)
+    );
+
+    insertValues.push(
+        formatSqlValue(
+            item.value,
+            item.type
+        )
+    );
+});
+
+const createTableSql =
     "CREATE TABLE " +
     escapeSqlIdentifier(tableName) +
     " (\n" +
     tableDefinitions.join(",\n") +
-    "\n);"
+    "\n);";
+
+const insertSql =
+    "INSERT INTO " +
+    escapeSqlIdentifier(tableName) +
+    "\n(" +
+    insertColumns.join(", ") +
+    ")\nVALUES\n(" +
+    insertValues.join(", ") +
+    ");";
+
+return (
+    createTableSql +
+    "\n\n" +
+    insertSql
 );
 }
 
