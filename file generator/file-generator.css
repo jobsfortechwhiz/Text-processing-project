@@ -519,3 +519,41 @@ body {
         width: 100%;
     }
 }
+
+/* =========================================================
+   SQL CONSTRAINTS CELL
+   ========================================================= */
+
+.row-constraints {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+/* Each checkbox + label */
+.sql-constraint-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+/* Checkbox */
+.sql-constraint-option input[type="checkbox"] {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+}
+
+/* Keep delete button inside Action cell */
+.action-cell,
+.delete-row-btn {
+    white-space: nowrap;
+}

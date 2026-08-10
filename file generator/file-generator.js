@@ -961,6 +961,249 @@ function createRow(
     );
 
 
+ /*
+ * --------------------------------------------------------
+ * SQL CONSTRAINTS
+ * --------------------------------------------------------
+ */
+
+const constraintCell =
+    document.createElement("td");
+
+constraintCell.className =
+    "row-constraints";
+
+const constraintOptions = [
+    {
+        value: "primary_key",
+        label: "PK",
+        className: "constraint-pk"
+    },
+    {
+        value: "foreign_key",
+        label: "FK",
+        className: "constraint-fk"
+    },
+    {
+        value: "unique",
+        label: "UNIQUE",
+        className: "constraint-unique"
+    },
+    {
+        value: "not_null",
+        label: "NOT NULL",
+        className: "constraint-not-null"
+    },
+    {
+        value: "default",
+        label: "DEFAULT",
+        className: "constraint-default"
+    },
+    {
+        value: "check",
+        label: "CHECK",
+        className: "constraint-check"
+    },
+    {
+        value: "auto_increment",
+        label: "AUTO_INCREMENT",
+        className: "constraint-auto-increment"
+    }
+];
+
+constraintOptions.forEach(option => {
+
+    const label =
+        document.createElement("label");
+
+    label.className =
+        "sql-constraint-option";
+
+    const checkbox =
+        document.createElement("input");
+
+    checkbox.type = "checkbox";
+
+    checkbox.value =
+        option.value;
+
+  checkbox.className =
+    `row-sql-constraint ${option.className}`+ "constraint-" +
+    option.value.replace("_", "-");
+
+checkbox.dataset.constraint =
+    option.value;
+    label.appendChild(checkbox);
+
+    const text =
+        document.createTextNode(
+            option.label
+        );
+
+    label.appendChild(text);
+
+    constraintCell.appendChild(label);
+});
+
+/*
+ * --------------------------------------------------------
+ * SQL CONSTRAINT EXTRA INPUTS
+ * --------------------------------------------------------
+ */
+/*
+ * =====================================================
+ * SQL constraint extra inputs
+ * =====================================================
+ */
+
+const sqlExtraInputs =
+    document.createElement("div");
+
+sqlExtraInputs.className =
+    "row-sql-extra-inputs";
+
+sqlExtraInputs.innerHTML = `
+    <input
+        type="text"
+        class="row-sql-default-value"
+        placeholder="DEFAULT value"
+        style="display:none;"
+    >
+
+    <input
+        type="text"
+        class="row-sql-check-value"
+        placeholder="CHECK condition, e.g. salary >= 0"
+        style="display:none;"
+    >
+
+    <input
+        type="text"
+        class="row-sql-fk-table"
+        placeholder="Referenced table"
+        style="display:none;"
+    >
+
+    <input
+        type="text"
+        class="row-sql-fk-column"
+        placeholder="Referenced column"
+        style="display:none;"
+    >
+`;
+
+constraintCell.appendChild(
+    sqlExtraInputs
+);
+const referenceWrapper =
+    document.createElement("div");
+
+referenceWrapper.className =
+    "sql-constraint-extra constraint-reference-wrapper";
+
+const referenceTableInput =
+    document.createElement("input");
+
+referenceTableInput.type =
+    "text";
+
+referenceTableInput.className =
+    "constraint-reference-table";
+
+referenceTableInput.placeholder =
+    "Reference table";
+
+referenceTableInput.style.display =
+    "none";
+
+
+const referenceColumnInput =
+    document.createElement("input");
+
+referenceColumnInput.type =
+    "text";
+
+referenceColumnInput.className =
+    "constraint-reference-column";
+
+referenceColumnInput.placeholder =
+    "Reference column";
+
+referenceColumnInput.style.display =
+    "none";
+
+
+referenceWrapper.appendChild(
+    referenceTableInput
+);
+
+referenceWrapper.appendChild(
+    referenceColumnInput
+);
+
+
+const defaultInput =
+    document.createElement("input");
+
+defaultInput.type =
+    "text";
+
+defaultInput.className =
+    "constraint-default-value";
+
+defaultInput.placeholder =
+    "Default value";
+
+defaultInput.style.display =
+    "none";
+
+
+const checkInput =
+    document.createElement("input");
+
+checkInput.type =
+    "text";
+
+checkInput.className =
+    "constraint-check-expression";
+
+checkInput.placeholder =
+    "CHECK expression";
+
+checkInput.style.display =
+    "none";
+
+
+constraintCell.appendChild(
+    referenceWrapper
+);
+
+constraintCell.appendChild(
+    defaultInput
+);
+
+constraintCell.appendChild(
+    checkInput
+);
+
+row.querySelectorAll(
+    ".row-sql-constraint"
+).forEach(
+    checkbox => {
+
+        checkbox.addEventListener(
+            "change",
+            function () {
+
+                updateSqlConstraintInputs(
+                    row
+                );
+
+            }
+        );
+
+    }
+);
     /*
      * --------------------------------------------------------
      * DELETE
@@ -1010,13 +1253,10 @@ function createRow(
      */
 
     row.appendChild(keyCell);
-
-    row.appendChild(valueCell);
-
-    row.appendChild(typeCell);
-
-    row.appendChild(actionCell);
-
+row.appendChild(valueCell);
+row.appendChild(typeCell);
+row.appendChild(constraintCell);
+row.appendChild(actionCell);
 
     /*
      * --------------------------------------------------------
@@ -1027,8 +1267,19 @@ function createRow(
     keyValueTableBody.appendChild(
         row
     );
+row.querySelectorAll(
+    ".row-sql-constraint"
+).forEach(checkbox => {
 
+    checkbox.addEventListener(
+        "change",
+        () => updateSqlConstraintInputs(row)
+    );
+
+});
     updateEmptyState();
+updateSqlConstraintVisibility();
+updateSqlConstraintInputs(row);
 
     return row;
 }
@@ -1155,7 +1406,32 @@ function refreshDatatypeDropdowns() {
 
 }
 
+function updateSqlConstraintVisibility() {
 
+    const isSql =
+        targetType.value === "sql";
+
+    const rows =
+        keyValueTableBody.querySelectorAll(
+            ".key-value-row"
+        );
+
+    rows.forEach(row => {
+
+        const constraintCell =
+            row.querySelector(
+                ".row-constraints"
+            );
+
+        if (!constraintCell) {
+            return;
+        }
+
+        constraintCell.style.display =
+            isSql ? "" : "none";
+
+    });
+}
 /*
  * ============================================================
  * COLLECT NORMALIZED DATA
@@ -1165,6 +1441,117 @@ function refreshDatatypeDropdowns() {
  * to the UPP/PHP backend.
  * ============================================================
  */
+function updateSqlConstraintInputs(row) {
+
+    if (!row) {
+        return;
+    }
+
+    const isSql =
+        targetType.value === "sql";
+
+    if (!isSql) {
+        return;
+    }
+
+
+    /*
+     * FK
+     */
+
+    const foreignKey =
+        row.querySelector(
+            ".constraint-fk"
+        );
+
+    const referenceTable =
+        row.querySelector(
+            ".constraint-reference-table"
+        );
+
+    const referenceColumn =
+        row.querySelector(
+            ".constraint-reference-column"
+        );
+
+
+    const showForeignKey =
+        foreignKey &&
+        foreignKey.checked;
+
+
+    if (referenceTable) {
+        referenceTable.style.display =
+            showForeignKey
+                ? ""
+                : "none";
+    }
+
+
+    if (referenceColumn) {
+        referenceColumn.style.display =
+            showForeignKey
+                ? ""
+                : "none";
+    }
+
+
+    /*
+     * DEFAULT
+     */
+
+    const defaultCheckbox =
+        row.querySelector(
+            ".constraint-default"
+        );
+
+    const defaultInput =
+        row.querySelector(
+            ".constraint-default-value"
+        );
+
+
+    const showDefault =
+        defaultCheckbox &&
+        defaultCheckbox.checked;
+
+
+    if (defaultInput) {
+        defaultInput.style.display =
+            showDefault
+                ? ""
+                : "none";
+    }
+
+
+    /*
+     * CHECK
+     */
+
+    const checkCheckbox =
+        row.querySelector(
+            ".constraint-check"
+        );
+
+    const checkInput =
+        row.querySelector(
+            ".constraint-check-expression"
+        );
+
+
+    const showCheck =
+        checkCheckbox &&
+        checkCheckbox.checked;
+
+
+    if (checkInput) {
+        checkInput.style.display =
+            showCheck
+                ? ""
+                : "none";
+    }
+
+}
 
 function collectGeneratorData() {
 
@@ -1178,19 +1565,13 @@ function collectGeneratorData() {
     rows.forEach(row => {
 
         const keyInput =
-            row.querySelector(
-                ".row-key"
-            );
+            row.querySelector(".row-key");
 
         const valueInput =
-            row.querySelector(
-                ".row-value"
-            );
+            row.querySelector(".row-value");
 
         const typeSelect =
-            row.querySelector(
-                ".row-data-type"
-            );
+            row.querySelector(".row-data-type");
 
         if (
             !keyInput ||
@@ -1200,7 +1581,7 @@ function collectGeneratorData() {
             return;
         }
 
-        data.push({
+        const item = {
 
             key:
                 keyInput.value.trim(),
@@ -1210,15 +1591,592 @@ function collectGeneratorData() {
 
             type:
                 typeSelect.value
+        };
 
-        });
+
+        /*
+         * =====================================================
+         * SQL CONSTRAINTS
+         * =====================================================
+         */
+
+        if (
+            targetType.value === "sql"
+        ) {
+
+            const constraints = {};
+
+            const constraintCheckboxes =
+                row.querySelectorAll(
+                    ".row-sql-constraint"
+                );
+
+
+            constraintCheckboxes.forEach(
+                checkbox => {
+
+                    if (
+                        !checkbox.checked
+                    ) {
+                        return;
+                    }
+
+                    const constraint =
+                        checkbox.dataset.constraint;
+
+
+                    switch (constraint) {
+
+                        case "primary_key":
+
+                            constraints.primaryKey =
+                                true;
+
+                            break;
+
+
+                        case "foreign_key":
+
+                            constraints.foreignKey =
+                                true;
+
+                            break;
+
+
+                        case "unique":
+
+                            constraints.unique =
+                                true;
+
+                            break;
+
+
+                        case "not_null":
+
+                            constraints.notNull =
+                                true;
+
+                            break;
+
+
+                       case "default": {
+
+    const defaultInput =
+        row.querySelector(
+            ".row-sql-default-value"
+        );
+
+    constraints.default = true;
+
+    constraints.defaultValue =
+        defaultInput
+            ? defaultInput.value.trim()
+            : "";
+
+    break;
+}
+case "check": {
+
+    const checkInput =
+        row.querySelector(
+            ".row-sql-check-value"
+        );
+
+    constraints.check = true;
+
+    constraints.checkExpression =
+        checkInput
+            ? checkInput.value.trim()
+            : "";
+
+    break;
+}
+
+                        case "auto_increment":
+
+                            constraints.autoIncrement =
+                                true;
+
+                            break;
+                    }
+
+                }
+            );
+
+
+            item.constraints =
+                constraints;
+        }
+
+
+        data.push(item);
 
     });
+
 
     return data;
 }
 
+function generateSql(data) {
 
+    if (!data || data.length === 0) {
+        throw new Error(
+            "No SQL fields available."
+        );
+    }
+
+    const tableName =
+        "generated_table";
+
+    const columns = [];
+const foreignKeys = [];
+
+    data.forEach(item => {
+
+        if (!item.key) {
+            return;
+        }
+
+        let column = "";
+
+        /*
+         * Column name
+         */
+        column +=
+            escapeSqlIdentifier(
+                item.key
+            );
+
+        /*
+         * Datatype
+         */
+        column +=
+            " " +
+            getSqlDataType(
+                item.type
+            );
+
+        /*
+         * Constraints
+         */
+        const constraints =
+            item.constraints || {};
+
+/*
+ * FOREIGN KEY
+ *
+ * FK is generated at table level.
+ */
+if (constraints.foreignKey) {
+
+    const referencedTable =
+        String(
+            constraints.referencedTable || ""
+        ).trim();
+
+    const referencedColumn =
+        String(
+            constraints.referencedColumn || ""
+        ).trim();
+
+    if (
+        referencedTable === "" ||
+        referencedColumn === ""
+    ) {
+
+        throw new Error(
+            "Foreign key requires both " +
+            "referenced table and referenced column.\n\n" +
+            "Column: " +
+            item.key
+        );
+    }
+
+    foreignKeys.push(
+        "    FOREIGN KEY (" +
+        escapeSqlIdentifier(item.key) +
+        ") REFERENCES " +
+        escapeSqlIdentifier(referencedTable) +
+        " (" +
+        escapeSqlIdentifier(referencedColumn) +
+        ")"
+    );
+}
+        /*
+         * PRIMARY KEY
+         */
+        if (
+            constraints.primaryKey
+        ) {
+
+            column +=
+                " PRIMARY KEY";
+        }
+
+
+        /*
+         * UNIQUE
+         */
+        if (
+            constraints.unique
+        ) {
+
+            column +=
+                " UNIQUE";
+        }
+
+
+        /*
+         * NOT NULL
+         */
+        if (
+            constraints.notNull
+        ) {
+
+            column +=
+                " NOT NULL";
+        }
+
+
+        /*
+         * AUTO_INCREMENT
+         */
+    /*
+ * AUTO_INCREMENT
+ *
+ * AUTO_INCREMENT is valid only for
+ * integer-based SQL datatypes.
+ */
+
+if (
+    constraints.autoIncrement
+) {
+
+    const autoIncrementTypes = [
+        "tinyint",
+        "smallint",
+        "mediumint",
+        "int",
+        "integer",
+        "bigint"
+    ];
+
+    const sqlType =
+        getSqlDataType(
+            item.type
+        ).toLowerCase();
+
+    if (
+        !autoIncrementTypes.includes(
+            sqlType
+        )
+    ) {
+
+        throw new Error(
+            "AUTO_INCREMENT can only be used " +
+            "with an integer datatype.\n\n" +
+            "Column: " +
+            item.key +
+            "\n" +
+            "Datatype: " +
+            sqlType.toUpperCase()
+        );
+    }
+
+    column +=
+        " AUTO_INCREMENT";
+}
+
+
+        /*
+         * DEFAULT
+         */
+if (constraints.default) {
+
+    const defaultValue =
+        String(
+            constraints.defaultValue ?? ""
+        ).trim();
+
+    if (defaultValue !== "") {
+
+        column +=
+            " DEFAULT " +
+            formatSqlValue(
+                defaultValue,
+                item.type
+            );
+
+    } else {
+
+        column += " DEFAULT NULL";
+    }
+}
+
+        /*
+         * CHECK
+         */
+       /*
+ * CHECK
+ */
+if (constraints.check) {
+
+    const checkExpression =
+        typeof constraints.check === "string"
+            ? constraints.check.trim()
+            : "";
+
+    if (checkExpression === "") {
+
+        throw new Error(
+            "CHECK constraint requires a condition.\n\n" +
+            "Column: " +
+            item.key
+        );
+    }
+
+    /*
+     * Remove an accidentally supplied
+     * CHECK (...) wrapper.
+     */
+    const normalizedCheck =
+        checkExpression
+            .replace(/^CHECK\s*\(/i, "")
+            .replace(/\)\s*$/i, "")
+            .trim();
+
+    if (normalizedCheck === "") {
+
+        throw new Error(
+            "CHECK constraint requires a valid condition.\n\n" +
+            "Column: " +
+            item.key
+        );
+    }
+
+    column +=
+        " CHECK (" +
+        normalizedCheck +
+        ")";
+}
+
+
+        columns.push(
+            "    " + column
+        );
+
+    });
+
+
+    if (columns.length === 0) {
+
+        throw new Error(
+            "No valid SQL fields found."
+        );
+    }
+//     console.log(
+//     "FILE GENERATOR DATA:",
+//     collectGeneratorData()
+// );
+
+console.log(
+    "FILE GENERATOR DATA:",
+    data
+);
+
+    const tableDefinitions = [
+    ...columns,
+    ...foreignKeys
+];
+
+return (
+    "CREATE TABLE " +
+    escapeSqlIdentifier(tableName) +
+    " (\n" +
+    tableDefinitions.join(",\n") +
+    "\n);"
+);
+}
+
+function formatSqlValue(value, type) {
+
+    const text =
+        String(value).trim();
+
+    if (text === "") {
+        return "NULL";
+    }
+
+    switch (type) {
+
+        case "integer":
+        case "int":
+        case "bigint":
+        case "smallint":
+
+            if (/^-?\d+$/.test(text)) {
+                return text;
+            }
+
+            throw new Error(
+                "Invalid integer DEFAULT value: " +
+                text
+            );
+
+
+        case "decimal":
+        case "float":
+        case "double":
+
+            if (/^-?\d+(?:\.\d+)?$/.test(text)) {
+                return text;
+            }
+
+            throw new Error(
+                "Invalid numeric DEFAULT value: " +
+                text
+            );
+
+
+        case "boolean":
+
+            if (
+                text.toLowerCase() === "true" ||
+                text === "1"
+            ) {
+                return "TRUE";
+            }
+
+            if (
+                text.toLowerCase() === "false" ||
+                text === "0"
+            ) {
+                return "FALSE";
+            }
+
+            throw new Error(
+                "Invalid boolean DEFAULT value: " +
+                text
+            );
+
+
+        default:
+
+            /*
+             * String/date/etc.
+             * Escape single quotes.
+             */
+            return "'" +
+                text.replace(/'/g, "''") +
+                "'";
+    }
+}
+function getSqlDataType(type) {
+
+    switch (
+        String(type)
+            .toLowerCase()
+            .trim()
+    ) {
+
+        case "integer":
+        case "int":
+            return "INT";
+
+        case "bigint":
+            return "BIGINT";
+
+        case "smallint":
+            return "SMALLINT";
+
+        case "float":
+            return "FLOAT";
+
+        case "double":
+            return "DOUBLE";
+
+        case "decimal":
+            return "DECIMAL(10,2)";
+
+        case "string":
+        case "varchar":
+            return "VARCHAR(255)";
+
+        case "char":
+            return "CHAR(1)";
+
+        case "text":
+            return "TEXT";
+
+        case "boolean":
+        case "bool":
+            return "BOOLEAN";
+
+        case "date":
+            return "DATE";
+
+        case "datetime":
+            return "DATETIME";
+
+        case "timestamp":
+            return "TIMESTAMP";
+
+        default:
+            return "VARCHAR(255)";
+    }
+}
+
+function updateSqlConstraintInputs(row) {
+
+    if (!row) {
+        return;
+    }
+
+    const defaultCheckbox =
+        row.querySelector(
+            '.row-sql-constraint[data-constraint="default"]'
+        );
+
+    const defaultInput =
+        row.querySelector(
+            ".row-sql-default-value"
+        );
+
+    if (defaultCheckbox && defaultInput) {
+
+        defaultInput.style.display =
+            defaultCheckbox.checked
+                ? "inline-block"
+                : "none";
+    }
+
+
+    const checkCheckbox =
+        row.querySelector(
+            '.row-sql-constraint[data-constraint="check"]'
+        );
+
+    const checkInput =
+        row.querySelector(
+            ".row-sql-check-value"
+        );
+
+    if (checkCheckbox && checkInput) {
+
+        checkInput.style.display =
+            checkCheckbox.checked
+                ? "inline-block"
+                : "none";
+    }
+}
+
+function escapeSqlIdentifier(name) {
+
+    return "`" +
+        String(name)
+            .replace(/`/g, "``") +
+        "`";
+}
 /*
  * ============================================================
  * BASIC FRONTEND VALIDATION
@@ -1300,14 +2258,14 @@ function validateGeneratorData(
 
 function handleGenerate() {
 
+    const target =
+        targetType.value;
+
     const data =
         collectGeneratorData();
 
     const errors =
-        validateGeneratorData(
-            data
-        );
-
+        validateGeneratorData(data);
 
     if (errors.length > 0) {
 
@@ -1316,41 +2274,36 @@ function handleGenerate() {
         );
 
         return;
-
     }
 
+    try {
 
-    /*
-     * Temporary Phase-1 output.
-     *
-     * We will replace this with the actual generator
-     * in a later phase.
-     */
+        const output =
+            generateByTarget(
+                data,
+                target
+            );
 
-    generatedOutput.value =
-        JSON.stringify(
-            {
-                target:
-                    targetType.value,
+        generatedOutput.value =
+            output;
 
-                data:
-                    data
-            },
-            null,
-            4
+        activateTab(
+            "output-tab"
         );
 
+    } catch (error) {
 
-    /*
-     * Automatically switch to output tab.
-     */
+        console.error(
+            "Generation failed:",
+            error
+        );
 
-    activateTab(
-        "output-tab"
-    );
-
+        alert(
+            error.message ||
+            "Generation failed."
+        );
+    }
 }
-
 
 /*
  * ============================================================
@@ -1530,6 +2483,8 @@ targetType.addEventListener(
 
         refreshDatatypeDropdowns();
 
+        updateSqlConstraintVisibility();
+
     }
 );
 
@@ -1615,3 +2570,128 @@ generatorTabs.forEach(
 createRow();
 
 updateEmptyState();
+
+function generateByTarget(data, target) {
+
+    switch (target) {
+
+        case "json":
+            return generateJson(data);
+
+        case "csv":
+            return generateCsv(data);
+
+        case "yaml":
+            return generateYaml(data);
+
+        case "xml":
+            return generateXml(data);
+
+        case "sql":
+            return generateSql(data);
+
+        case "javascript":
+            return generateJavaScript(data);
+
+        case "typescript":
+            return generateTypeScript(data);
+
+        case "python":
+            return generatePython(data);
+
+        case "java":
+            return generateJava(data);
+
+        case "cpp":
+            return generateCpp(data);
+
+        case "go":
+            return generateGo(data);
+
+        case "kotlin":
+            return generateKotlin(data);
+
+        case "csharp":
+            return generateCSharp(data);
+
+        case "php":
+            return generatePhp(data);
+
+        case "txt":
+            return generateTxt(data);
+
+        default:
+            throw new Error(
+                `Unsupported target: ${target}`
+            );
+    }
+}
+
+function generateJson(data) {
+
+    const result = {};
+
+    data.forEach(item => {
+
+        result[item.key] =
+            convertGeneratorValue(
+                item.value,
+                item.type
+            );
+
+    });
+
+    return JSON.stringify(
+        result,
+        null,
+        4
+    );
+}
+
+function convertGeneratorValue(value, type) {
+
+    switch (type.toLowerCase()) {
+
+        case "integer":
+        case "int":
+            return parseInt(value, 10);
+
+        case "float":
+        case "double":
+        case "decimal":
+            return parseFloat(value);
+
+        case "boolean":
+        case "bool":
+            return (
+                String(value).toLowerCase() === "true"
+            );
+
+        case "null":
+            return null;
+
+        case "array":
+
+            try {
+                return JSON.parse(value);
+            } catch {
+                return String(value)
+                    .split(",")
+                    .map(item => item.trim());
+            }
+
+        case "object":
+
+            try {
+                return JSON.parse(value);
+            } catch {
+                throw new Error(
+                    `Invalid object value for "${value}".`
+                );
+            }
+
+        case "string":
+        default:
+            return String(value);
+    }
+}
