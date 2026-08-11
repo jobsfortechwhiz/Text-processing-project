@@ -570,3 +570,121 @@ body {
     box-sizing: border-box;
     padding: 4px 6px;
 }
+
+/* ============================================================
+   SQL CONSTRAINT EXTRA INPUTS
+   ============================================================ */
+
+.sql-constraint-extra {
+    display: none;
+    margin-top: 6px;
+    width: 100%;
+}
+
+.sql-constraint-extra input {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 220px;
+    height: 32px;
+    padding: 5px 8px;
+    font-size: 13px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background: #fff;
+}
+
+.sql-constraint-extra input:focus {
+    outline: none;
+    border-color: #4a90e2;
+}
+
+.sql-default-extra,
+.sql-check-extra,
+.sql-fk-extra {
+    display: none;
+}
+
+.sql-check-extra input {
+    max-width: 260px;
+}
+.sql-constraint-extra {
+    display: none;
+    margin-top: 6px;
+}
+
+.sql-default-extra input {
+    width: 180px;
+    max-width: 100%;
+    box-sizing: border-box;
+    height: 32px;
+    padding: 5px 8px;
+    font-size: 13px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.sql-check-extra input {
+    width: 260px;
+    max-width: 100%;
+    box-sizing: border-box;
+    height: 32px;
+    padding: 5px 8px;
+    font-size: 13px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.sql-fk-extra input {
+    width: 180px;
+    max-width: 100%;
+    box-sizing: border-box;
+    height: 32px;
+    padding: 5px 8px;
+    font-size: 13px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.row-sql-extra-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.constraint-reference-wrapper,
+.sql-default-extra,
+.sql-check-extra {
+    display: none;
+}
+
+.constraint-reference-table,
+.constraint-reference-column,
+.constraint-default-value,
+.constraint-check-expression {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.constraint-reference-wrapper {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+}
+
+.constraint-reference-table,
+.constraint-reference-column {
+   width: 280px;
+    min-width: 280px;
+    height: 36px;
+    padding: 6px 10px;
+    box-sizing: border-box;
+}
+
+.constraint-reference-table::placeholder {
+    color: #777;
+}
+
+.constraint-reference-column::placeholder {
+    color: #777;
+}
