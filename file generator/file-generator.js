@@ -560,6 +560,32 @@ function formatSqlDesignerValue(
 
 }
 
+function getSqlDefaultValue(
+    column
+) {
+
+    const constraints =
+        column.constraints || {};
+
+    if (!constraints.default) {
+        return null;
+    }
+
+    const value =
+        String(
+            constraints.defaultValue ?? ""
+        ).trim();
+
+    if (!value) {
+        return null;
+    }
+
+    return formatSqlDesignerValue(
+        value,
+        column.type
+    );
+}
+
 
 function generateSqlDatabase(databaseData) {
 
@@ -1061,191 +1087,645 @@ function generateSqlDatabase(databaseData) {
              * ====================================================
              */
 
-            if (
-                Array.isArray(
-                    table.records
-                )
-            ) {
+           /*
+ * ============================================================
+ * INSERT RECORDS
+ * ============================================================
+ */
 
-                table.records.forEach(
-                    record => {
+if (
+    Array.isArray(table.records)
+) {
 
-                        const insertColumns = [];
-                        const insertValues = [];
+    /*
+     * --------------------------------------------------------
+     * AUTO_INCREMENT COUNTER
+     * --------------------------------------------------------
+     *
+     * This is only for the generated SQL preview.
+     *
+     * If the user already entered an explicit AUTO_INCREMENT
+     * value, we respect it.
+     *
+     * Otherwise blank IDs become:
+     *
+     * 1
+     * 2
+     * 3
+     * 4
+     * ...
+     */
 
-
-                        table.columns.forEach(
-                            column => {
-
-                                const columnName =
-                                    String(
-                                        column.name || ""
-                                    ).trim();
-
-
-                                if (!columnName) {
-                                    return;
-                                }
-
-
-                                const constraints =
-                                    column.constraints || {};
-
-
-                                /*
-                                 * AUTO_INCREMENT
-                                 *
-                                 * ALWAYS OMIT IT when the
-                                 * user leaves it blank.
-                                 *
-                                 * The database will generate
-                                 * the value.
-                                 */
-
-                                const rawValue =
-                                    record[
-                                        column.id
-                                    ];
+    // const autoIncrementCounters = {};
 
 
-                                if (
-                                    constraints.autoIncrement &&
-                                    (
-                                        rawValue === undefined ||
-                                        String(
-                                            rawValue
-                                        ).trim() === ""
-                                    )
-                                ) {
+    // table.columns.forEach(
+    //     column => {
 
-                                    return;
+    //         const constraints =
+    //             column.constraints || {};
 
-                                }
+    //         if (
+    //             constraints.autoIncrement
+    //         ) {
 
+    //             autoIncrementCounters[
+    //                 column.id
+    //             ] = 1;
 
-                                /*
-                                 * If auto increment has an
-                                 * explicit value, keep it.
-                                 */
+    //         }
 
-                                insertColumns.push(
-                                    escapeSqlIdentifier(
-                                        columnName
-                                    )
-                                );
+    //     }
+    // );
 
+    /*
+ * --------------------------------------------------------
+ * AUTO_INCREMENT STATE
+ * --------------------------------------------------------
+ */
 
-                                /*
-                                 * ------------------------------------------------
-                                 * EMPTY VALUE
-                                 * ------------------------------------------------
-                                 *
-                                 * IMPORTANT:
-                                 *
-                                 * Do NOT automatically convert
-                                 * an empty value to NULL if a
-                                 * DEFAULT exists.
-                                 *
-                                 * For a blank value with DEFAULT,
-                                 * omit the column so SQL uses
-                                 * the DEFAULT.
-                                 */
-
-                                if (
-                                    rawValue === undefined ||
-                                    String(
-                                        rawValue
-                                    ).trim() === ""
-                                ) {
-
-                                    if (
-                                        constraints.default
-                                    ) {
-
-                                        /*
-                                         * Remove the column that
-                                         * was just added.
-                                         */
-
-                                        insertColumns.pop();
-
-                                        return;
-
-                                    }
+const autoIncrementCounters = {};
+const usedAutoIncrementValues = {};
 
 
-                                    /*
-                                     * No DEFAULT:
-                                     * explicitly insert NULL.
-                                     */
+/*
+ * Initialize counters for AUTO_INCREMENT columns
+ */
 
-                                    insertValues.push(
-                                        "NULL"
-                                    );
+table.columns.forEach(column => {
 
-                                    return;
+    const constraints =
+        column.constraints || {};
 
-                                }
+    if (constraints.autoIncrement) {
+
+        autoIncrementCounters[column.id] = 1;
+
+        usedAutoIncrementValues[column.id] =
+            new Set();
+
+    }
+
+});
 
 
-                                insertValues.push(
-                                    formatSqlDesignerValue(
-                                        rawValue,
-                                        column.type
-                                    )
-                                );
+/*
+ * --------------------------------------------------------
+ * RECORDS
+ * --------------------------------------------------------
+ */
 
-                            }
+table.records.forEach(record => {
+
+    const insertColumns = [];
+    const insertValues = [];
+
+
+    table.columns.forEach(column => {
+
+        const columnName =
+            String(
+                column.name || ""
+            ).trim();
+
+
+        if (!columnName) {
+            return;
+        }
+
+
+        const constraints =
+            column.constraints || {};
+
+
+        let rawValue =
+            record[
+                column.id
+            ];
+
+
+        /*
+         * ====================================================
+         * AUTO_INCREMENT
+         * ====================================================
+         */
+
+        if (constraints.autoIncrement) {
+
+            let textValue =
+                String(
+                    rawValue ?? ""
+                ).trim();
+
+
+            /*
+             * Find next available AUTO_INCREMENT value.
+             */
+
+            const getNextAutoIncrementValue =
+                () => {
+
+                    while (
+                        usedAutoIncrementValues[
+                            column.id
+                        ].has(
+                            autoIncrementCounters[
+                                column.id
+                            ]
+                        )
+                    ) {
+
+                        autoIncrementCounters[
+                            column.id
+                        ]++;
+
+                    }
+
+
+                    const nextValue =
+                        autoIncrementCounters[
+                            column.id
+                        ];
+
+
+                    usedAutoIncrementValues[
+                        column.id
+                    ].add(
+                        nextValue
+                    );
+
+
+                    autoIncrementCounters[
+                        column.id
+                    ] = nextValue + 1;
+
+
+                    return nextValue;
+                };
+
+
+            /*
+             * ------------------------------------------------
+             * BLANK AUTO_INCREMENT
+             * ------------------------------------------------
+             */
+
+            if (textValue === "") {
+
+                rawValue =
+                    getNextAutoIncrementValue();
+
+            }
+
+
+            /*
+             * ------------------------------------------------
+             * EXISTING AUTO_INCREMENT VALUE
+             * ------------------------------------------------
+             *
+             * If the UI accidentally carries the previous
+             * generated value into another blank record,
+             * don't generate the same ID twice.
+             *
+             * Example:
+             *
+             * Record 1 -> 1
+             * Record 2 -> 1   <-- duplicate carried value
+             *
+             * becomes:
+             *
+             * Record 1 -> 1
+             * Record 2 -> 2
+             */
+
+            else {
+
+                const numericValue =
+                    Number(
+                        textValue
+                    );
+
+
+                if (
+                    Number.isInteger(
+                        numericValue
+                    ) &&
+                    numericValue > 0
+                ) {
+
+                    if (
+                        usedAutoIncrementValues[
+                            column.id
+                        ].has(
+                            numericValue
+                        )
+                    ) {
+
+                        rawValue =
+                            getNextAutoIncrementValue();
+
+                    } else {
+
+                        /*
+                         * Respect an explicitly supplied
+                         * unused AUTO_INCREMENT value.
+                         */
+
+                        rawValue =
+                            numericValue;
+
+
+                        usedAutoIncrementValues[
+                            column.id
+                        ].add(
+                            numericValue
                         );
 
 
                         /*
-                         * Only generate INSERT if at least
-                         * one column has a value.
+                         * Move counter forward.
                          */
 
                         if (
-                            insertColumns.length === 0
+                            numericValue >=
+                            autoIncrementCounters[
+                                column.id
+                            ]
                         ) {
 
-                            return;
+                            autoIncrementCounters[
+                                column.id
+                            ] =
+                                numericValue + 1;
 
                         }
 
-
-                        /*
-                         * ------------------------------------------------
-                         * IMPORTANT:
-                         *
-                         * insertColumns and insertValues
-                         * must remain aligned.
-                         *
-                         * The logic above handles DEFAULT
-                         * columns by removing them before
-                         * adding a value.
-                         * ------------------------------------------------
-                         */
-
-                        insertStatements.push(
-                            "INSERT INTO " +
-                            escapeSqlIdentifier(
-                                tableName
-                            ) +
-                            "\n(" +
-                            insertColumns.join(
-                                ", "
-                            ) +
-                            ")\nVALUES\n(" +
-                            insertValues.join(
-                                ", "
-                            ) +
-                            ");"
-                        );
-
                     }
-                );
+
+                } else {
+
+                    throw new Error(
+                        `Table "${tableName}", column "${columnName}": AUTO_INCREMENT value must be a positive integer or blank.`
+                    );
+
+                }
 
             }
+
+        }
+
+
+        /*
+         * ====================================================
+         * BLANK VALUE + DEFAULT
+         * ====================================================
+         */
+
+        if (
+            rawValue === undefined ||
+            String(
+                rawValue ?? ""
+            ).trim() === ""
+        ) {
+
+            if (
+                constraints.default
+            ) {
+
+                const defaultValue =
+                    getSqlDefaultValue(
+                        column
+                    );
+
+
+                if (
+                    defaultValue !== null &&
+                    defaultValue !== ""
+                ) {
+
+                    insertColumns.push(
+                        escapeSqlIdentifier(
+                            columnName
+                        )
+                    );
+
+
+                    insertValues.push(
+                        defaultValue
+                    );
+
+
+                    return;
+
+                }
+
+            }
+
+
+            /*
+             * No DEFAULT:
+             * explicit NULL
+             */
+
+            insertColumns.push(
+                escapeSqlIdentifier(
+                    columnName
+                )
+            );
+
+
+            insertValues.push(
+                "NULL"
+            );
+
+
+            return;
+
+        }
+
+
+        /*
+         * ====================================================
+         * NORMAL VALUE
+         * ====================================================
+         */
+
+        insertColumns.push(
+            escapeSqlIdentifier(
+                columnName
+            )
+        );
+
+
+        insertValues.push(
+            formatSqlDesignerValue(
+                rawValue,
+                column.type
+            )
+        );
+
+    });
+
+
+    /*
+     * --------------------------------------------------------
+     * GENERATE INSERT
+     * --------------------------------------------------------
+     */
+
+    if (
+        insertColumns.length === 0
+    ) {
+        return;
+    }
+
+
+    insertStatements.push(
+        "INSERT INTO " +
+        escapeSqlIdentifier(
+            tableName
+        ) +
+        "\n(" +
+        insertColumns.join(
+            ", "
+        ) +
+        ")\nVALUES\n(" +
+        insertValues.join(
+            ", "
+        ) +
+        ");"
+    );
+
+});
+
+    /*
+     * --------------------------------------------------------
+     * RECORDS
+     * --------------------------------------------------------
+     */
+
+    // table.records.forEach(
+    //     record => {
+
+    //         const insertColumns = [];
+    //         const insertValues = [];
+
+
+    //         table.columns.forEach(
+    //             column => {
+
+    //                 const columnName =
+    //                     String(
+    //                         column.name || ""
+    //                     ).trim();
+
+
+    //                 if (!columnName) {
+    //                     return;
+    //                 }
+
+
+    //                 const constraints =
+    //                     column.constraints || {};
+
+
+    //                 let rawValue =
+    //                     record[
+    //                         column.id
+    //                     ];
+
+
+    //                 /*
+    //                  * =================================================
+    //                  * AUTO_INCREMENT
+    //                  * =================================================
+    //                  */
+
+    //                 if (
+    //                     constraints.autoIncrement
+    //                 ) {
+
+    //                     const textValue =
+    //                         String(
+    //                             rawValue ?? ""
+    //                         ).trim();
+
+
+    //                     /*
+    //                      * User left ID blank.
+    //                      *
+    //                      * Generate the visible value:
+    //                      * 1, 2, 3, ...
+    //                      */
+
+    //                     if (
+    //                         textValue === ""
+    //                     ) {
+
+    //                         rawValue =
+    //                             autoIncrementCounters[
+    //                                 column.id
+    //                             ];
+
+
+    //                         autoIncrementCounters[
+    //                             column.id
+    //                         ]++;
+
+    //                     }
+
+    //                 }
+
+
+    //                 /*
+    //                  * =================================================
+    //                  * BLANK VALUE + DEFAULT
+    //                  * =================================================
+    //                  */
+
+    //                 if (
+    //                     rawValue === undefined ||
+    //                     String(
+    //                         rawValue ?? ""
+    //                     ).trim() === ""
+    //                 ) {
+
+    //                     if (
+    //                         constraints.default
+    //                     ) {
+
+    //                         const defaultValue =
+    //                             getSqlDefaultValue(
+    //                                 column
+    //                             );
+
+
+    //                         if (
+    //                             defaultValue !== null
+    //                         ) {
+
+    //                             /*
+    //                              * Put the actual DEFAULT
+    //                              * value into the INSERT.
+    //                              *
+    //                              * Example:
+    //                              *
+    //                              * location VARCHAR(255)
+    //                              * DEFAULT 'gorakhpur'
+    //                              *
+    //                              * becomes:
+    //                              *
+    //                              * 'gorakhpur'
+    //                              */
+
+    //                             rawValue =
+    //                                 defaultValue;
+
+    //                             insertColumns.push(
+    //                                 escapeSqlIdentifier(
+    //                                     columnName
+    //                                 )
+    //                             );
+
+    //                             insertValues.push(
+    //                                 defaultValue
+    //                             );
+
+    //                             return;
+
+    //                         }
+
+    //                     }
+
+
+    //                     /*
+    //                      * No DEFAULT.
+    //                      *
+    //                      * Explicit NULL.
+    //                      */
+
+    //                     insertColumns.push(
+    //                         escapeSqlIdentifier(
+    //                             columnName
+    //                         )
+    //                     );
+
+    //                     insertValues.push(
+    //                         "NULL"
+    //                     );
+
+    //                     return;
+
+    //                 }
+
+
+    //                 /*
+    //                  * =================================================
+    //                  * NORMAL VALUE
+    //                  * =================================================
+    //                  */
+
+    //                 insertColumns.push(
+    //                     escapeSqlIdentifier(
+    //                         columnName
+    //                     )
+    //                 );
+
+
+    //                 /*
+    //                  * AUTO_INCREMENT generated value is
+    //                  * already numeric, so formatter will
+    //                  * correctly return:
+    //                  *
+    //                  * 1
+    //                  * 2
+    //                  * 3
+    //                  */
+
+    //                 insertValues.push(
+    //                     formatSqlDesignerValue(
+    //                         rawValue,
+    //                         column.type
+    //                     )
+    //                 );
+
+    //             }
+    //         );
+
+
+    //         /*
+    //          * --------------------------------------------------------
+    //          * GENERATE INSERT
+    //          * --------------------------------------------------------
+    //          */
+
+    //         if (
+    //             insertColumns.length === 0
+    //         ) {
+    //             return;
+    //         }
+
+
+    //         insertStatements.push(
+    //             "INSERT INTO " +
+    //             escapeSqlIdentifier(
+    //                 tableName
+    //             ) +
+    //             "\n(" +
+    //             insertColumns.join(
+    //                 ", "
+    //             ) +
+    //             ")\nVALUES\n(" +
+    //             insertValues.join(
+    //                 ", "
+    //             ) +
+    //             ");"
+    //         );
+
+    //     }
+    // );
+
+}
 
         }
     );
