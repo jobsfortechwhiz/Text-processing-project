@@ -68,205 +68,263 @@
         <!-- =========================================
              TABS
         ========================================== -->
-        <section class="generator-workspace">
-
-            <div class="generator-tabs">
-
-                <button
+   <section class="generator-workspace">
+    <div class="generator-tabs">
+        <button
                     type="button"
                     class="generator-tab active"
                     data-tab="key-value-tab"
-                >
-                    Key / Value
-                </button>
-
-                <button
+                >Key / Value</button>
+        <button
                     type="button"
                     class="generator-tab"
                     data-tab="output-tab"
-                >
-                    Generated Output
-                </button>
-
-            </div>
-
-
-            <!-- =====================================
+                >Generated Output</button>
+    </div>
+    <!-- =====================================
                  KEY / VALUE TAB
             ====================================== -->
-            <div
-                id="key-value-tab"
-                class="generator-tab-content active"
-            >
-
-                <div class="key-value-toolbar">
-
-                    <div>
-                        <h2>Key / Value Data</h2>
-
-                        <p>
-                            Add your data and select the datatype
-                            appropriate for the selected target.
-                        </p>
-                    </div>
-
-                    <button
+    <div id="key-value-tab" class="generator-tab-content active">
+        <div class="key-value-toolbar">
+            <div>
+                <h2>Key / Value Data</h2>
+                <p>Add your data and select the datatype
+                    appropriate for the selected target.</p>
+            </div>
+            <button
                         type="button"
                         id="addRowBtn"
                         class="add-row-btn"
                     >
-                        <span aria-hidden="true">+</span>
-                        Add Row
-                    </button>
-
-                </div>
-
-
-                <!-- =================================
+                <span aria-hidden="true">
+                    +
+                </span>
+                Add Row
+            </button>
+        </div>
+        <!-- =================================
                      DATA TABLE
                 ================================== -->
-                <div class="key-value-table-wrapper">
-
-                    <table class="key-value-table">
-
-                        <thead>
-
-                            <tr>
-                                <th>
-                                    Key
-                                </th>
-
-                                <th>
-                                    Value
-                                </th>
-
-                                <th>
-                                    Data Type
-                                </th>
-                                    <th>Constraints</th> 
-                                <th>
-                                    Action
-                                </th>
-                            </tr>
-
-                        </thead>
-
-                        <tbody id="keyValueTableBody">
-
-                            <!-- Rows will be created by JS -->
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-
-                <!-- =================================
-                     EMPTY STATE
-                ================================== -->
-                <div
-                    id="keyValueEmptyState"
-                    class="key-value-empty-state"
-                >
-
-                    <div class="empty-state-icon">
-                        +
-                    </div>
-
-                    <h3>No data rows yet</h3>
-
-                    <p>
-                        Click <strong>Add Row</strong> to start
-                        entering key/value data.
-                    </p>
-
-                    <button
-                        type="button"
-                        id="emptyAddRowBtn"
-                        class="empty-add-row-btn"
-                    >
-                        + Add First Row
-                    </button>
-
-                </div>
-
-
-                <!-- =================================
-                     GENERATE BUTTON
-                ================================== -->
-                <div class="generator-actions">
-
-                    <button
+        <div class="key-value-table-wrapper">
+            <table class="key-value-table">
+                <thead>
+                    <tr>
+                        <th>Key</th>
+                        <th>Value</th>
+                        <th>Data Type</th>
+                        <th>Constraints</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="keyValueTableBody">
+                    <!-- Rows will be created by JS -->
+                </tbody>
+            </table>
+        </div>
+        <div class="generator-actions">
+            <button
                         type="button"
                         id="generateBtn"
                         class="generate-btn"
-                    >
-                        Generate
-                    </button>
-
+                    >Generate</button>
+        </div>
+    </div>
+    <!-- =========================================================
+     SQL DATABASE DESIGNER
+========================================================== -->
+    <div id="sqlDatabaseDesigner" class="sql-database-designer" style="display:visible;">
+        <section id="sqlDesigner" class="sql-designer" >
+            <div class="sql-designer-header">
+                <div>
+                    <h2>SQL Database Designer</h2>
+                    <p>Create tables, columns, records and relationships.</p>
                 </div>
-
             </div>
+            <!-- =====================================================
+         TABLE SETTINGS
+    ====================================================== -->
+            <div class="sql-table-settings">
+                <label for="sqlTableName">Table Name</label>
+                <input
+            type="text"
+            id="sqlTableName"
+            class="sql-table-name"
+            placeholder="Enter table name, e.g. employees"
+            autocomplete="off"
+        >
+            </div>
+            <!-- =====================================================
+         SQL COLUMNS
+    ====================================================== -->
+            <div class="sql-designer-section">
+                <div class="sql-section-header">
+                    <div>
+                        <h3>Columns</h3>
+                        <p>Define columns, datatypes and constraints.</p>
+                    </div>
+                    <button
+                type="button"
+                id="sqlAddColumnBtn"
+                class="add-row-btn"
+            >+ Add Column</button>
+                </div>
+                <div class="sql-columns-wrapper">
+                    <table class="sql-columns-table">
+                        <thead>
+                            <tr>
+                                <th>Column</th>
+                                <th>Data Type</th>
+                                <th>Constraints</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sqlColumnsBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- =====================================================
+         SQL RECORDS
+    ====================================================== -->
+            <div class="sql-designer-section">
+                <div class="sql-section-header">
+                    <div>
+                        <h3>Records</h3>
+                        <p>Add multiple records for this table.</p>
+                    </div>
+                    <button
+                type="button"
+                id="sqlAddRecordBtn"
+                class="add-row-btn"
+            >+ Add Record</button>
+                </div>
+                <div class="sql-records-wrapper">
+                    <table class="sql-records-table">
+                        <thead id="sqlRecordsHead">
+                        </thead>
+                        <tbody id="sqlRecordsBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- =====================================================
+         RELATIONSHIPS
+    ====================================================== -->
+            <div class="sql-designer-section">
+                <div class="sql-section-header">
+                    <div>
+                        <h3>Relationships</h3>
+                        <p>Connect columns between parent and child tables.</p>
+                    </div>
+                    <button
+                type="button"
+                id="sqlAddRelationshipBtn"
+                class="add-row-btn"
+            >+ Add Relationship</button>
+                </div>
+                <div id="sqlRelationshipsContainer" class="sql-relationships-container">
+                </div>
+            </div>
+            <!-- =====================================================
+         OTHER TABLES
+    ====================================================== -->
+            <div class="sql-designer-section">
+                <div class="sql-section-header">
+                    <div>
+                        <h3>Database Tables</h3>
+                        <p>Create additional parent or child tables.</p>
+                    </div>
+                    <button
+                type="button"
+                id="sqlAddTableBtn"
+                class="add-row-btn"
+            >+ Add Table</button>
+                </div>
+                <div id="sqlTablesContainer" class="sql-tables-container">
+                </div>
+            </div>
+        </section>
+        <!-- =================================
+                     EMPTY STATE
+                ================================== -->
+        <div id="keyValueEmptyState" class="key-value-empty-state">
+            <div class="empty-state-icon">
+                +
+            </div>
+            <h3>No data rows yet</h3>
+            <p>
+                Click
+                <strong>
+                    Add Row
+                </strong>
+                to start
+                    entering key/value data.
+            </p>
+            <button
+                        type="button"
+                        id="emptyAddRowBtn"
+                        class="empty-add-row-btn"
+                    >+ Add First Row</button>
+        </div>
+    </div>
+    <!-- SQL DATABASE DESIGNER -->
+    <!-- <section id="sqlDesigner" class="sql-designer" style="display:none;">
 
+  
 
-            <!-- =====================================
+</section> -->
+    <!-- GENERATE BUTTON -->
+    <div class="generator-actions">
+        <button
+    type="button"
+    id="generateSqlDesignerBtn"
+    class="generate-btn"
+>Generate SQL Database</button>
+        <!-- <button
+        type="button"
+        id="generateBtn"
+        class="generate-btn"
+    >
+        Generate
+    </button> -->
+    </div>
+    <!-- =================================
+                     GENERATE BUTTON
+                ================================== -->
+    <!-- =====================================
                  GENERATED OUTPUT TAB
             ====================================== -->
-            <div
-                id="output-tab"
-                class="generator-tab-content"
-            >
-
-                <div class="output-header">
-
-                    <div>
-                        <h2>Generated Output</h2>
-
-                        <p>
-                            Your generated file content will
-                            appear here.
-                        </p>
-                    </div>
-
-                    <div class="output-actions">
-
-                        <button
+    <div id="output-tab" class="generator-tab-content">
+        <div class="output-header">
+            <div>
+                <h2>Generated Output</h2>
+                <p>Your generated file content will
+                    appear here.</p>
+            </div>
+            <div class="output-actions">
+                <button
                             type="button"
                             id="copyOutputBtn"
                             class="output-action-btn"
-                        >
-                            Copy
-                        </button>
-
-                        <button
+                        >Copy</button>
+                <button
                             type="button"
                             id="downloadOutputBtn"
                             class="output-action-btn"
-                        >
-                            Download
-                        </button>
-
-                    </div>
-
-                </div>
-
-
-                <div class="output-editor-wrapper">
-
-                    <textarea
+                        >Download</button>
+            </div>
+        </div>
+        <div class="output-editor-wrapper">
+            <textarea
                         id="generatedOutput"
                         class="generated-output"
                         placeholder="Generated output will appear here..."
                         spellcheck="false"
-                    ></textarea>
-
-                </div>
-
-            </div>
-
-        </section>
-
+                    >
+            </textarea>
+        </div>
+    </div>
+</section>
     </main>
 
 

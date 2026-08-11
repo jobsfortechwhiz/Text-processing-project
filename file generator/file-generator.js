@@ -56,6 +56,4192 @@ const generatorTabContents =
     document.querySelectorAll(".generator-tab-content");
 
 
+    /* for sql designing ...........*/
+
+    /* =========================================================
+   SQL DATABASE DESIGNER REFERENCES
+========================================================= */
+
+/* =========================================================
+   SQL DATABASE DESIGNER REFERENCES
+   ========================================================= */
+
+const sqlDesigner =
+    document.getElementById(
+        "sqlDatabaseDesigner"
+    );
+
+const sqlTableName =
+    document.getElementById(
+        "sqlTableName"
+    );
+
+    if (sqlTableName) {
+
+    sqlTableName.addEventListener(
+        "input",
+        function () {
+
+            const table =
+                getActiveSqlTable();
+
+            if (!table) {
+                return;
+            }
+
+            table.name =
+                this.value.trim();
+
+            /*
+             * Update table cards and
+             * relationship selectors.
+             */
+            renderSqlTables();
+            renderSqlRelationships();
+
+        }
+    );
+
+}
+
+const sqlColumnsBody =
+    document.getElementById(
+        "sqlColumnsBody"
+    );
+
+const sqlAddColumnBtn =
+    document.getElementById(
+        "sqlAddColumnBtn"
+    );
+
+const sqlRecordsHead =
+    document.getElementById(
+        "sqlRecordsHead"
+    );
+
+const sqlRecordsBody =
+    document.getElementById(
+        "sqlRecordsBody"
+    );
+
+const sqlAddRecordBtn =
+    document.getElementById(
+        "sqlAddRecordBtn"
+    );
+
+const sqlTablesContainer =
+    document.getElementById(
+        "sqlTablesContainer"
+    );
+
+const sqlAddTableBtn =
+    document.getElementById(
+        "sqlAddTableBtn"
+    );
+
+const sqlRelationshipsContainer =
+    document.getElementById(
+        "sqlRelationshipsContainer"
+    );
+
+const sqlAddRelationshipBtn =
+    document.getElementById(
+        "sqlAddRelationshipBtn"
+    );
+
+const generateSqlDesignerBtn =
+    document.getElementById(
+        "generateSqlDesignerBtn"
+    );
+
+if (generateSqlDesignerBtn) {
+
+    generateSqlDesignerBtn.addEventListener(
+        "click",
+        handleSqlDesignerGenerate
+    );
+}
+
+/* =========================================================
+   SQL DESIGNER STATE
+========================================================= */
+
+let sqlDatabase = {
+
+    tables: [],
+
+    relationships: []
+
+};
+
+/*
+ * ============================================================
+ * SQL DESIGNER - INSERT GENERATION
+ * ============================================================
+ */
+
+function generateSqlDesignerInserts(table) {
+
+    if (!table) {
+        return "";
+    }
+
+    if (
+        !Array.isArray(table.columns) ||
+        !Array.isArray(table.records)
+    ) {
+        return "";
+    }
+
+
+    const statements = [];
+
+
+    /*
+     * --------------------------------------------------------
+     * PROCESS EVERY RECORD
+     * --------------------------------------------------------
+     */
+
+    table.records.forEach(
+        record => {
+
+            if (!record) {
+                return;
+            }
+
+
+            const insertColumns = [];
+            const insertValues = [];
+
+
+            /*
+             * ------------------------------------------------
+             * PROCESS EVERY COLUMN
+             * ------------------------------------------------
+             */
+
+            table.columns.forEach(
+                column => {
+
+                    if (!column) {
+                        return;
+                    }
+
+
+                    const columnName =
+                        String(
+                            column.name || ""
+                        ).trim();
+
+
+                    /*
+                     * Ignore unnamed columns
+                     */
+
+                    if (!columnName) {
+                        return;
+                    }
+
+
+                    const constraints =
+                        column.constraints || {};
+
+
+                    const rawValue =
+                        record[column.id];
+
+
+                    const value =
+                        String(
+                            rawValue ?? ""
+                        ).trim();
+
+
+                    /*
+                     * =================================================
+                     * 1. AUTO_INCREMENT
+                     * =================================================
+                     *
+                     * If the user leaves an AUTO_INCREMENT field
+                     * blank, DO NOT put it into INSERT.
+                     *
+                     * Database will generate the value.
+                     *
+                     * If user explicitly enters a value, keep it.
+                     */
+
+                    if (
+                        constraints.autoIncrement &&
+                        value === ""
+                    ) {
+
+                        return;
+
+                    }
+
+
+                    /*
+                     * =================================================
+                     * 2. DEFAULT
+                     * =================================================
+                     *
+                     * If DEFAULT is selected and the user leaves
+                     * the field blank, DO NOT insert NULL.
+                     *
+                     * Omitting the column allows SQL to use:
+                     *
+                     * DEFAULT 'Gurgaon'
+                     *
+                     * or whatever default was configured.
+                     */
+
+                    if (
+                        constraints.default &&
+                        value === ""
+                    ) {
+
+                        return;
+
+                    }
+
+
+                    /*
+                     * =================================================
+                     * 3. NORMAL EMPTY VALUE
+                     * =================================================
+                     *
+                     * No DEFAULT and not AUTO_INCREMENT:
+                     *
+                     * blank value becomes NULL.
+                     */
+
+                    insertColumns.push(
+                        escapeSqlIdentifier(
+                            columnName
+                        )
+                    );
+
+
+                    insertValues.push(
+                        formatSqlInsertValue(
+                            value,
+                            column.type
+                        )
+                    );
+
+                }
+            );
+
+
+            /*
+             * --------------------------------------------------------
+             * NO VALUES
+             * --------------------------------------------------------
+             *
+             * If every column was omitted because of:
+             *
+             * AUTO_INCREMENT
+             * DEFAULT
+             *
+             * then use:
+             *
+             * INSERT INTO table () VALUES ();
+             *
+             * This lets MySQL generate all defaults/auto increments.
+             */
+
+            if (
+                insertColumns.length === 0
+            ) {
+
+                statements.push(
+                    "INSERT INTO " +
+                    escapeSqlIdentifier(
+                        table.name
+                    ) +
+                    "\n() VALUES ();"
+                );
+
+                return;
+            }
+
+
+            /*
+             * --------------------------------------------------------
+             * NORMAL INSERT
+             * --------------------------------------------------------
+             */
+
+            const sql =
+                "INSERT INTO " +
+                escapeSqlIdentifier(
+                    table.name
+                ) +
+                "\n(" +
+                insertColumns.join(
+                    ", "
+                ) +
+                ")\nVALUES\n(" +
+                insertValues.join(
+                    ", "
+                ) +
+                ");";
+
+
+            statements.push(
+                sql
+            );
+
+        }
+    );
+
+
+    return statements.join(
+        "\n\n"
+    );
+}
+
+function formatSqlDesignerValue(
+    value,
+    type
+) {
+
+    const text =
+        String(
+            value ?? ""
+        ).trim();
+
+
+    if (
+        text === ""
+    ) {
+        return "NULL";
+    }
+
+
+    const normalizedType =
+        String(
+            type || ""
+        )
+        .trim()
+        .toLowerCase();
+
+
+    /*
+     * INTEGER
+     */
+
+    if (
+        [
+            "tinyint",
+            "smallint",
+            "mediumint",
+            "int",
+            "integer",
+            "bigint"
+        ].includes(
+            normalizedType
+        )
+    ) {
+
+        if (
+            /^-?\d+$/.test(text)
+        ) {
+
+            return text;
+
+        }
+
+        throw new Error(
+            `Invalid integer value: ${text}`
+        );
+
+    }
+
+
+    /*
+     * DECIMAL / FLOAT / DOUBLE
+     */
+
+    if (
+        [
+            "decimal",
+            "float",
+            "double"
+        ].includes(
+            normalizedType
+        )
+    ) {
+
+        if (
+            /^-?\d+(?:\.\d+)?$/.test(
+                text
+            )
+        ) {
+
+            return text;
+
+        }
+
+        throw new Error(
+            `Invalid numeric value: ${text}`
+        );
+
+    }
+
+
+    /*
+     * BOOLEAN
+     */
+
+    if (
+        [
+            "boolean",
+            "bool"
+        ].includes(
+            normalizedType
+        )
+    ) {
+
+        if (
+            text.toLowerCase() === "true" ||
+            text === "1"
+        ) {
+
+            return "TRUE";
+
+        }
+
+
+        if (
+            text.toLowerCase() === "false" ||
+            text === "0"
+        ) {
+
+            return "FALSE";
+
+        }
+
+
+        throw new Error(
+            `Invalid boolean value: ${text}`
+        );
+
+    }
+
+
+    /*
+     * NULL
+     */
+
+    if (
+        text.toLowerCase() === "null"
+    ) {
+
+        return "NULL";
+
+    }
+
+
+    /*
+     * STRING / DATE / TIME / DATETIME /
+     * VARCHAR / TEXT / CHAR etc.
+     */
+
+    return (
+        "'" +
+        text.replace(
+            /'/g,
+            "''"
+        ) +
+        "'"
+    );
+
+}
+
+
+function generateSqlDatabase(databaseData) {
+
+    if (
+        !databaseData ||
+        !Array.isArray(databaseData.tables)
+    ) {
+        throw new Error(
+            "Invalid SQL Designer database data."
+        );
+    }
+
+
+    if (
+        databaseData.tables.length === 0
+    ) {
+        throw new Error(
+            "At least one SQL table is required."
+        );
+    }
+
+
+    const createTableStatements = [];
+    const insertStatements = [];
+
+
+    /*
+     * ============================================================
+     * CREATE TABLE STATEMENTS
+     * ============================================================
+     */
+
+    databaseData.tables.forEach(
+        table => {
+
+            const tableName =
+                String(
+                    table.name || ""
+                ).trim();
+
+
+            if (!tableName) {
+                throw new Error(
+                    "SQL table name cannot be empty."
+                );
+            }
+
+
+            if (
+                !Array.isArray(
+                    table.columns
+                ) ||
+                table.columns.length === 0
+            ) {
+                throw new Error(
+                    `Table "${tableName}" must contain at least one column.`
+                );
+            }
+
+
+            const columnDefinitions = [];
+            const foreignKeys = [];
+
+
+            /*
+             * ----------------------------------------------------
+             * COLUMNS
+             * ----------------------------------------------------
+             */
+
+            table.columns.forEach(
+                column => {
+
+                    const columnName =
+                        String(
+                            column.name || ""
+                        ).trim();
+
+
+                    if (!columnName) {
+                        throw new Error(
+                            `Table "${tableName}": column name cannot be empty.`
+                        );
+                    }
+
+
+                    const constraints =
+                        column.constraints || {};
+
+
+                    /*
+                     * SQL DATATYPE
+                     */
+
+                    const sqlType =
+                        getSqlDataType(
+                            column.type
+                        );
+
+
+                    let definition =
+                        escapeSqlIdentifier(
+                            columnName
+                        ) +
+                        " " +
+                        sqlType;
+
+
+                    /*
+                     * ------------------------------------------------
+                     * PRIMARY KEY
+                     * ------------------------------------------------
+                     */
+
+                    if (
+                        constraints.primaryKey
+                    ) {
+
+                        definition +=
+                            " PRIMARY KEY";
+
+                    }
+
+
+                    /*
+                     * ------------------------------------------------
+                     * UNIQUE
+                     * ------------------------------------------------
+                     */
+
+                    if (
+                        constraints.unique
+                    ) {
+
+                        definition +=
+                            " UNIQUE";
+
+                    }
+
+
+                    /*
+                     * ------------------------------------------------
+                     * NOT NULL
+                     * ------------------------------------------------
+                     */
+
+                    if (
+                        constraints.notNull
+                    ) {
+
+                        definition +=
+                            " NOT NULL";
+
+                    }
+
+
+                    /*
+                     * ------------------------------------------------
+                     * AUTO_INCREMENT
+                     * ------------------------------------------------
+                     */
+
+                    if (
+                        constraints.autoIncrement
+                    ) {
+
+                        const autoIncrementTypes = [
+                            "tinyint",
+                            "smallint",
+                            "mediumint",
+                            "int",
+                            "integer",
+                            "bigint"
+                        ];
+
+
+                        const normalizedType =
+                            String(
+                                column.type || ""
+                            )
+                            .trim()
+                            .toLowerCase();
+
+
+                        if (
+                            !autoIncrementTypes.includes(
+                                normalizedType
+                            )
+                        ) {
+
+                            throw new Error(
+                                `Table "${tableName}", column "${columnName}": AUTO_INCREMENT requires an integer datatype.`
+                            );
+
+                        }
+
+
+                        definition +=
+                            " AUTO_INCREMENT";
+
+                    }
+
+
+                    /*
+                     * ------------------------------------------------
+                     * DEFAULT
+                     * ------------------------------------------------
+                     */
+
+                    if (
+                        constraints.default
+                    ) {
+
+                        const defaultValue =
+                            String(
+                                constraints.defaultValue ?? ""
+                            ).trim();
+
+
+                        if (
+                            defaultValue === ""
+                        ) {
+
+                            throw new Error(
+                                `Table "${tableName}", column "${columnName}": DEFAULT requires a value.`
+                            );
+
+                        }
+
+
+                        definition +=
+                            " DEFAULT " +
+                            formatSqlDesignerValue(
+                                defaultValue,
+                                column.type
+                            );
+
+                    }
+
+
+                    /*
+                     * ------------------------------------------------
+                     * CHECK
+                     * ------------------------------------------------
+                     */
+
+                    if (
+                        constraints.check
+                    ) {
+
+                        const checkExpression =
+                            String(
+                                constraints.checkExpression ?? ""
+                            ).trim();
+
+
+                        if (
+                            checkExpression === ""
+                        ) {
+
+                            throw new Error(
+                                `Table "${tableName}", column "${columnName}": CHECK requires a condition.`
+                            );
+
+                        }
+
+
+                        definition +=
+                            " CHECK (" +
+                            checkExpression +
+                            ")";
+
+                    }
+
+
+                    /*
+                     * ------------------------------------------------
+                     * ADD COLUMN
+                     * ------------------------------------------------
+                     */
+
+                    columnDefinitions.push(
+                        "    " +
+                        definition
+                    );
+
+
+                    /*
+                     * ------------------------------------------------
+                     * FOREIGN KEY
+                     * ------------------------------------------------
+                     */
+
+                    if (
+                        constraints.foreignKey
+                    ) {
+
+                        const referencedTable =
+                            String(
+                                constraints.referencedTable ?? ""
+                            ).trim();
+
+
+                        const referencedColumn =
+                            String(
+                                constraints.referencedColumn ?? ""
+                            ).trim();
+
+
+                        if (
+                            referencedTable === ""
+                        ) {
+
+                            throw new Error(
+                                `Table "${tableName}", column "${columnName}": FOREIGN KEY requires a reference table.`
+                            );
+
+                        }
+
+
+                        if (
+                            referencedColumn === ""
+                        ) {
+
+                            throw new Error(
+                                `Table "${tableName}", column "${columnName}": FOREIGN KEY requires a reference column.`
+                            );
+
+                        }
+
+
+                        foreignKeys.push(
+                            "    FOREIGN KEY (" +
+                            escapeSqlIdentifier(
+                                columnName
+                            ) +
+                            ") REFERENCES " +
+                            escapeSqlIdentifier(
+                                referencedTable
+                            ) +
+                            " (" +
+                            escapeSqlIdentifier(
+                                referencedColumn
+                            ) +
+                            ")"
+                        );
+
+                    }
+
+                }
+            );
+
+
+            /*
+             * ----------------------------------------------------
+             * TABLE-LEVEL RELATIONSHIPS
+             * ----------------------------------------------------
+             *
+             * These come from the SQL Designer's
+             * Add Relationship feature.
+             */
+
+            const relationships =
+                Array.isArray(
+                    databaseData.relationships
+                )
+                    ? databaseData.relationships
+                    : [];
+
+
+            relationships.forEach(
+                relationship => {
+
+                    const childTable =
+                        String(
+                            relationship.childTable || ""
+                        ).trim();
+
+
+                    const childColumn =
+                        String(
+                            relationship.childColumn || ""
+                        ).trim();
+
+
+                    const parentTable =
+                        String(
+                            relationship.parentTable || ""
+                        ).trim();
+
+
+                    const parentColumn =
+                        String(
+                            relationship.parentColumn || ""
+                        ).trim();
+
+
+                    /*
+                     * Only add this relationship to
+                     * the current table.
+                     */
+
+                    if (
+                        childTable !== tableName
+                    ) {
+                        return;
+                    }
+
+
+                    if (
+                        !childColumn ||
+                        !parentTable ||
+                        !parentColumn
+                    ) {
+                        return;
+                    }
+
+
+                    /*
+                     * Avoid duplicating a FK already
+                     * created from the column's FK checkbox.
+                     */
+
+                    const alreadyExists =
+                        foreignKeys.some(
+                            fk =>
+                                fk.includes(
+                                    escapeSqlIdentifier(
+                                        childColumn
+                                    )
+                                ) &&
+                                fk.includes(
+                                    escapeSqlIdentifier(
+                                        parentTable
+                                    )
+                                ) &&
+                                fk.includes(
+                                    escapeSqlIdentifier(
+                                        parentColumn
+                                    )
+                                )
+                        );
+
+
+                    if (
+                        !alreadyExists
+                    ) {
+
+                        foreignKeys.push(
+                            "    FOREIGN KEY (" +
+                            escapeSqlIdentifier(
+                                childColumn
+                            ) +
+                            ") REFERENCES " +
+                            escapeSqlIdentifier(
+                                parentTable
+                            ) +
+                            " (" +
+                            escapeSqlIdentifier(
+                                parentColumn
+                            ) +
+                            ")"
+                        );
+
+                    }
+
+                }
+            );
+
+
+            /*
+             * ----------------------------------------------------
+             * COMPLETE CREATE TABLE
+             * ----------------------------------------------------
+             */
+
+            const definitions = [
+                ...columnDefinitions,
+                ...foreignKeys
+            ];
+
+
+            createTableStatements.push(
+                "CREATE TABLE " +
+                escapeSqlIdentifier(
+                    tableName
+                ) +
+                " (\n" +
+                definitions.join(
+                    ",\n"
+                ) +
+                "\n);"
+            );
+
+
+            /*
+             * ====================================================
+             * INSERT RECORDS
+             * ====================================================
+             */
+
+            if (
+                Array.isArray(
+                    table.records
+                )
+            ) {
+
+                table.records.forEach(
+                    record => {
+
+                        const insertColumns = [];
+                        const insertValues = [];
+
+
+                        table.columns.forEach(
+                            column => {
+
+                                const columnName =
+                                    String(
+                                        column.name || ""
+                                    ).trim();
+
+
+                                if (!columnName) {
+                                    return;
+                                }
+
+
+                                const constraints =
+                                    column.constraints || {};
+
+
+                                /*
+                                 * AUTO_INCREMENT
+                                 *
+                                 * ALWAYS OMIT IT when the
+                                 * user leaves it blank.
+                                 *
+                                 * The database will generate
+                                 * the value.
+                                 */
+
+                                const rawValue =
+                                    record[
+                                        column.id
+                                    ];
+
+
+                                if (
+                                    constraints.autoIncrement &&
+                                    (
+                                        rawValue === undefined ||
+                                        String(
+                                            rawValue
+                                        ).trim() === ""
+                                    )
+                                ) {
+
+                                    return;
+
+                                }
+
+
+                                /*
+                                 * If auto increment has an
+                                 * explicit value, keep it.
+                                 */
+
+                                insertColumns.push(
+                                    escapeSqlIdentifier(
+                                        columnName
+                                    )
+                                );
+
+
+                                /*
+                                 * ------------------------------------------------
+                                 * EMPTY VALUE
+                                 * ------------------------------------------------
+                                 *
+                                 * IMPORTANT:
+                                 *
+                                 * Do NOT automatically convert
+                                 * an empty value to NULL if a
+                                 * DEFAULT exists.
+                                 *
+                                 * For a blank value with DEFAULT,
+                                 * omit the column so SQL uses
+                                 * the DEFAULT.
+                                 */
+
+                                if (
+                                    rawValue === undefined ||
+                                    String(
+                                        rawValue
+                                    ).trim() === ""
+                                ) {
+
+                                    if (
+                                        constraints.default
+                                    ) {
+
+                                        /*
+                                         * Remove the column that
+                                         * was just added.
+                                         */
+
+                                        insertColumns.pop();
+
+                                        return;
+
+                                    }
+
+
+                                    /*
+                                     * No DEFAULT:
+                                     * explicitly insert NULL.
+                                     */
+
+                                    insertValues.push(
+                                        "NULL"
+                                    );
+
+                                    return;
+
+                                }
+
+
+                                insertValues.push(
+                                    formatSqlDesignerValue(
+                                        rawValue,
+                                        column.type
+                                    )
+                                );
+
+                            }
+                        );
+
+
+                        /*
+                         * Only generate INSERT if at least
+                         * one column has a value.
+                         */
+
+                        if (
+                            insertColumns.length === 0
+                        ) {
+
+                            return;
+
+                        }
+
+
+                        /*
+                         * ------------------------------------------------
+                         * IMPORTANT:
+                         *
+                         * insertColumns and insertValues
+                         * must remain aligned.
+                         *
+                         * The logic above handles DEFAULT
+                         * columns by removing them before
+                         * adding a value.
+                         * ------------------------------------------------
+                         */
+
+                        insertStatements.push(
+                            "INSERT INTO " +
+                            escapeSqlIdentifier(
+                                tableName
+                            ) +
+                            "\n(" +
+                            insertColumns.join(
+                                ", "
+                            ) +
+                            ")\nVALUES\n(" +
+                            insertValues.join(
+                                ", "
+                            ) +
+                            ");"
+                        );
+
+                    }
+                );
+
+            }
+
+        }
+    );
+
+
+    /*
+     * ============================================================
+     * FINAL SQL
+     * ============================================================
+     */
+
+    return [
+        ...createTableStatements,
+        ...insertStatements
+    ].join(
+        "\n\n"
+    );
+
+}
+
+function handleSqlDesignerGenerate() {
+
+    try {
+
+    
+
+
+        /*
+         * -----------------------------------------------------
+         * COLLECT SQL DESIGNER DATA
+         * -----------------------------------------------------
+         */
+
+        const databaseData =
+            collectSqlDatabaseDesignerData();
+
+
+        console.log(
+            "SQL DESIGNER DATA:",
+            databaseData
+        );
+
+
+        /*
+         * -----------------------------------------------------
+         * VALIDATE SQL DESIGNER DATA
+         * -----------------------------------------------------
+         */
+
+        const errors =
+            validateSqlDatabaseDesignerData(
+                databaseData
+            );
+
+
+        console.log(
+            "SQL DESIGNER VALIDATION ERRORS:",
+            errors
+        );
+
+
+        if (
+            errors.length > 0
+        ) {
+
+            alert(
+                errors.join("\n")
+            );
+
+            return;
+        }
+
+
+        /*
+         * -----------------------------------------------------
+         * GENERATE SQL
+         * -----------------------------------------------------
+         */
+
+        const sql =
+            generateSqlDatabase(
+                databaseData
+            );
+
+
+        console.log(
+            "SQL DESIGNER GENERATED SQL:",
+            sql
+        );
+
+
+        /*
+         * -----------------------------------------------------
+         * DISPLAY OUTPUT
+         * -----------------------------------------------------
+         */
+
+        if (
+            generatedOutput
+        ) {
+
+            if (
+                "value" in generatedOutput
+            ) {
+
+                generatedOutput.value =
+                    sql;
+
+            } else {
+
+                generatedOutput.textContent =
+                    sql;
+
+            }
+
+        }
+
+
+        /*
+         * -----------------------------------------------------
+         * OPEN OUTPUT TAB
+         * -----------------------------------------------------
+         */
+
+        activateTab(
+            "output-tab"
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "SQL Designer generation failed:",
+            error
+        );
+
+
+        alert(
+            error.message ||
+            "SQL Designer generation failed."
+        );
+
+    }
+
+}
+function validateSqlDatabaseDesignerData(databaseData) {
+
+    const errors = [];
+
+    /*
+     * =====================================================
+     * BASIC DATABASE DATA
+     * =====================================================
+     */
+
+    if (!databaseData) {
+        errors.push("SQL Designer data is missing.");
+        return errors;
+    }
+
+    if (!Array.isArray(databaseData.tables)) {
+        errors.push("SQL Designer tables data is invalid.");
+        return errors;
+    }
+
+    if (databaseData.tables.length === 0) {
+        errors.push("At least one SQL table is required.");
+        return errors;
+    }
+
+
+    /*
+     * =====================================================
+     * VALIDATE TABLES
+     * =====================================================
+     */
+
+    databaseData.tables.forEach(
+        (table, tableIndex) => {
+
+            const tableNumber =
+                tableIndex + 1;
+
+
+            /*
+             * -------------------------------------------------
+             * TABLE NAME
+             * -------------------------------------------------
+             */
+
+            const tableName =
+                String(
+                    table?.name ?? ""
+                ).trim();
+
+
+            if (!tableName) {
+
+                errors.push(
+                    `Table ${tableNumber}: table name cannot be empty.`
+                );
+
+            }
+
+
+            /*
+             * -------------------------------------------------
+             * COLUMNS
+             * -------------------------------------------------
+             */
+
+            if (
+                !Array.isArray(
+                    table?.columns
+                )
+            ) {
+
+                errors.push(
+                    `Table ${tableNumber}: columns data is invalid.`
+                );
+
+                return;
+            }
+
+
+            if (
+                table.columns.length === 0
+            ) {
+
+                errors.push(
+                    `Table ${tableNumber}: at least one column is required.`
+                );
+
+                return;
+            }
+
+
+            /*
+             * -------------------------------------------------
+             * COLUMN VALIDATION
+             * -------------------------------------------------
+             */
+
+            const columnNames =
+                new Set();
+
+
+            table.columns.forEach(
+                (column, columnIndex) => {
+
+                    const columnNumber =
+                        columnIndex + 1;
+
+
+                    const columnName =
+                        String(
+                            column?.name ?? ""
+                        ).trim();
+
+
+                    const dataType =
+                        String(
+                            column?.type ?? ""
+                        ).trim();
+
+
+                    /*
+                     * COLUMN NAME
+                     */
+
+                    if (!columnName) {
+
+                        errors.push(
+                            `Table ${tableNumber}, Column ${columnNumber}: column name cannot be empty.`
+                        );
+
+                    } else {
+
+                        const normalizedName =
+                            columnName.toLowerCase();
+
+
+                        if (
+                            columnNames.has(
+                                normalizedName
+                            )
+                        ) {
+
+                            errors.push(
+                                `Table ${tableNumber}: duplicate column name "${columnName}".`
+                            );
+
+                        }
+
+
+                        columnNames.add(
+                            normalizedName
+                        );
+                    }
+
+
+                    /*
+                     * DATA TYPE
+                     */
+
+                    if (!dataType) {
+
+                        errors.push(
+                            `Table ${tableNumber}, Column ${columnNumber}: data type is required.`
+                        );
+
+                    }
+
+
+                    /*
+                     * CONSTRAINTS
+                     */
+
+                    const constraints =
+                        column?.constraints || {};
+
+
+                    /*
+                     * PRIMARY KEY
+                     */
+
+                    if (
+                        constraints.primaryKey === true ||
+                        constraints.primary_key === true
+                    ) {
+
+                        // No additional input required.
+                    }
+
+
+                    /*
+                     * DEFAULT
+                     */
+
+                    if (
+                        constraints.default === true
+                    ) {
+
+                        const defaultValue =
+                            String(
+                                constraints.defaultValue ?? ""
+                            ).trim();
+
+
+                        if (
+                            defaultValue === ""
+                        ) {
+
+                            errors.push(
+                                `Table ${tableNumber}, Column "${columnName}": DEFAULT requires a value.`
+                            );
+
+                        }
+
+                    }
+
+
+                    /*
+                     * CHECK
+                     */
+
+                    if (
+                        constraints.check === true
+                    ) {
+
+                        const checkExpression =
+                            String(
+                                constraints.checkExpression ?? ""
+                            ).trim();
+
+
+                        if (
+                            checkExpression === ""
+                        ) {
+
+                            errors.push(
+                                `Table ${tableNumber}, Column "${columnName}": CHECK requires a condition.`
+                            );
+
+                        } else {
+
+                            /*
+                             * Balanced parentheses
+                             */
+
+                            let balance = 0;
+
+
+                            for (
+                                let i = 0;
+                                i < checkExpression.length;
+                                i++
+                            ) {
+
+                                if (
+                                    checkExpression[i] === "("
+                                ) {
+                                    balance++;
+                                }
+
+
+                                if (
+                                    checkExpression[i] === ")"
+                                ) {
+                                    balance--;
+                                }
+
+
+                                if (
+                                    balance < 0
+                                ) {
+                                    break;
+                                }
+
+                            }
+
+
+                            if (
+                                balance !== 0
+                            ) {
+
+                                errors.push(
+                                    `Table ${tableNumber}, Column "${columnName}": CHECK condition has unbalanced parentheses.`
+                                );
+
+                            }
+
+
+                            /*
+                             * Incomplete operators
+                             */
+
+                            if (
+                                /\b(LIKE|NOT\s+LIKE|AND|OR|IN|BETWEEN|=|<>|!=|>=|<=|>|<)\s*$/i
+                                    .test(
+                                        checkExpression
+                                    )
+                            ) {
+
+                                errors.push(
+                                    `Table ${tableNumber}, Column "${columnName}": CHECK condition appears incomplete.`
+                                );
+
+                            }
+
+                        }
+
+                    }
+
+
+                    /*
+                     * FOREIGN KEY
+                     */
+
+                    if (
+                        constraints.foreignKey === true ||
+                        constraints.foreign_key === true
+                    ) {
+
+                        const referencedTable =
+                            String(
+                                constraints.referencedTable ??
+                                constraints.referenceTable ??
+                                ""
+                            ).trim();
+
+
+                        const referencedColumn =
+                            String(
+                                constraints.referencedColumn ??
+                                constraints.referenceColumn ??
+                                ""
+                            ).trim();
+
+
+                        if (
+                            referencedTable === ""
+                        ) {
+
+                            errors.push(
+                                `Table ${tableNumber}, Column "${columnName}": FOREIGN KEY requires a reference table.`
+                            );
+
+                        }
+
+
+                        if (
+                            referencedColumn === ""
+                        ) {
+
+                            errors.push(
+                                `Table ${tableNumber}, Column "${columnName}": FOREIGN KEY requires a reference column.`
+                            );
+
+                        }
+
+                    }
+
+                }
+            );
+
+
+            /*
+             * -------------------------------------------------
+             * RECORDS
+             * -------------------------------------------------
+             */
+
+            if (
+                table.records !== undefined &&
+                !Array.isArray(table.records)
+            ) {
+
+                errors.push(
+                    `Table ${tableNumber}: records data is invalid.`
+                );
+
+            }
+
+        }
+    );
+
+
+    /*
+     * =====================================================
+     * RELATIONSHIPS
+     * =====================================================
+     */
+
+    if (
+        databaseData.relationships !== undefined &&
+        !Array.isArray(
+            databaseData.relationships
+        )
+    ) {
+
+        errors.push(
+            "SQL Designer relationships data is invalid."
+        );
+
+    }
+
+
+    return errors;
+}
+
+function updateGeneratorLayout() {
+
+    if (!targetType) {
+        return;
+    }
+
+
+    const target =
+        String(
+            targetType.value || ""
+        )
+        .trim()
+        .toLowerCase();
+
+
+    const isSql =
+        target === "sql";
+
+
+    /*
+     * =====================================================
+     * SQL DESIGNER
+     * =====================================================
+     */
+
+    const sqlDesigner =
+        document.getElementById(
+            "sqlDatabaseDesigner"
+        );
+
+
+    if (sqlDesigner) {
+
+        sqlDesigner.style.display =
+            isSql
+                ? "block"
+                : "none";
+
+    }
+
+
+    /*
+     * =====================================================
+     * OLD KEY/VALUE CONTENT
+     *
+     * IMPORTANT:
+     * Do NOT hide #key-value-tab itself if SQL Designer
+     * is inside it.
+     * =====================================================
+     */
+
+    const keyValueToolbar =
+        document.querySelector(
+            ".key-value-toolbar"
+        );
+
+    const keyValueTableWrapper =
+        document.querySelector(
+            ".key-value-table-wrapper"
+        );
+
+    const keyValueEmptyState =
+        document.getElementById(
+            "keyValueEmptyState"
+        );
+
+    const generatorActions =
+        document.querySelector(
+            ".generator-actions"
+        );
+
+
+    if (keyValueToolbar) {
+
+        keyValueToolbar.style.display =
+            isSql
+                ? "none"
+                : "";
+
+    }
+
+
+    if (keyValueTableWrapper) {
+
+        keyValueTableWrapper.style.display =
+            isSql
+                ? "none"
+                : "";
+
+    }
+
+
+    if (keyValueEmptyState) {
+
+        keyValueEmptyState.style.display =
+            isSql
+                ? "none"
+                : "";
+
+    }
+
+
+    if (generatorActions) {
+
+        generatorActions.style.display =
+            isSql
+                ? "none"
+                : "";
+
+    }
+
+
+    /*
+     * =====================================================
+     * OLD KEY/VALUE TAB BUTTON
+     * =====================================================
+     *
+     * If SQL has its own designer inside the same tab,
+     * we can keep the Key/Value tab itself.
+     */
+
+    const keyValueTabButton =
+        document.querySelector(
+            '.generator-tab[data-tab="key-value-tab"]'
+        );
+
+
+    if (keyValueTabButton) {
+
+        keyValueTabButton.style.display =
+            "";
+
+    }
+
+
+    /*
+     * =====================================================
+     * OLD GENERATE BUTTON
+     * =====================================================
+     */
+
+    const oldGenerateButton =
+        document.getElementById(
+            "generateBtn"
+        );
+
+
+    if (oldGenerateButton) {
+
+        oldGenerateButton.style.display =
+            isSql
+                ? "none"
+                : "";
+
+    }
+
+
+    /*
+     * =====================================================
+     * SQL GENERATE BUTTON
+     * =====================================================
+     */
+
+    const sqlGenerateButton =
+        document.getElementById(
+            "generateSqlDesignerBtn"
+        );
+
+
+    if (sqlGenerateButton) {
+
+        sqlGenerateButton.style.display =
+            isSql
+                ? "inline-block"
+                : "none";
+
+    }
+
+
+    /*
+     * =====================================================
+     * SQL INITIALIZATION
+     * =====================================================
+     */
+
+    if (isSql) {
+
+        if (
+            typeof initializeSqlDatabaseDesigner ===
+            "function"
+        ) {
+
+            initializeSqlDatabaseDesigner();
+
+        } else {
+
+            console.error(
+                "initializeSqlDatabaseDesigner() is not defined."
+            );
+
+        }
+
+    }
+
+}
+
+function collectSqlDatabaseDesignerData() {
+
+   
+    if (
+        !sqlDatabase ||
+        !Array.isArray(sqlDatabase.tables)
+    ) {
+        return {
+            tables: [],
+            relationships: []
+        };
+    }
+
+
+    /*
+     * ---------------------------------------------------------
+     * COPY TABLE DATA
+     * ---------------------------------------------------------
+     */
+
+    const tables =
+        sqlDatabase.tables.map(
+            table => {
+
+                return {
+
+                    id:
+                        table.id || "",
+
+                    name:
+                        String(
+                            table.name || ""
+                        ).trim(),
+
+                    columns:
+                        Array.isArray(
+                            table.columns
+                        )
+                            ? table.columns.map(
+                                column => {
+
+                                    const constraints =
+                                        column.constraints || {};
+
+                                    return {
+
+                                        id:
+                                            column.id || "",
+
+                                        name:
+                                            String(
+                                                column.name || ""
+                                            ).trim(),
+
+                                        type:
+                                            column.type ||
+                                            "varchar",
+
+                                        constraints: {
+
+                                            primaryKey:
+                                                Boolean(
+                                                    constraints.primaryKey
+                                                ),
+
+                                            foreignKey:
+                                                Boolean(
+                                                    constraints.foreignKey
+                                                ),
+
+                                            unique:
+                                                Boolean(
+                                                    constraints.unique
+                                                ),
+
+                                            notNull:
+                                                Boolean(
+                                                    constraints.notNull
+                                                ),
+
+                                            autoIncrement:
+                                                Boolean(
+                                                    constraints.autoIncrement
+                                                ),
+
+                                            default:
+                                                Boolean(
+                                                    constraints.default
+                                                ),
+
+                                            defaultValue:
+                                                String(
+                                                    constraints.defaultValue ??
+                                                    ""
+                                                ).trim(),
+
+                                            check:
+                                                Boolean(
+                                                    constraints.check
+                                                ),
+
+                                            checkExpression:
+                                                String(
+                                                    constraints.checkExpression ??
+                                                    ""
+                                                ).trim(),
+
+                                            referencedTable:
+                                                String(
+                                                    constraints.referencedTable ??
+                                                    ""
+                                                ).trim(),
+
+                                            referencedColumn:
+                                                String(
+                                                    constraints.referencedColumn ??
+                                                    ""
+                                                ).trim()
+                                        }
+                                    };
+
+                                }
+                            )
+                            : [],
+
+
+                    records:
+                        Array.isArray(
+                            table.records
+                        )
+                            ? table.records.map(
+                                record => {
+
+                                    const copiedRecord = {};
+
+                                    if (
+                                        record &&
+                                        typeof record === "object"
+                                    ) {
+
+                                        Object.keys(
+                                            record
+                                        ).forEach(
+                                            key => {
+
+                                                copiedRecord[key] =
+                                                    record[key] ?? "";
+
+                                            }
+                                        );
+
+                                    }
+
+                                    return copiedRecord;
+
+                                }
+                            )
+                            : []
+                };
+
+            }
+        );
+
+
+    /*
+     * ---------------------------------------------------------
+     * RELATIONSHIPS
+     * ---------------------------------------------------------
+     */
+
+    const relationships =
+        Array.isArray(
+            sqlDatabase.relationships
+        )
+            ? sqlDatabase.relationships.map(
+                relationship => {
+
+                    return {
+
+                        childTable:
+                            String(
+                                relationship.childTable ||
+                                ""
+                            ).trim(),
+
+                        childColumn:
+                            String(
+                                relationship.childColumn ||
+                                ""
+                            ).trim(),
+
+                        parentTable:
+                            String(
+                                relationship.parentTable ||
+                                ""
+                            ).trim(),
+
+                        parentColumn:
+                            String(
+                                relationship.parentColumn ||
+                                ""
+                            ).trim()
+                    };
+
+                }
+            )
+            : [];
+
+
+    /*
+     * ---------------------------------------------------------
+     * RETURN
+     * ---------------------------------------------------------
+     */
+
+    return {
+
+        tables,
+        relationships
+
+    };
+}
+/* =========================================================
+   CREATE EMPTY SQL TABLE
+========================================================= */
+
+function createSqlTable(
+    tableName = ""
+) {
+
+    return {
+
+        id:
+            "table_" +
+            Date.now() +
+            "_" +
+            Math.random()
+                .toString(36)
+                .substring(2, 8),
+
+        name:
+            tableName,
+
+        columns: [],
+
+        records: []
+
+    };
+
+}
+
+function initializeSqlDatabaseDesigner() {
+
+    /*
+     * ---------------------------------------------------------
+     * CREATE INITIAL DATABASE STATE
+     * ---------------------------------------------------------
+     */
+
+    if (
+        !sqlDatabase ||
+        !Array.isArray(sqlDatabase.tables)
+    ) {
+        sqlDatabase = {
+            tables: [],
+            relationships: []
+        };
+    }
+
+
+    if (
+        !Array.isArray(sqlDatabase.relationships)
+    ) {
+        sqlDatabase.relationships = [];
+    }
+
+
+    /*
+     * ---------------------------------------------------------
+     * CREATE FIRST TABLE
+     * ---------------------------------------------------------
+     *
+     * Only create it if no table exists.
+     */
+
+    if (
+        sqlDatabase.tables.length === 0
+    ) {
+
+        const table =
+            createSqlTable(
+                "generated_table"
+            );
+
+
+        /*
+         * Add a couple of initial columns
+         * so the designer is immediately visible.
+         */
+
+        table.columns.push({
+
+            id:
+                "column_" +
+                Date.now() +
+                "_1",
+
+            name:
+                "id",
+
+            type:
+                "int",
+
+            constraints: {
+
+                primaryKey: true,
+                foreignKey: false,
+                unique: false,
+                notNull: true,
+                autoIncrement: true,
+                default: false,
+                check: false,
+
+                defaultValue: "",
+                checkExpression: "",
+                referencedTable: "",
+                referencedColumn: ""
+
+            }
+
+        });
+
+
+        table.columns.push({
+
+            id:
+                "column_" +
+                Date.now() +
+                "_2",
+
+            name:
+                "name",
+
+            type:
+                "varchar",
+
+            constraints: {
+
+                primaryKey: false,
+                foreignKey: false,
+                unique: false,
+                notNull: false,
+                autoIncrement: false,
+                default: false,
+                check: false,
+
+                defaultValue: "",
+                checkExpression: "",
+                referencedTable: "",
+                referencedColumn: ""
+
+            }
+
+        });
+
+
+        /*
+         * Start with one empty record.
+         */
+
+        table.records.push({});
+
+
+        sqlDatabase.tables.push(
+            table
+        );
+
+    }
+
+
+    /*
+     * ---------------------------------------------------------
+     * MAKE SURE ACTIVE TABLE EXISTS
+     * ---------------------------------------------------------
+     */
+
+    if (
+        !sqlDatabase.activeTableId &&
+        sqlDatabase.tables.length > 0
+    ) {
+
+        sqlDatabase.activeTableId =
+            sqlDatabase.tables[0].id;
+
+    }
+
+
+    /*
+     * ---------------------------------------------------------
+     * RENDER DESIGNER
+     * ---------------------------------------------------------
+     */
+
+    renderSqlDesigner();
+
+}
+/* =========================================================
+   GET ACTIVE TABLE
+========================================================= */
+
+// function getActiveSqlTable() {
+
+//     return sqlDatabase.tables[0] || null;
+
+// }
+
+function getActiveSqlTable() {
+
+    if (
+        !sqlDatabase ||
+        !Array.isArray(sqlDatabase.tables)
+    ) {
+        return null;
+    }
+
+
+    if (
+        !sqlDatabase.activeTableId &&
+        sqlDatabase.tables.length > 0
+    ) {
+
+        sqlDatabase.activeTableId =
+            sqlDatabase.tables[0].id;
+
+    }
+
+
+    return sqlDatabase.tables.find(
+        table =>
+            table.id ===
+            sqlDatabase.activeTableId
+    ) || null;
+
+}
+
+
+/* =========================================================
+   ENSURE FIRST TABLE
+========================================================= */
+
+function ensureSqlTable() {
+
+    if (
+        sqlDatabase.tables.length === 0
+    ) {
+
+        sqlDatabase.tables.push(
+            createSqlTable(
+                sqlTableName.value.trim() ||
+                "generated_table"
+            )
+        );
+
+    }
+
+    return getActiveSqlTable();
+
+}
+
+
+/* =========================================================
+   SHOW / HIDE SQL DESIGNER
+========================================================= */
+
+
+
+/* =========================================================
+   CREATE SQL COLUMN
+========================================================= */
+
+function createSqlColumn() {
+
+    return {
+
+        id:
+            "column_" +
+            Date.now() +
+            "_" +
+            Math.random()
+                .toString(36)
+                .substring(2, 8),
+
+        name: "",
+
+        type: "varchar",
+
+        constraints: {
+
+            primaryKey: false,
+
+            foreignKey: false,
+
+            unique: false,
+
+            notNull: false,
+
+            autoIncrement: false,
+
+            default: false,
+
+            defaultValue: "",
+
+            check: false,
+
+            checkExpression: "",
+
+            referencedTable: "",
+
+            referencedColumn: ""
+
+        }
+
+    };
+
+}
+
+
+/* =========================================================
+   ADD SQL COLUMN
+========================================================= */
+
+function addSqlColumn() {
+
+    const table =
+        ensureSqlTable();
+
+    table.columns.push(
+        createSqlColumn()
+    );
+
+    renderSqlDesigner();
+
+}
+
+
+/* =========================================================
+   ADD SQL RECORD
+========================================================= */
+
+function addSqlRecord() {
+
+    const table =
+        ensureSqlTable();
+
+    const record = {};
+
+    table.columns.forEach(
+        column => {
+
+            record[column.id] = "";
+
+        }
+    );
+
+    table.records.push(
+        record
+    );
+
+    renderSqlDesigner();
+
+}
+
+
+/* =========================================================
+   ADD SQL TABLE
+========================================================= */
+
+function addSqlTable() {
+
+    /*
+     * Ask user for the new table name
+     */
+    const tableName =
+        window.prompt(
+            "Enter table name:",
+            "table_" +
+            (sqlDatabase.tables.length + 1)
+        );
+
+
+    /*
+     * User cancelled
+     */
+    if (tableName === null) {
+        return;
+    }
+
+
+    const cleanName =
+        tableName.trim();
+
+
+    /*
+     * Empty name
+     */
+    if (!cleanName) {
+
+        alert(
+            "Table name cannot be empty."
+        );
+
+        return;
+    }
+
+
+    /*
+     * Check duplicate table names
+     */
+    const duplicate =
+        sqlDatabase.tables.some(
+            table =>
+                String(table.name || "")
+                    .trim()
+                    .toLowerCase() ===
+                cleanName.toLowerCase()
+        );
+
+
+    if (duplicate) {
+
+        alert(
+            `Table "${cleanName}" already exists.`
+        );
+
+        return;
+    }
+
+
+    /*
+     * Create new table
+     */
+    const table =
+        createSqlTable(
+            cleanName
+        );
+
+
+    /*
+     * Give the new table one
+     * initial column so it is
+     * immediately editable.
+     */
+    table.columns.push(
+        createSqlColumn()
+    );
+
+
+    /*
+     * Give it one empty record.
+     */
+    table.records.push({});
+
+
+    /*
+     * Add table
+     */
+    sqlDatabase.tables.push(
+        table
+    );
+
+
+    /*
+     * IMPORTANT:
+     * Make the newly created table
+     * the active table.
+     */
+    sqlDatabase.activeTableId =
+        table.id;
+
+
+    /*
+     * Render the new table.
+     */
+    renderSqlDesigner();
+}
+
+function addSqlRelationship() {
+
+    /*
+     * Need at least two tables
+     */
+    if (
+        !sqlDatabase ||
+        !Array.isArray(sqlDatabase.tables) ||
+        sqlDatabase.tables.length < 2
+    ) {
+
+        alert(
+            "Add at least two tables before creating a relationship."
+        );
+
+        return;
+    }
+
+
+    /*
+     * Create relationship object
+     */
+    const relationship = {
+
+        id:
+            "relationship_" +
+            Date.now() +
+            "_" +
+            Math.random()
+                .toString(36)
+                .substring(2, 8),
+
+        childTable: "",
+        childColumn: "",
+
+        parentTable: "",
+        parentColumn: "",
+
+        relationshipType:
+            "one-to-many"
+
+    };
+
+
+    sqlDatabase.relationships.push(
+        relationship
+    );
+
+
+    /*
+     * Render relationship editor
+     */
+    renderSqlRelationships();
+}
+/* =========================================================
+   DELETE SQL COLUMN
+========================================================= */
+
+function deleteSqlColumn(
+    columnId
+) {
+
+    const table =
+        getActiveSqlTable();
+
+    if (!table) {
+        return;
+    }
+
+    table.columns =
+        table.columns.filter(
+            column =>
+                column.id !== columnId
+        );
+
+
+    table.records.forEach(
+        record => {
+
+            delete record[columnId];
+
+        }
+    );
+
+
+    renderSqlDesigner();
+
+}
+
+
+/* =========================================================
+   DELETE SQL RECORD
+========================================================= */
+
+function deleteSqlRecord(
+    recordIndex
+) {
+
+    const table =
+        getActiveSqlTable();
+
+    if (!table) {
+        return;
+    }
+
+    table.records.splice(
+        recordIndex,
+        1
+    );
+
+    renderSqlDesigner();
+
+}
+
+
+/* =========================================================
+   RENDER SQL DESIGNER
+========================================================= */
+
+function renderSqlDesigner() {
+
+    const table =
+        getActiveSqlTable();
+
+    if (!table) {
+        return;
+    }
+
+
+    /*
+     * -----------------------------------------------------
+     * TABLE NAME
+     * -----------------------------------------------------
+     */
+
+    sqlTableName.value =
+        table.name;
+
+
+    /*
+     * -----------------------------------------------------
+     * COLUMNS
+     * -----------------------------------------------------
+     */
+
+    renderSqlColumns(table);
+
+
+    /*
+     * -----------------------------------------------------
+     * RECORDS
+     * -----------------------------------------------------
+     */
+
+    renderSqlRecords(table);
+
+
+    /*
+     * -----------------------------------------------------
+     * OTHER TABLES
+     * -----------------------------------------------------
+     */
+
+    renderSqlTables();
+
+
+    /*
+     * -----------------------------------------------------
+     * RELATIONSHIPS
+     * -----------------------------------------------------
+     */
+
+    renderSqlRelationships();
+
+}
+
+
+/* =========================================================
+   RENDER SQL COLUMNS
+========================================================= */
+
+function renderSqlColumns(
+    table
+) {
+
+    sqlColumnsBody.innerHTML = "";
+
+
+    table.columns.forEach(
+        column => {
+
+            const row =
+                document.createElement(
+                    "tr"
+                );
+
+
+            /*
+             * COLUMN NAME
+             */
+
+            const nameCell =
+                document.createElement(
+                    "td"
+                );
+
+            const nameInput =
+                document.createElement(
+                    "input"
+                );
+
+            nameInput.type =
+                "text";
+
+            nameInput.className =
+                "sql-column-name";
+
+            nameInput.placeholder =
+                "Column name";
+
+            nameInput.value =
+                column.name;
+
+            nameInput.addEventListener(
+                "input",
+                function () {
+
+                    column.name =
+                        this.value.trim();
+
+                }
+            );
+
+            nameCell.appendChild(
+                nameInput
+            );
+
+
+            /*
+             * DATA TYPE
+             */
+
+            const typeCell =
+                document.createElement(
+                    "td"
+                );
+
+            const typeSelect =
+                document.createElement(
+                    "select"
+                );
+
+            typeSelect.className =
+                "sql-column-type";
+
+
+            const sqlTypes = [
+                ["varchar", "VARCHAR(255)"],
+                ["char", "CHAR(1)"],
+                ["text", "TEXT"],
+                ["tinyint", "TINYINT"],
+                ["smallint", "SMALLINT"],
+                ["int", "INT"],
+                ["bigint", "BIGINT"],
+                ["decimal", "DECIMAL(10,2)"],
+                ["float", "FLOAT"],
+                ["double", "DOUBLE"],
+                ["boolean", "BOOLEAN"],
+                ["date", "DATE"],
+                ["time", "TIME"],
+                ["datetime", "DATETIME"],
+                ["timestamp", "TIMESTAMP"],
+                ["json", "JSON"],
+                ["blob", "BLOB"]
+            ];
+
+
+            sqlTypes.forEach(
+                type => {
+
+                    const option =
+                        document.createElement(
+                            "option"
+                        );
+
+                    option.value =
+                        type[0];
+
+                    option.textContent =
+                        type[1];
+
+                    typeSelect.appendChild(
+                        option
+                    );
+
+                }
+            );
+
+
+            typeSelect.value =
+                column.type;
+
+
+            typeSelect.addEventListener(
+                "change",
+                function () {
+
+                    column.type =
+                        this.value;
+
+                }
+            );
+
+
+            typeCell.appendChild(
+                typeSelect
+            );
+
+
+            /*
+             * CONSTRAINTS
+             */
+
+            const constraintCell =
+                document.createElement(
+                    "td"
+                );
+
+            constraintCell.className =
+                "sql-designer-constraints";
+
+
+            const constraints =
+                [
+                    [
+                        "primaryKey",
+                        "PK"
+                    ],
+                    [
+                        "foreignKey",
+                        "FK"
+                    ],
+                    [
+                        "unique",
+                        "UNIQUE"
+                    ],
+                    [
+                        "notNull",
+                        "NOT NULL"
+                    ],
+                    [
+                        "autoIncrement",
+                        "AUTO_INCREMENT"
+                    ],
+                    [
+                        "default",
+                        "DEFAULT"
+                    ],
+                    [
+                        "check",
+                        "CHECK"
+                    ]
+                ];
+
+
+            constraints.forEach(
+                constraint => {
+
+                    const label =
+                        document.createElement(
+                            "label"
+                        );
+
+                    const checkbox =
+                        document.createElement(
+                            "input"
+                        );
+
+                    checkbox.type =
+                        "checkbox";
+
+                    checkbox.checked =
+                        Boolean(
+                            column
+                                .constraints[
+                                    constraint[0]
+                                ]
+                        );
+
+
+                    checkbox.addEventListener(
+                        "change",
+                        function () {
+
+                            column
+                                .constraints[
+                                    constraint[0]
+                                ] =
+                                this.checked;
+
+                            renderSqlDesigner();
+
+                        }
+                    );
+
+
+                    label.appendChild(
+                        checkbox
+                    );
+
+                    label.appendChild(
+                        document.createTextNode(
+                            " " +
+                            constraint[1]
+                        )
+                    );
+
+                    constraintCell.appendChild(
+                        label
+                    );
+
+                }
+            );
+
+
+            /*
+             * EXTRA CONSTRAINT INPUTS
+             */
+
+            if (
+                column.constraints.default
+            ) {
+
+                const defaultInput =
+                    document.createElement(
+                        "input"
+                    );
+
+                defaultInput.type =
+                    "text";
+
+                defaultInput.className =
+                    "sql-default-value";
+
+                defaultInput.placeholder =
+                    "Default value";
+
+                defaultInput.value =
+                    column
+                        .constraints
+                        .defaultValue || "";
+
+                defaultInput.addEventListener(
+                    "input",
+                    function () {
+
+                        column
+                            .constraints
+                            .defaultValue =
+                            this.value;
+
+                    }
+                );
+
+                constraintCell.appendChild(
+                    defaultInput
+                );
+
+            }
+
+
+            if (
+                column.constraints.check
+            ) {
+
+                const checkInput =
+                    document.createElement(
+                        "input"
+                    );
+
+                checkInput.type =
+                    "text";
+
+                checkInput.className =
+                    "sql-check-value";
+
+                checkInput.placeholder =
+                    "CHECK condition, e.g. age >= 18";
+
+                checkInput.value =
+                    column
+                        .constraints
+                        .checkExpression || "";
+
+                checkInput.addEventListener(
+                    "input",
+                    function () {
+
+                        column
+                            .constraints
+                            .checkExpression =
+                            this.value;
+
+                    }
+                );
+
+                constraintCell.appendChild(
+                    checkInput
+                );
+
+            }
+
+
+            /*
+             * FK REFERENCE
+             */
+
+            if (
+                column.constraints.foreignKey
+            ) {
+
+                const referenceTable =
+                    document.createElement(
+                        "input"
+                    );
+
+                referenceTable.type =
+                    "text";
+
+                referenceTable.className =
+                    "sql-fk-reference-table";
+
+                referenceTable.placeholder =
+                    "Referenced table";
+
+                referenceTable.value =
+                    column
+                        .constraints
+                        .referencedTable || "";
+
+                referenceTable.addEventListener(
+                    "input",
+                    function () {
+
+                        column
+                            .constraints
+                            .referencedTable =
+                            this.value.trim();
+
+                    }
+                );
+
+
+                const referenceColumn =
+                    document.createElement(
+                        "input"
+                    );
+
+                referenceColumn.type =
+                    "text";
+
+                referenceColumn.className =
+                    "sql-fk-reference-column";
+
+                referenceColumn.placeholder =
+                    "Referenced column";
+
+                referenceColumn.value =
+                    column
+                        .constraints
+                        .referencedColumn || "";
+
+                referenceColumn.addEventListener(
+                    "input",
+                    function () {
+
+                        column
+                            .constraints
+                            .referencedColumn =
+                            this.value.trim();
+
+                    }
+                );
+
+
+                constraintCell.appendChild(
+                    referenceTable
+                );
+
+                constraintCell.appendChild(
+                    referenceColumn
+                );
+
+            }
+
+
+            /*
+             * DELETE
+             */
+
+            const actionCell =
+                document.createElement(
+                    "td"
+                );
+
+            const deleteButton =
+                document.createElement(
+                    "button"
+                );
+
+            deleteButton.type =
+                "button";
+
+            deleteButton.textContent =
+                "Delete";
+
+            deleteButton.className =
+                "delete-row-btn";
+
+            deleteButton.addEventListener(
+                "click",
+                function () {
+
+                    deleteSqlColumn(
+                        column.id
+                    );
+
+                }
+            );
+
+
+            actionCell.appendChild(
+                deleteButton
+            );
+
+
+            /*
+             * APPEND
+             */
+
+            row.appendChild(
+                nameCell
+            );
+
+            row.appendChild(
+                typeCell
+            );
+
+            row.appendChild(
+                constraintCell
+            );
+
+            row.appendChild(
+                actionCell
+            );
+
+
+            sqlColumnsBody.appendChild(
+                row
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   RENDER SQL RECORDS
+========================================================= */
+
+function renderSqlRecords(
+    table
+) {
+
+    sqlRecordsHead.innerHTML = "";
+    sqlRecordsBody.innerHTML = "";
+
+
+    if (
+        table.columns.length === 0
+    ) {
+        return;
+    }
+
+
+    const headerRow =
+        document.createElement(
+            "tr"
+        );
+
+
+    table.columns.forEach(
+        column => {
+
+            const th =
+                document.createElement(
+                    "th"
+                );
+
+            th.textContent =
+                column.name ||
+                "Column";
+
+            headerRow.appendChild(
+                th
+            );
+
+        }
+    );
+
+
+    const actionHeader =
+        document.createElement(
+            "th"
+        );
+
+    actionHeader.textContent =
+        "Action";
+
+    headerRow.appendChild(
+        actionHeader
+    );
+
+    sqlRecordsHead.appendChild(
+        headerRow
+    );
+
+
+    table.records.forEach(
+        (
+            record,
+            recordIndex
+        ) => {
+
+            const row =
+                document.createElement(
+                    "tr"
+                );
+
+
+            table.columns.forEach(
+                column => {
+
+                    const cell =
+                        document.createElement(
+                            "td"
+                        );
+
+                    const input =
+                        document.createElement(
+                            "input"
+                        );
+
+                    input.type =
+                        "text";
+
+                    input.placeholder =
+                        column.name ||
+                        "Value";
+
+                    input.value =
+                        record[
+                            column.id
+                        ] ?? "";
+
+
+                    input.addEventListener(
+                        "input",
+                        function () {
+
+                            record[
+                                column.id
+                            ] =
+                                this.value;
+
+                        }
+                    );
+
+
+                    cell.appendChild(
+                        input
+                    );
+
+                    row.appendChild(
+                        cell
+                    );
+
+                }
+            );
+
+
+            const actionCell =
+                document.createElement(
+                    "td"
+                );
+
+
+            const deleteButton =
+                document.createElement(
+                    "button"
+                );
+
+            deleteButton.type =
+                "button";
+
+            deleteButton.textContent =
+                "Delete";
+
+            deleteButton.className =
+                "delete-row-btn";
+
+            deleteButton.addEventListener(
+                "click",
+                function () {
+
+                    deleteSqlRecord(
+                        recordIndex
+                    );
+
+                }
+            );
+
+
+            actionCell.appendChild(
+                deleteButton
+            );
+
+            row.appendChild(
+                actionCell
+            );
+
+
+            sqlRecordsBody.appendChild(
+                row
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   RENDER TABLE LIST
+========================================================= */
+
+function renderSqlTables() {
+
+    sqlTablesContainer.innerHTML = "";
+
+
+    sqlDatabase.tables.forEach(
+        table => {
+
+            const card =
+                document.createElement(
+                    "div"
+                );
+
+            card.className =
+                "sql-table-card";
+
+
+            const title =
+                document.createElement(
+                    "strong"
+                );
+
+            title.textContent =
+                table.name ||
+                "Unnamed table";
+
+
+            card.appendChild(
+                title
+            );
+
+
+            const count =
+                document.createElement(
+                    "span"
+                );
+
+            count.textContent =
+                `${table.columns.length} columns, ` +
+                `${table.records.length} records`;
+
+            card.appendChild(
+                count
+            );
+
+
+            sqlTablesContainer.appendChild(
+                card
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   RELATIONSHIP PLACEHOLDER
+========================================================= */
+function renderSqlRelationships() {
+
+    if (!sqlRelationshipsContainer) {
+        return;
+    }
+
+
+    sqlRelationshipsContainer.innerHTML = "";
+
+
+    /*
+     * -----------------------------------------------------
+     * EMPTY STATE
+     * -----------------------------------------------------
+     */
+
+    if (
+        !sqlDatabase ||
+        !Array.isArray(sqlDatabase.relationships) ||
+        sqlDatabase.relationships.length === 0
+    ) {
+
+        const empty =
+            document.createElement("p");
+
+        empty.className =
+            "sql-relationship-empty";
+
+        empty.textContent =
+            "No relationships defined yet.";
+
+        sqlRelationshipsContainer.appendChild(
+            empty
+        );
+
+        return;
+    }
+
+
+    /*
+     * -----------------------------------------------------
+     * RENDER EACH RELATIONSHIP
+     * -----------------------------------------------------
+     */
+
+    sqlDatabase.relationships.forEach(
+        (
+            relationship,
+            relationshipIndex
+        ) => {
+
+            const wrapper =
+                document.createElement("div");
+
+            wrapper.className =
+                "sql-relationship-editor";
+
+
+            /*
+             * =================================================
+             * CHILD TABLE
+             * =================================================
+             */
+
+            const childTableSelect =
+                document.createElement("select");
+
+            childTableSelect.className =
+                "sql-relationship-child-table";
+
+
+            const childPlaceholder =
+                document.createElement("option");
+
+            childPlaceholder.value =
+                "";
+
+            childPlaceholder.textContent =
+                "Select child table";
+
+            childPlaceholder.disabled =
+                true;
+
+            childPlaceholder.selected =
+                !relationship.childTable;
+
+            childTableSelect.appendChild(
+                childPlaceholder
+            );
+
+
+            sqlDatabase.tables.forEach(
+                table => {
+
+                    const option =
+                        document.createElement("option");
+
+                    option.value =
+                        table.name;
+
+                    option.textContent =
+                        table.name;
+
+                    if (
+                        table.name ===
+                        relationship.childTable
+                    ) {
+
+                        option.selected =
+                            true;
+
+                    }
+
+                    childTableSelect.appendChild(
+                        option
+                    );
+
+                }
+            );
+
+
+            /*
+             * =================================================
+             * CHILD COLUMN
+             * =================================================
+             */
+
+            const childColumnSelect =
+                document.createElement("select");
+
+            childColumnSelect.className =
+                "sql-relationship-child-column";
+
+
+            /*
+             * =================================================
+             * PARENT TABLE
+             * =================================================
+             */
+
+            const parentTableSelect =
+                document.createElement("select");
+
+            parentTableSelect.className =
+                "sql-relationship-parent-table";
+
+
+            const parentPlaceholder =
+                document.createElement("option");
+
+            parentPlaceholder.value =
+                "";
+
+            parentPlaceholder.textContent =
+                "Select parent table";
+
+            parentPlaceholder.disabled =
+                true;
+
+            parentPlaceholder.selected =
+                !relationship.parentTable;
+
+            parentTableSelect.appendChild(
+                parentPlaceholder
+            );
+
+
+            sqlDatabase.tables.forEach(
+                table => {
+
+                    const option =
+                        document.createElement("option");
+
+                    option.value =
+                        table.name;
+
+                    option.textContent =
+                        table.name;
+
+                    if (
+                        table.name ===
+                        relationship.parentTable
+                    ) {
+
+                        option.selected =
+                            true;
+
+                    }
+
+                    parentTableSelect.appendChild(
+                        option
+                    );
+
+                }
+            );
+
+
+            /*
+             * =================================================
+             * PARENT COLUMN
+             * =================================================
+             */
+
+            const parentColumnSelect =
+                document.createElement("select");
+
+            parentColumnSelect.className =
+                "sql-relationship-parent-column";
+
+
+            /*
+             * =================================================
+             * RELATIONSHIP TYPE
+             * =================================================
+             */
+
+            const typeSelect =
+                document.createElement("select");
+
+            typeSelect.className =
+                "sql-relationship-type";
+
+
+            [
+                ["one-to-one", "One to One"],
+                ["one-to-many", "One to Many"],
+                ["many-to-one", "Many to One"],
+                ["many-to-many", "Many to Many"]
+            ].forEach(
+                ([value, label]) => {
+
+                    const option =
+                        document.createElement("option");
+
+                    option.value =
+                        value;
+
+                    option.textContent =
+                        label;
+
+                    if (
+                        relationship.relationshipType ===
+                        value
+                    ) {
+
+                        option.selected =
+                            true;
+
+                    }
+
+                    typeSelect.appendChild(
+                        option
+                    );
+
+                }
+            );
+
+
+            /*
+             * =================================================
+             * DELETE
+             * =================================================
+             */
+
+            const deleteButton =
+                document.createElement("button");
+
+            deleteButton.type =
+                "button";
+
+            deleteButton.className =
+                "delete-row-btn";
+
+            deleteButton.textContent =
+                "Delete";
+
+
+            /*
+             * =================================================
+             * COLUMN POPULATION
+             * =================================================
+             */
+
+            function populateColumnSelect(
+                select,
+                tableName,
+                selectedColumn
+            ) {
+
+                select.innerHTML = "";
+
+
+                const placeholder =
+                    document.createElement("option");
+
+                placeholder.value =
+                    "";
+
+                placeholder.textContent =
+                    tableName
+                        ? "Select column"
+                        : "Select table first";
+
+                placeholder.disabled =
+                    true;
+
+                placeholder.selected =
+                    !selectedColumn;
+
+                select.appendChild(
+                    placeholder
+                );
+
+
+                const table =
+                    sqlDatabase.tables.find(
+                        item =>
+                            item.name ===
+                            tableName
+                    );
+
+
+                if (!table) {
+                    return;
+                }
+
+
+                table.columns.forEach(
+                    column => {
+
+                        const option =
+                            document.createElement("option");
+
+                        option.value =
+                            column.name;
+
+                        option.textContent =
+                            column.name;
+
+                        if (
+                            column.name ===
+                            selectedColumn
+                        ) {
+
+                            option.selected =
+                                true;
+
+                        }
+
+                        select.appendChild(
+                            option
+                        );
+
+                    }
+                );
+
+            }
+
+
+            /*
+             * Initial columns
+             */
+
+            populateColumnSelect(
+                childColumnSelect,
+                relationship.childTable,
+                relationship.childColumn
+            );
+
+
+            populateColumnSelect(
+                parentColumnSelect,
+                relationship.parentTable,
+                relationship.parentColumn
+            );
+
+
+            /*
+             * =================================================
+             * EVENTS
+             * =================================================
+             */
+
+            childTableSelect.addEventListener(
+                "change",
+                function () {
+
+                    relationship.childTable =
+                        this.value;
+
+                    relationship.childColumn =
+                        "";
+
+                    populateColumnSelect(
+                        childColumnSelect,
+                        relationship.childTable,
+                        ""
+                    );
+
+                }
+            );
+
+
+            childColumnSelect.addEventListener(
+                "change",
+                function () {
+
+                    relationship.childColumn =
+                        this.value;
+
+                }
+            );
+
+
+            parentTableSelect.addEventListener(
+                "change",
+                function () {
+
+                    relationship.parentTable =
+                        this.value;
+
+                    relationship.parentColumn =
+                        "";
+
+                    populateColumnSelect(
+                        parentColumnSelect,
+                        relationship.parentTable,
+                        ""
+                    );
+
+                }
+            );
+
+
+            parentColumnSelect.addEventListener(
+                "change",
+                function () {
+
+                    relationship.parentColumn =
+                        this.value;
+
+                }
+            );
+
+
+            typeSelect.addEventListener(
+                "change",
+                function () {
+
+                    relationship.relationshipType =
+                        this.value;
+
+                }
+            );
+
+
+            deleteButton.addEventListener(
+                "click",
+                function () {
+
+                    sqlDatabase.relationships.splice(
+                        relationshipIndex,
+                        1
+                    );
+
+                    renderSqlRelationships();
+
+                }
+            );
+
+
+            /*
+             * =================================================
+             * LABELS
+             * =================================================
+             */
+
+            const childLabel =
+                document.createElement("label");
+
+            childLabel.textContent =
+                "Child table";
+
+            childLabel.appendChild(
+                childTableSelect
+            );
+
+
+            const childColumnLabel =
+                document.createElement("label");
+
+            childColumnLabel.textContent =
+                "Child column";
+
+            childColumnLabel.appendChild(
+                childColumnSelect
+            );
+
+
+            const parentLabel =
+                document.createElement("label");
+
+            parentLabel.textContent =
+                "Parent table";
+
+            parentLabel.appendChild(
+                parentTableSelect
+            );
+
+
+            const parentColumnLabel =
+                document.createElement("label");
+
+            parentColumnLabel.textContent =
+                "Parent column";
+
+            parentColumnLabel.appendChild(
+                parentColumnSelect
+            );
+
+
+            const typeLabel =
+                document.createElement("label");
+
+            typeLabel.textContent =
+                "Relationship";
+
+            typeLabel.appendChild(
+                typeSelect
+            );
+
+
+            /*
+             * =================================================
+             * APPEND
+             * =================================================
+             */
+
+            wrapper.appendChild(
+                childLabel
+            );
+
+            wrapper.appendChild(
+                childColumnLabel
+            );
+
+            wrapper.appendChild(
+                parentLabel
+            );
+
+            wrapper.appendChild(
+                parentColumnLabel
+            );
+
+            wrapper.appendChild(
+                typeLabel
+            );
+
+            wrapper.appendChild(
+                deleteButton
+            );
+
+
+            sqlRelationshipsContainer.appendChild(
+                wrapper
+            );
+
+        }
+    );
+}
+
+/* =========================================================
+   EVENTS
+========================================================= */
+targetType.addEventListener(
+    "change",
+    function () {
+
+        const target =
+            String(
+                targetType.value || ""
+            )
+            .trim()
+            .toLowerCase();
+
+
+        if (target === "sql") {
+
+
+            updateGeneratorLayout();
+
+        } else {
+
+            refreshDatatypeDropdowns();
+
+            updateSqlConstraintVisibility();
+
+            updateGeneratorLayout();
+
+        }
+
+    }
+);
+
+// sqlAddRelationshipBtn.addEventListener(
+//     "click",
+//    addSqlRelationship
+// );
+
+
+sqlAddColumnBtn.addEventListener(
+    "click",
+    addSqlColumn
+);
+
+
+sqlAddRecordBtn.addEventListener(
+    "click",
+    addSqlRecord
+);
+
+
+sqlAddTableBtn.addEventListener(
+    "click",
+    addSqlTable
+);
+
+if (sqlAddRelationshipBtn) {
+
+    sqlAddRelationshipBtn.addEventListener(
+        "click",
+        addSqlRelationship
+    );
+
+}
+
+/* =========================================================
+   INITIAL SQL STATE
+========================================================= */
+
+if (
+    targetType.value === "sql"
+) {
+
+   updateGeneratorLayout();
+
+}
 /*
  * ============================================================
  * DATATYPE PROFILES
@@ -2812,102 +6998,152 @@ function formatSqlInsertValue(
 ) {
 
     const text =
-        String(value)
-            .trim();
+        String(
+            value ?? ""
+        ).trim();
 
 
-    if (
-        text === ""
-    ) {
+    /*
+     * Empty value
+     */
 
+    if (text === "") {
         return "NULL";
     }
 
 
-    const normalizedType =
-        String(type)
-            .toLowerCase()
-            .trim();
+    const sqlType =
+        String(
+            type ?? ""
+        )
+        .trim()
+        .toLowerCase();
 
 
-    switch (
-        normalizedType
+    /*
+     * INTEGER
+     */
+
+    if (
+        [
+            "tinyint",
+            "smallint",
+            "mediumint",
+            "int",
+            "integer",
+            "bigint"
+        ].includes(sqlType)
     ) {
 
-        case "integer":
-        case "int":
-        case "bigint":
-        case "smallint":
-        case "tinyint":
+        if (
+            /^-?\d+$/.test(text)
+        ) {
 
-            if (
-                /^-?\d+$/.test(text)
-            ) {
+            return text;
 
-                return text;
-            }
+        }
 
-            throw new Error(
-                "Invalid integer value for INSERT: " +
-                text
-            );
-
-
-        case "decimal":
-        case "float":
-        case "double":
-
-            if (
-                /^-?\d+(?:\.\d+)?$/.test(
-                    text
-                )
-            ) {
-
-                return text;
-            }
-
-            throw new Error(
-                "Invalid numeric value for INSERT: " +
-                text
-            );
-
-
-        case "boolean":
-
-            if (
-                text.toLowerCase() === "true" ||
-                text === "1"
-            ) {
-
-                return "TRUE";
-            }
-
-
-            if (
-                text.toLowerCase() === "false" ||
-                text === "0"
-            ) {
-
-                return "FALSE";
-            }
-
-
-            throw new Error(
-                "Invalid BOOLEAN value for INSERT: " +
-                text
-            );
-
-
-        default:
-
-            return "'" +
-                text.replace(
-                    /'/g,
-                    "''"
-                ) +
-                "'";
+        throw new Error(
+            `Invalid integer value: ${text}`
+        );
     }
+
+
+    /*
+     * DECIMAL / FLOAT / DOUBLE
+     */
+
+    if (
+        [
+            "decimal",
+            "float",
+            "double"
+        ].includes(sqlType)
+    ) {
+
+        if (
+            /^-?\d+(?:\.\d+)?$/.test(text)
+        ) {
+
+            return text;
+
+        }
+
+        throw new Error(
+            `Invalid numeric value: ${text}`
+        );
+    }
+
+
+    /*
+     * BOOLEAN
+     */
+
+    if (
+        [
+            "boolean",
+            "bool"
+        ].includes(sqlType)
+    ) {
+
+        const lower =
+            text.toLowerCase();
+
+
+        if (
+            lower === "true" ||
+            text === "1"
+        ) {
+
+            return "TRUE";
+
+        }
+
+
+        if (
+            lower === "false" ||
+            text === "0"
+        ) {
+
+            return "FALSE";
+
+        }
+
+
+        throw new Error(
+            `Invalid boolean value: ${text}`
+        );
+    }
+
+
+    /*
+     * NULL
+     */
+
+    if (
+        text.toUpperCase() === "NULL"
+    ) {
+
+        return "NULL";
+
+    }
+
+
+    /*
+     * STRING / DATE / TIME / VARCHAR /
+     * TEXT / CHAR / JSON etc.
+     */
+
+    return (
+        "'" +
+        text.replace(
+            /'/g,
+            "''"
+        ) +
+        "'"
+    );
 }
+
 function getSqlDataType(type) {
 
     switch (
@@ -2964,115 +7200,6 @@ function getSqlDataType(type) {
 }
 
 
-// function updateSqlConstraintInputs(row) {
-
-//     if (!row) {
-//         return;
-//     }
-
-
-//     /*
-//      * =====================================================
-//      * DEFAULT
-//      * =====================================================
-//      */
-
-//     const defaultCheckbox =
-//         row.querySelector(
-//             '.row-sql-constraint[data-constraint="default"]'
-//         );
-
-//     const defaultInput =
-//         row.querySelector(
-//             ".constraint-default-value"
-//         );
-
-
-//     if (
-//         defaultCheckbox &&
-//         defaultInput
-//     ) {
-
-//         defaultInput.style.display =
-//             defaultCheckbox.checked
-//                 ? "block"
-//                 : "none";
-//     }
-
-
-//     /*
-//      * =====================================================
-//      * CHECK
-//      * =====================================================
-//      */
-
-//     const checkCheckbox =
-//         row.querySelector(
-//             '.row-sql-constraint[data-constraint="check"]'
-//         );
-
-//     const checkInput =
-//         row.querySelector(
-//             ".constraint-check-expression"
-//         );
-
-
-//     if (
-//         checkCheckbox &&
-//         checkInput
-//     ) {
-
-//         checkInput.style.display =
-//             checkCheckbox.checked
-//                 ? "block"
-//                 : "none";
-//     }
-
-
-//     /*
-//      * =====================================================
-//      * FOREIGN KEY
-//      * =====================================================
-//      */
-
-//     const fkCheckbox =
-//         row.querySelector(
-//             '.row-sql-constraint[data-constraint="foreign_key"]'
-//         );
-
-//     const fkTableInput =
-//         row.querySelector(
-//             ".constraint-reference-table"
-//         );
-
-//     const fkColumnInput =
-//         row.querySelector(
-//             ".constraint-reference-column"
-//         );
-
-
-//     if (
-//         fkCheckbox &&
-//         fkTableInput &&
-//         fkColumnInput
-//     ) {
-
-//         const visible =
-//             fkCheckbox.checked;
-
-
-//         fkTableInput.style.display =
-//             visible
-//                 ? "block"
-//                 : "none";
-
-
-//         fkColumnInput.style.display =
-//             visible
-//                 ? "block"
-//                 : "none";
-//     }
-// }
 
 function escapeSqlIdentifier(name) {
 
@@ -4444,17 +8571,6 @@ function validateSqlData(data) {
 
     });
 
-
-    /*
-     * ============================================================
-     * COMBINED SQL VALIDATION
-     * ============================================================
-     *
-     * Return all errors together so handleGenerate()
-     * can display them in one alert.
-     * ============================================================
-     */
-
     return errors;
 }
 
@@ -4788,20 +8904,6 @@ function downloadOutput() {
  */
 
 
-/*
- * Target changed
- */
-
-targetType.addEventListener(
-    "change",
-    function () {
-
-        refreshDatatypeDropdowns();
-
-        updateSqlConstraintVisibility();
-
-    }
-);
 
 
 /*
