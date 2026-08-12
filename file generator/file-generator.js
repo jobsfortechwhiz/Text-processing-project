@@ -4706,696 +4706,345 @@ if (
 
 const DATA_TYPE_PROFILES = {
 
-    /*
-     * --------------------------------------------------------
-     * JSON
-     * --------------------------------------------------------
-     */
-
-    json: [
-        {
-            value: "string",
-            label: "String"
-        },
-        {
-            value: "integer",
-            label: "Integer"
-        },
-        {
-            value: "decimal",
-            label: "Decimal"
-        },
-        {
-            value: "boolean",
-            label: "Boolean"
-        },
-        {
-            value: "null",
-            label: "Null"
-        },
-        {
-            value: "array",
-            label: "Array"
-        },
-        {
-            value: "object",
-            label: "Object"
-        }
-    ],
+    json: {
+        default: "string",
+        types: [
+            { value: "string", label: "String" },
+            { value: "number", label: "Number" },
+            { value: "integer", label: "Integer" },
+            { value: "boolean", label: "Boolean" },
+            { value: "null", label: "Null" },
+            { value: "array", label: "Array" },
+            { value: "object", label: "Object" }
+        ]
+    },
 
 
-    /*
-     * --------------------------------------------------------
-     * YAML
-     * --------------------------------------------------------
-     */
-
-    yaml: [
-        {
-            value: "string",
-            label: "String"
-        },
-        {
-            value: "integer",
-            label: "Integer"
-        },
-        {
-            value: "decimal",
-            label: "Decimal"
-        },
-        {
-            value: "boolean",
-            label: "Boolean"
-        },
-        {
-            value: "null",
-            label: "Null"
-        },
-        {
-            value: "array",
-            label: "Array"
-        },
-        {
-            value: "object",
-            label: "Object"
-        }
-    ],
+    yaml: {
+        default: "string",
+        types: [
+            { value: "string", label: "String" },
+            { value: "number", label: "Number" },
+            { value: "integer", label: "Integer" },
+            { value: "boolean", label: "Boolean" },
+            { value: "null", label: "Null" },
+            { value: "array", label: "Array" },
+            { value: "object", label: "Object" }
+        ]
+    },
 
 
-    /*
-     * --------------------------------------------------------
-     * SQL
-     * --------------------------------------------------------
-     */
-
-    sql: [
-        {
-            value: "varchar",
-            label: "VARCHAR"
-        },
-        {
-            value: "char",
-            label: "CHAR"
-        },
-        {
-            value: "text",
-            label: "TEXT"
-        },
-        {
-            value: "int",
-            label: "INT"
-        },
-        {
-            value: "bigint",
-            label: "BIGINT"
-        },
-        {
-            value: "smallint",
-            label: "SMALLINT"
-        },
-        {
-            value: "tinyint",
-            label: "TINYINT"
-        },
-        {
-            value: "decimal",
-            label: "DECIMAL"
-        },
-        {
-            value: "float",
-            label: "FLOAT"
-        },
-        {
-            value: "double",
-            label: "DOUBLE"
-        },
-        {
-            value: "boolean",
-            label: "BOOLEAN"
-        },
-        {
-            value: "date",
-            label: "DATE"
-        },
-        {
-            value: "time",
-            label: "TIME"
-        },
-        {
-            value: "datetime",
-            label: "DATETIME"
-        },
-        {
-            value: "timestamp",
-            label: "TIMESTAMP"
-        },
-        {
-            value: "json",
-            label: "JSON"
-        },
-        {
-            value: "blob",
-            label: "BLOB"
-        }
-    ],
+    csv: {
+        default: "string",
+        types: [
+            { value: "string", label: "String" },
+            { value: "number", label: "Number" },
+            { value: "integer", label: "Integer" },
+            { value: "boolean", label: "Boolean" },
+            { value: "date", label: "Date" },
+            { value: "datetime", label: "DateTime" }
+        ]
+    },
 
 
-    /*
-     * --------------------------------------------------------
-     * CSV
-     * --------------------------------------------------------
-     */
-
-    csv: [
-        {
-            value: "string",
-            label: "String"
-        },
-        {
-            value: "integer",
-            label: "Integer"
-        },
-        {
-            value: "decimal",
-            label: "Decimal"
-        },
-        {
-            value: "boolean",
-            label: "Boolean"
-        },
-        {
-            value: "date",
-            label: "Date"
-        },
-        {
-            value: "datetime",
-            label: "DateTime"
-        }
-    ],
+    xml: {
+        default: "string",
+        types: [
+            { value: "string", label: "String" },
+            { value: "number", label: "Number" },
+            { value: "integer", label: "Integer" },
+            { value: "boolean", label: "Boolean" },
+            { value: "date", label: "Date" },
+            { value: "datetime", label: "DateTime" }
+        ]
+    },
 
 
-    /*
-     * --------------------------------------------------------
-     * XML
-     * --------------------------------------------------------
-     */
-
-    xml: [
-        {
-            value: "string",
-            label: "String"
-        },
-        {
-            value: "integer",
-            label: "Integer"
-        },
-        {
-            value: "decimal",
-            label: "Decimal"
-        },
-        {
-            value: "boolean",
-            label: "Boolean"
-        },
-        {
-            value: "null",
-            label: "Null"
-        },
-        {
-            value: "array",
-            label: "Array"
-        },
-        {
-            value: "object",
-            label: "Object"
-        },
-        {
-            value: "date",
-            label: "Date"
-        },
-        {
-            value: "datetime",
-            label: "DateTime"
-        }
-    ],
+    txt: {
+        default: "string",
+        types: [
+            { value: "string", label: "String" },
+            { value: "number", label: "Number" },
+            { value: "integer", label: "Integer" },
+            { value: "boolean", label: "Boolean" },
+            { value: "date", label: "Date" }
+        ]
+    },
 
 
-    /*
-     * --------------------------------------------------------
-     * TXT
-     * --------------------------------------------------------
-     */
-
-    txt: [
-        {
-            value: "string",
-            label: "String"
-        },
-        {
-            value: "integer",
-            label: "Integer"
-        },
-        {
-            value: "decimal",
-            label: "Decimal"
-        },
-        {
-            value: "boolean",
-            label: "Boolean"
-        },
-        {
-            value: "date",
-            label: "Date"
-        },
-        {
-            value: "datetime",
-            label: "DateTime"
-        }
-    ],
+    php: {
+        default: "string",
+        types: [
+            { value: "string", label: "string" },
+            { value: "integer", label: "int" },
+            { value: "float", label: "float" },
+            { value: "boolean", label: "bool" },
+            { value: "array", label: "array" },
+            { value: "object", label: "object" },
+            { value: "mixed", label: "mixed" },
+            { value: "null", label: "null" }
+        ]
+    },
 
 
-    /*
-     * --------------------------------------------------------
-     * PHP MODEL
-     * --------------------------------------------------------
-     */
-
-    php: [
-        {
-            value: "string",
-            label: "string"
-        },
-        {
-            value: "integer",
-            label: "int"
-        },
-        {
-            value: "decimal",
-            label: "float"
-        },
-        {
-            value: "boolean",
-            label: "bool"
-        },
-        {
-            value: "array",
-            label: "array"
-        },
-        {
-            value: "object",
-            label: "object"
-        },
-        {
-            value: "nullable",
-            label: "nullable"
-        },
-        {
-            value: "mixed",
-            label: "mixed"
-        }
-    ],
+    java: {
+        default: "string",
+        types: [
+            { value: "string", label: "String" },
+            { value: "int", label: "int" },
+            { value: "long", label: "long" },
+            { value: "float", label: "float" },
+            { value: "double", label: "double" },
+            { value: "boolean", label: "boolean" },
+            { value: "char", label: "char" },
+            { value: "byte", label: "byte" },
+            { value: "short", label: "short" },
+            { value: "object", label: "Object" },
+            { value: "list", label: "List" },
+            { value: "map", label: "Map" }
+        ]
+    },
 
 
-    /*
-     * --------------------------------------------------------
-     * JAVA MODEL
-     * --------------------------------------------------------
-     */
-
-    java: [
-        {
-            value: "string",
-            label: "String"
-        },
-        {
-            value: "integer",
-            label: "int"
-        },
-        {
-            value: "long",
-            label: "long"
-        },
-        {
-            value: "short",
-            label: "short"
-        },
-        {
-            value: "byte",
-            label: "byte"
-        },
-        {
-            value: "float",
-            label: "float"
-        },
-        {
-            value: "double",
-            label: "double"
-        },
-        {
-            value: "boolean",
-            label: "boolean"
-        },
-        {
-            value: "char",
-            label: "char"
-        },
-        {
-            value: "array",
-            label: "List"
-        },
-        {
-            value: "object",
-            label: "Object"
-        }
-    ],
+    kotlin: {
+        default: "string",
+        types: [
+            { value: "string", label: "String" },
+            { value: "int", label: "Int" },
+            { value: "long", label: "Long" },
+            { value: "float", label: "Float" },
+            { value: "double", label: "Double" },
+            { value: "boolean", label: "Boolean" },
+            { value: "char", label: "Char" },
+            { value: "byte", label: "Byte" },
+            { value: "short", label: "Short" },
+            { value: "list", label: "List" },
+            { value: "map", label: "Map" },
+            { value: "any", label: "Any" }
+        ]
+    },
 
 
-    /*
-     * --------------------------------------------------------
-     * KOTLIN MODEL
-     * --------------------------------------------------------
-     */
-
-    kotlin: [
-        {
-            value: "string",
-            label: "String"
-        },
-        {
-            value: "integer",
-            label: "Int"
-        },
-        {
-            value: "long",
-            label: "Long"
-        },
-        {
-            value: "short",
-            label: "Short"
-        },
-        {
-            value: "float",
-            label: "Float"
-        },
-        {
-            value: "decimal",
-            label: "Double"
-        },
-        {
-            value: "boolean",
-            label: "Boolean"
-        },
-        {
-            value: "char",
-            label: "Char"
-        },
-        {
-            value: "byte",
-            label: "Byte"
-        },
-        {
-            value: "array",
-            label: "List"
-        },
-        {
-            value: "set",
-            label: "Set"
-        },
-        {
-            value: "map",
-            label: "Map"
-        },
-        {
-            value: "object",
-            label: "Any / Object"
-        },
-        {
-            value: "nullable",
-            label: "Nullable"
-        }
-    ],
+    c: {
+        default: "string",
+        types: [
+            { value: "string", label: "char[]" },
+            { value: "char", label: "char" },
+            { value: "int", label: "int" },
+            { value: "float", label: "float" },
+            { value: "double", label: "double" },
+            { value: "boolean", label: "bool" },
+            { value: "long", label: "long" },
+            { value: "short", label: "short" },
+            { value: "unsigned", label: "unsigned int" },
+            { value: "pointer", label: "pointer" },
+            { value: "struct", label: "struct" }
+        ]
+    },
 
 
-    /*
-     * --------------------------------------------------------
-     * C# MODEL
-     * --------------------------------------------------------
-     */
-
-    csharp: [
-        {
-            value: "string",
-            label: "string"
-        },
-        {
-            value: "integer",
-            label: "int"
-        },
-        {
-            value: "long",
-            label: "long"
-        },
-        {
-            value: "short",
-            label: "short"
-        },
-        {
-            value: "decimal",
-            label: "decimal"
-        },
-        {
-            value: "float",
-            label: "float"
-        },
-        {
-            value: "double",
-            label: "double"
-        },
-        {
-            value: "boolean",
-            label: "bool"
-        },
-        {
-            value: "char",
-            label: "char"
-        },
-        {
-            value: "array",
-            label: "List"
-        },
-        {
-            value: "object",
-            label: "object"
-        },
-        {
-            value: "nullable",
-            label: "Nullable"
-        }
-    ],
+    cpp: {
+        default: "string",
+        types: [
+            { value: "string", label: "std::string" },
+            { value: "char", label: "char" },
+            { value: "int", label: "int" },
+            { value: "float", label: "float" },
+            { value: "double", label: "double" },
+            { value: "boolean", label: "bool" },
+            { value: "long", label: "long" },
+            { value: "short", label: "short" },
+            { value: "unsigned", label: "unsigned int" },
+            { value: "vector", label: "std::vector" },
+            { value: "map", label: "std::map" },
+            { value: "pointer", label: "pointer" },
+            { value: "object", label: "class/object" }
+        ]
+    },
 
 
-    /*
-     * --------------------------------------------------------
-     * C++ MODEL
-     * --------------------------------------------------------
-     */
-
-    cpp: [
-        {
-            value: "string",
-            label: "std::string"
-        },
-        {
-            value: "char",
-            label: "char"
-        },
-        {
-            value: "integer",
-            label: "int"
-        },
-        {
-            value: "long",
-            label: "long"
-        },
-        {
-            value: "longlong",
-            label: "long long"
-        },
-        {
-            value: "float",
-            label: "float"
-        },
-        {
-            value: "decimal",
-            label: "double"
-        },
-        {
-            value: "boolean",
-            label: "bool"
-        },
-        {
-            value: "array",
-            label: "std::vector"
-        },
-        {
-            value: "object",
-            label: "struct"
-        },
-        {
-            value: "map",
-            label: "std::map"
-        }
-    ],
+    csharp: {
+        default: "string",
+        types: [
+            { value: "string", label: "string" },
+            { value: "int", label: "int" },
+            { value: "long", label: "long" },
+            { value: "float", label: "float" },
+            { value: "double", label: "double" },
+            { value: "decimal", label: "decimal" },
+            { value: "boolean", label: "bool" },
+            { value: "char", label: "char" },
+            { value: "byte", label: "byte" },
+            { value: "object", label: "object" },
+            { value: "array", label: "array" },
+            { value: "list", label: "List<T>" },
+            { value: "dictionary", label: "Dictionary<TKey,TValue>" }
+        ]
+    },
 
 
-    /*
-     * --------------------------------------------------------
-     * GO MODEL
-     * --------------------------------------------------------
-     */
-
-    go: [
-        {
-            value: "string",
-            label: "string"
-        },
-        {
-            value: "integer",
-            label: "int"
-        },
-        {
-            value: "int32",
-            label: "int32"
-        },
-        {
-            value: "int64",
-            label: "int64"
-        },
-        {
-            value: "uint",
-            label: "uint"
-        },
-        {
-            value: "float32",
-            label: "float32"
-        },
-        {
-            value: "decimal",
-            label: "float64"
-        },
-        {
-            value: "boolean",
-            label: "bool"
-        },
-        {
-            value: "array",
-            label: "[]Type"
-        },
-        {
-            value: "map",
-            label: "map"
-        },
-        {
-            value: "object",
-            label: "struct"
-        },
-        {
-            value: "interface",
-            label: "interface{}"
-        }
-    ],
+    go: {
+        default: "string",
+        types: [
+            { value: "string", label: "string" },
+            { value: "int", label: "int" },
+            { value: "int8", label: "int8" },
+            { value: "int16", label: "int16" },
+            { value: "int32", label: "int32" },
+            { value: "int64", label: "int64" },
+            { value: "uint", label: "uint" },
+            { value: "float32", label: "float32" },
+            { value: "float64", label: "float64" },
+            { value: "boolean", label: "bool" },
+            { value: "byte", label: "byte" },
+            { value: "rune", label: "rune" },
+            { value: "slice", label: "slice" },
+            { value: "map", label: "map" },
+            { value: "struct", label: "struct" },
+            { value: "pointer", label: "pointer" }
+        ]
+    },
 
 
-    /*
-     * --------------------------------------------------------
-     * PYTHON MODEL
-     * --------------------------------------------------------
-     */
-
-    python: [
-        {
-            value: "string",
-            label: "str"
-        },
-        {
-            value: "integer",
-            label: "int"
-        },
-        {
-            value: "decimal",
-            label: "float"
-        },
-        {
-            value: "boolean",
-            label: "bool"
-        },
-        {
-            value: "array",
-            label: "list"
-        },
-        {
-            value: "set",
-            label: "set"
-        },
-        {
-            value: "map",
-            label: "dict"
-        },
-        {
-            value: "object",
-            label: "object"
-        },
-        {
-            value: "nullable",
-            label: "Optional"
-        }
-    ],
+    python: {
+        default: "string",
+        types: [
+            { value: "string", label: "str" },
+            { value: "integer", label: "int" },
+            { value: "float", label: "float" },
+            { value: "boolean", label: "bool" },
+            { value: "complex", label: "complex" },
+            { value: "list", label: "list" },
+            { value: "tuple", label: "tuple" },
+            { value: "set", label: "set" },
+            { value: "dictionary", label: "dict" },
+            { value: "bytes", label: "bytes" },
+            { value: "none", label: "None" }
+        ]
+    },
 
 
-    /*
-     * --------------------------------------------------------
-     * TYPESCRIPT MODEL
-     * --------------------------------------------------------
-     */
+    typescript: {
+        default: "string",
+        types: [
+            { value: "string", label: "string" },
+            { value: "number", label: "number" },
+            { value: "boolean", label: "boolean" },
+            { value: "bigint", label: "bigint" },
+            { value: "any", label: "any" },
+            { value: "unknown", label: "unknown" },
+            { value: "object", label: "object" },
+            { value: "array", label: "Array" },
+            { value: "tuple", label: "Tuple" },
+            { value: "void", label: "void" },
+            { value: "null", label: "null" },
+            { value: "undefined", label: "undefined" }
+        ]
+    },
 
-    typescript: [
-        {
-            value: "string",
-            label: "string"
-        },
-        {
-            value: "integer",
-            label: "number"
-        },
-        {
-            value: "decimal",
-            label: "number"
-        },
-        {
-            value: "boolean",
-            label: "boolean"
-        },
-        {
-            value: "array",
-            label: "Array"
-        },
-        {
-            value: "object",
-            label: "object"
-        },
-        {
-            value: "map",
-            label: "Record"
-        },
-        {
-            value: "nullable",
-            label: "null / undefined"
-        },
-        {
-            value: "any",
-            label: "any"
-        }
-    ]
+
+    rust: {
+        default: "string",
+        types: [
+            { value: "string", label: "String" },
+            { value: "str", label: "&str" },
+            { value: "integer", label: "i32" },
+            { value: "i8", label: "i8" },
+            { value: "i16", label: "i16" },
+            { value: "i32", label: "i32" },
+            { value: "i64", label: "i64" },
+            { value: "i128", label: "i128" },
+            { value: "u8", label: "u8" },
+            { value: "u16", label: "u16" },
+            { value: "u32", label: "u32" },
+            { value: "u64", label: "u64" },
+            { value: "u128", label: "u128" },
+            { value: "float", label: "f32" },
+            { value: "double", label: "f64" },
+            { value: "boolean", label: "bool" },
+            { value: "char", label: "char" },
+            { value: "vector", label: "Vec<T>" },
+            { value: "tuple", label: "(T, U)" },
+            { value: "array", label: "[T; N]" },
+            { value: "option", label: "Option<T>" },
+            { value: "result", label: "Result<T, E>" },
+            { value: "hashmap", label: "HashMap<K,V>" },
+            { value: "struct", label: "struct" },
+            { value: "enum", label: "enum" }
+        ]
+    },
+
+
+    html: {
+        default: "text",
+        types: [
+            { value: "text", label: "Text" },
+            { value: "heading", label: "Heading" },
+            { value: "paragraph", label: "Paragraph" },
+            { value: "link", label: "Link" },
+            { value: "image", label: "Image" },
+            { value: "button", label: "Button" },
+            { value: "input", label: "Input" },
+            { value: "textarea", label: "Textarea" },
+            { value: "select", label: "Select" },
+            { value: "checkbox", label: "Checkbox" },
+            { value: "radio", label: "Radio" },
+            { value: "form", label: "Form" },
+            { value: "table", label: "Table" },
+            { value: "list", label: "List" },
+            { value: "video", label: "Video" },
+            { value: "audio", label: "Audio" },
+            { value: "iframe", label: "Iframe" },
+            { value: "div", label: "Div" },
+            { value: "section", label: "Section" },
+            { value: "article", label: "Article" },
+            { value: "header", label: "Header" },
+            { value: "footer", label: "Footer" },
+            { value: "nav", label: "Navigation" },
+            { value: "main", label: "Main" },
+            { value: "label", label: "Label" },
+            { value: "email", label: "Email Input" },
+            { value: "password", label: "Password Input" },
+            { value: "number", label: "Number Input" },
+            { value: "date", label: "Date Input" },
+            { value: "datetime", label: "DateTime Input" },
+            { value: "file", label: "File Input" },
+            { value: "hidden", label: "Hidden Input" }
+        ]
+    },
+
+
+    css: {
+        default: "string",
+        types: [
+            { value: "string", label: "String" },
+            { value: "color", label: "Color" },
+            { value: "length", label: "Length" },
+            { value: "percentage", label: "Percentage" },
+            { value: "number", label: "Number" },
+            { value: "integer", label: "Integer" },
+            { value: "url", label: "URL" },
+            { value: "keyword", label: "Keyword" }
+        ]
+    },
+
+
+    javascript: {
+        default: "string",
+        types: [
+            { value: "string", label: "String" },
+            { value: "number", label: "Number" },
+            { value: "bigint", label: "BigInt" },
+            { value: "boolean", label: "Boolean" },
+            { value: "null", label: "Null" },
+            { value: "undefined", label: "Undefined" },
+            { value: "object", label: "Object" },
+            { value: "array", label: "Array" },
+            { value: "function", label: "Function" },
+            { value: "symbol", label: "Symbol" }
+        ]
+    }
+
 };
 
 
@@ -5404,13 +5053,75 @@ const DATA_TYPE_PROFILES = {
  * GET DATATYPE PROFILE
  * ============================================================
  */
-
 function getDatatypeProfile() {
 
-    const target =
-        targetType.value;
+    const rawTarget =
+        targetType
+            ? String(targetType.value || "")
+                .trim()
+                .toLowerCase()
+            : "";
 
-    return DATA_TYPE_PROFILES[target] || [];
+    const aliases = {
+        "yml": "yaml",
+        "text": "txt",
+        "c++": "cpp",
+        "c#": "csharp",
+        "js": "javascript",
+        "ts": "typescript",
+        "py": "python",
+        "rs": "rust"
+    };
+
+    const target =
+        aliases[rawTarget] ||
+        rawTarget;
+
+    const profile =
+        DATA_TYPE_PROFILES[target];
+
+    if (!profile) {
+        console.warn(
+            "No datatype profile found for:",
+            rawTarget
+        );
+
+        return [];
+    }
+
+    /*
+     * IMPORTANT:
+     * DATA_TYPE_PROFILES[target] is an object:
+     *
+     * {
+     *     default: "string",
+     *     types: [...]
+     * }
+     *
+     * refreshDatatypeDropdowns() needs
+     * the types ARRAY.
+     */
+
+    if (Array.isArray(profile)) {
+        /*
+         * Safety support in case an older
+         * profile is already stored directly
+         * as an array.
+         */
+        return profile;
+    }
+
+    if (Array.isArray(profile.types)) {
+        return profile.types;
+    }
+
+    console.warn(
+        "Invalid datatype profile:",
+        target,
+        profile
+    );
+
+    return [];
 }
 
 
@@ -5472,14 +5183,55 @@ function createDatatypeSelect(
 
 function getDefaultType() {
 
-    const profile =
-        getDatatypeProfile();
+    const rawTarget =
+        targetType
+            ? String(targetType.value || "")
+                .trim()
+                .toLowerCase()
+            : "";
 
-    if (profile.length === 0) {
+    const aliases = {
+        "yml": "yaml",
+        "text": "txt",
+        "c++": "cpp",
+        "c#": "csharp",
+        "js": "javascript",
+        "ts": "typescript",
+        "py": "python",
+        "rs": "rust"
+    };
+
+    const target =
+        aliases[rawTarget] ||
+        rawTarget;
+
+    const profile =
+        DATA_TYPE_PROFILES[target];
+
+    if (!profile) {
         return "";
     }
 
-    return profile[0].value;
+    /*
+     * Profile is normally:
+     *
+     * {
+     *     default: "...",
+     *     types: [...]
+     * }
+     */
+
+    if (
+        !Array.isArray(profile.types)
+    ) {
+        return "";
+    }
+
+    return (
+        profile.default ||
+        profile.types[0]?.value ||
+        ""
+    );
 }
 
 
@@ -6135,6 +5887,10 @@ function addRow() {
 
 function refreshDatatypeDropdowns() {
 
+    if (!keyValueTableBody) {
+        return;
+    }
+
     const rows =
         keyValueTableBody.querySelectorAll(
             ".key-value-row"
@@ -6154,21 +5910,63 @@ function refreshDatatypeDropdowns() {
         const previousType =
             typeSelect.value;
 
+        /*
+         * IMPORTANT:
+         * This is now ALWAYS an ARRAY.
+         */
         const profile =
             getDatatypeProfile();
 
         typeSelect.innerHTML =
             "";
 
+        /*
+         * No target / no datatype profile
+         */
+        if (
+            !Array.isArray(profile) ||
+            profile.length === 0
+        ) {
+
+            const option =
+                document.createElement(
+                    "option"
+                );
+
+            option.value =
+                "";
+
+            option.textContent =
+                "Choose type";
+
+            option.selected =
+                true;
+
+            typeSelect.appendChild(
+                option
+            );
+
+            return;
+        }
+
+
+        /*
+         * Preserve previous datatype
+         * if it exists in the new profile.
+         */
         let selectedType =
             profile.some(
                 type =>
-                    type.value === previousType
+                    type.value ===
+                    previousType
             )
                 ? previousType
                 : getDefaultType();
 
 
+        /*
+         * Add datatype options
+         */
         profile.forEach(type => {
 
             const option =
@@ -6186,6 +5984,7 @@ function refreshDatatypeDropdowns() {
                 type.value ===
                 selectedType
             ) {
+
                 option.selected =
                     true;
             }
@@ -6197,7 +5996,6 @@ function refreshDatatypeDropdowns() {
         });
 
     });
-
 }
 
 function updateSqlConstraintVisibility() {
@@ -8731,167 +8529,7 @@ function validateSqlData(data) {
 
         }
 
-
-        /*
-         * --------------------------------------------------------
-         * CHECK
-         * --------------------------------------------------------
-         */
-
-        // if (constraints.check) {
-
-        //     const checkExpression =
-        //         String(
-        //             constraints.checkExpression ?? ""
-        //         ).trim();
-
-
-        //     if (checkExpression === "") {
-
-        //         errors.push(
-        //             `Row ${rowNumber}: CHECK constraint requires a condition.`
-        //         );
-
-        //     } else {
-
-        //         /*
-        //          * ------------------------------------------------
-        //          * Detect suspicious unquoted LIKE patterns
-        //          *
-        //          * Example:
-        //          *
-        //          * name LIKE p%
-        //          *
-        //          * Correct:
-        //          *
-        //          * name LIKE 'p%'
-        //          * ------------------------------------------------
-        //          */
-
-        //         const suspiciousLike =
-        //             /\bLIKE\s+[A-Za-z0-9_%.-]*[%_][A-Za-z0-9_%.-]*/i
-        //                 .test(
-        //                     checkExpression
-        //                 );
-
-
-        //         if (suspiciousLike) {
-
-        //             errors.push(
-        //                 `Row ${rowNumber}: CHECK condition may contain an invalid LIKE expression.\n\n` +
-        //                 `Use quotes around the pattern, for example:\n` +
-        //                 `name LIKE 'p%'`
-        //             );
-
-        //         }
-
-
-        //         /*
-        //          * ------------------------------------------------
-        //          * Detect unquoted string comparisons
-        //          *
-        //          * Example:
-        //          *
-        //          * name = priya
-        //          *
-        //          * Correct:
-        //          *
-        //          * name = 'priya'
-        //          *
-        //          * We intentionally don't reject every identifier
-        //          * because SQL expressions can legitimately contain
-        //          * column names and functions.
-        //          * ------------------------------------------------
-        //          */
-
-        //         const suspiciousStringComparison =
-        //             /\b(=|<>|!=)\s+[A-Za-z][A-Za-z0-9_-]*$/i
-        //                 .test(
-        //                     checkExpression
-        //                 );
-
-
-        //         if (
-        //             suspiciousStringComparison &&
-        //             !/\b(CURRENT_DATE|CURRENT_TIME|CURRENT_TIMESTAMP|TRUE|FALSE|NULL)$/i
-        //                 .test(
-        //                     checkExpression
-        //                 )
-        //         ) {
-
-        //             errors.push(
-        //                 `Row ${rowNumber}: CHECK condition may contain an unquoted text value.\n\n` +
-        //                 `Example:\n` +
-        //                 `name = 'priya'`
-        //             );
-
-        //         }
-
-
-        //         /*
-        //          * ------------------------------------------------
-        //          * Check balanced parentheses
-        //          * ------------------------------------------------
-        //          */
-
-        //         let parenthesesBalance = 0;
-
-        //         for (
-        //             let i = 0;
-        //             i < checkExpression.length;
-        //             i++
-        //         ) {
-
-        //             const char =
-        //                 checkExpression[i];
-
-        //             if (char === "(") {
-        //                 parenthesesBalance++;
-        //             }
-
-        //             if (char === ")") {
-        //                 parenthesesBalance--;
-        //             }
-
-        //             if (parenthesesBalance < 0) {
-        //                 break;
-        //             }
-
-        //         }
-
-
-        //         if (parenthesesBalance !== 0) {
-
-        //             errors.push(
-        //                 `Row ${rowNumber}: CHECK condition has unbalanced parentheses.`
-        //             );
-
-        //         }
-
-
-        //         /*
-        //          * ------------------------------------------------
-        //          * Detect obviously incomplete CHECK expressions
-        //          * ------------------------------------------------
-        //          */
-
-        //         if (
-        //             /\b(LIKE|IN|BETWEEN|=|<>|!=|>=|<=|>|<|AND|OR)\s*$/i
-        //                 .test(
-        //                     checkExpression
-        //                 )
-        //         ) {
-
-        //             errors.push(
-        //                 `Row ${rowNumber}: CHECK condition appears incomplete.`
-        //             );
-
-        //         }
-
-        //     }
-
-        // }
-
+       
 
         /*
          * --------------------------------------------------------
@@ -9428,61 +9066,61 @@ createRow();
 
 updateEmptyState();
 
-function generateByTarget(data, target) {
+// function generateByTarget(data, target) {
 
-    switch (target) {
+//     switch (target) {
 
-        case "json":
-            return generateJson(data);
+//         case "json":
+//             return generateJson(data);
 
-        case "csv":
-            return generateCsv(data);
+//         case "csv":
+//             return generateCsv(data);
 
-        case "yaml":
-            return generateYaml(data);
+//         case "yaml":
+//             return generateYaml(data);
 
-        case "xml":
-            return generateXml(data);
+//         case "xml":
+//             return generateXml(data);
 
-        case "sql":
-            return generateSql(data);
+//         case "sql":
+//             return generateSql(data);
 
-        case "javascript":
-            return generateJavaScript(data);
+//         case "javascript":
+//             return generateJavaScript(data);
 
-        case "typescript":
-            return generateTypeScript(data);
+//         case "typescript":
+//             return generateTypeScript(data);
 
-        case "python":
-            return generatePython(data);
+//         case "python":
+//             return generatePython(data);
 
-        case "java":
-            return generateJava(data);
+//         case "java":
+//             return generateJava(data);
 
-        case "cpp":
-            return generateCpp(data);
+//         case "cpp":
+//             return generateCpp(data);
 
-        case "go":
-            return generateGo(data);
+//         case "go":
+//             return generateGo(data);
 
-        case "kotlin":
-            return generateKotlin(data);
+//         case "kotlin":
+//             return generateKotlin(data);
 
-        case "csharp":
-            return generateCSharp(data);
+//         case "csharp":
+//             return generateCSharp(data);
 
-        case "php":
-            return generatePhp(data);
+//         case "php":
+//             return generatePhp(data);
 
-        case "txt":
-            return generateTxt(data);
+//         case "txt":
+//             return generateTxt(data);
 
-        default:
-            throw new Error(
-                `Unsupported target: ${target}`
-            );
-    }
-}
+//         default:
+//             throw new Error(
+//                 `Unsupported target: ${target}`
+//             );
+//     }
+// }
 
 function generateJson(data) {
 

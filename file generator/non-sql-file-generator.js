@@ -1684,6 +1684,721 @@ function generateTypeScriptModel(data) {
 
     return lines.join("\n");
 }
+
+function generateCModel(data) {
+
+    const lines = [];
+
+    lines.push("#include <stdio.h>");
+    lines.push("#include <stdbool.h>");
+    lines.push("#include <string.h>");
+    lines.push("");
+
+    lines.push("typedef struct {");
+
+    data.forEach(item => {
+
+        const key =
+            String(item.key ?? "").trim();
+
+        if (!key) {
+            return;
+        }
+
+        const property =
+            key.replace(
+                /[^A-Za-z0-9_]/g,
+                "_"
+            );
+
+        const type =
+            generatorNormalizeType(item.type);
+
+        let cType = "char*";
+
+        if (
+            generatorIsBooleanType(type)
+        ) {
+            cType = "bool";
+
+        } else if (
+            generatorIsNumberType(type)
+        ) {
+
+            if (
+                [
+                    "int",
+                    "integer",
+                    "tinyint",
+                    "smallint",
+                    "mediumint",
+                    "bigint"
+                ].includes(type)
+            ) {
+                cType = "int";
+
+            } else {
+                cType = "double";
+            }
+        }
+
+        lines.push(
+            `    ${cType} ${property};`
+        );
+
+    });
+
+    lines.push(
+        "} GeneratedModel;"
+    );
+
+    lines.push("");
+
+    /*
+     * MAIN WITH ACTUAL VALUES
+     */
+
+    lines.push("int main() {");
+
+    lines.push(
+        "    GeneratedModel model;"
+    );
+
+    data.forEach(item => {
+
+        const key =
+            String(item.key ?? "").trim();
+
+        if (!key) {
+            return;
+        }
+
+        const property =
+            key.replace(
+                /[^A-Za-z0-9_]/g,
+                "_"
+            );
+
+        const type =
+            generatorNormalizeType(item.type);
+
+        const value =
+            String(item.value ?? "");
+
+        if (
+            generatorIsBooleanType(type)
+        ) {
+
+            const boolValue =
+                value.toLowerCase() === "true"
+                    ? "true"
+                    : "false";
+
+            lines.push(
+                `    model.${property} = ${boolValue};`
+            );
+
+        } else if (
+            generatorIsNumberType(type)
+        ) {
+
+            lines.push(
+                `    model.${property} = ${value || "0"};`
+            );
+
+        } else {
+
+            const escaped =
+                value
+                    .replace(/\\/g, "\\\\")
+                    .replace(/"/g, '\\"');
+
+            lines.push(
+                `    model.${property} = "${escaped}";`
+            );
+        }
+
+    });
+
+    lines.push("");
+
+    /*
+     * DISPLAY VALUES
+     */
+
+    data.forEach(item => {
+
+        const key =
+            String(item.key ?? "").trim();
+
+        if (!key) {
+            return;
+        }
+
+        const property =
+            key.replace(
+                /[^A-Za-z0-9_]/g,
+                "_"
+            );
+
+        const type =
+            generatorNormalizeType(item.type);
+
+        if (
+            generatorIsBooleanType(type)
+        ) {
+
+            lines.push(
+                `    printf("${property}: %s\\n", model.${property} ? "true" : "false");`
+            );
+
+        } else if (
+            generatorIsNumberType(type)
+        ) {
+
+            lines.push(
+                `    printf("${property}: %g\\n", (double)model.${property});`
+            );
+
+        } else {
+
+            lines.push(
+                `    printf("${property}: %s\\n", model.${property});`
+            );
+        }
+
+    });
+
+    lines.push("");
+
+    lines.push(
+        "    return 0;"
+    );
+
+    lines.push(
+        "}"
+    );
+
+    return lines.join("\n");
+}   
+
+
+function generateRustModel(data) {
+
+    const lines = [];
+
+    lines.push(
+        "#[derive(Debug)]"
+    );
+
+    lines.push(
+        "struct GeneratedModel {"
+    );
+
+    data.forEach(item => {
+
+        const key =
+            String(item.key ?? "").trim();
+
+        if (!key) {
+            return;
+        }
+
+        const property =
+            key.replace(
+                /[^A-Za-z0-9_]/g,
+                "_"
+            )
+            .toLowerCase();
+
+        const type =
+            generatorNormalizeType(item.type);
+
+        let rustType = "String";
+
+        if (
+            generatorIsBooleanType(type)
+        ) {
+
+            rustType = "bool";
+
+        } else if (
+            generatorIsNumberType(type)
+        ) {
+
+            if (
+                [
+                    "int",
+                    "integer",
+                    "tinyint",
+                    "smallint",
+                    "mediumint",
+                    "bigint"
+                ].includes(type)
+            ) {
+
+                rustType = "i64";
+
+            } else {
+
+                rustType = "f64";
+            }
+        }
+
+        lines.push(
+            `    ${property}: ${rustType},`
+        );
+
+    });
+
+    lines.push(
+        "}"
+    );
+
+    lines.push("");
+
+    lines.push(
+        "fn main() {"
+    );
+
+    lines.push(
+        "    let model = GeneratedModel {"
+    );
+
+    data.forEach(item => {
+
+        const key =
+            String(item.key ?? "").trim();
+
+        if (!key) {
+            return;
+        }
+
+        const property =
+            key.replace(
+                /[^A-Za-z0-9_]/g,
+                "_"
+            )
+            .toLowerCase();
+
+        const type =
+            generatorNormalizeType(item.type);
+
+        const value =
+            String(item.value ?? "");
+
+        if (
+            generatorIsBooleanType(type)
+        ) {
+
+            const boolValue =
+                value.toLowerCase() === "true"
+                    ? "true"
+                    : "false";
+
+            lines.push(
+                `        ${property}: ${boolValue},`
+            );
+
+        } else if (
+            generatorIsNumberType(type)
+        ) {
+
+            if (
+                [
+                    "int",
+                    "integer",
+                    "tinyint",
+                    "smallint",
+                    "mediumint",
+                    "bigint"
+                ].includes(type)
+            ) {
+
+                lines.push(
+                    `        ${property}: ${value || "0"},`
+                );
+
+            } else {
+
+                lines.push(
+                    `        ${property}: ${value || "0.0"},`
+                );
+            }
+
+        } else {
+
+            const escaped =
+                value
+                    .replace(/\\/g, "\\\\")
+                    .replace(/"/g, '\\"');
+
+            lines.push(
+                `        ${property}: "${escaped}".to_string(),`
+            );
+        }
+
+    });
+
+    lines.push(
+        "    };"
+    );
+
+    lines.push("");
+
+    lines.push(
+        '    println!("{:?}", model);'
+    );
+
+    lines.push(
+        "}"
+    );
+
+    return lines.join("\n");
+}
+
+function generateHtml(data) {
+
+    const lines = [];
+
+    lines.push(
+        "<!DOCTYPE html>"
+    );
+
+    lines.push(
+        '<html lang="en">'
+    );
+
+    lines.push(
+        "<head>"
+    );
+
+    lines.push(
+        '    <meta charset="UTF-8">'
+    );
+
+    lines.push(
+        '    <meta name="viewport" content="width=device-width, initial-scale=1.0">'
+    );
+
+    lines.push(
+        "    <title>Generated Data</title>"
+    );
+
+    lines.push(
+        "</head>"
+    );
+
+    lines.push("");
+
+    lines.push(
+        "<body>"
+    );
+
+    lines.push(
+        "    <h1>Generated Data</h1>"
+    );
+
+    lines.push("");
+
+    lines.push(
+        "    <div class=\"generated-data\">"
+    );
+
+    data.forEach(item => {
+
+        const key =
+            String(item.key ?? "").trim();
+
+        if (!key) {
+            return;
+        }
+
+        const value =
+            generatorEscapeHtml(
+                item.value
+            );
+
+        const safeClass =
+            key.replace(
+                /[^A-Za-z0-9_-]/g,
+                "-"
+            );
+
+        lines.push(
+            `        <div class="data-item ${safeClass}">`
+        );
+
+        lines.push(
+            `            <strong>${generatorEscapeHtml(key)}:</strong> ${value}`
+        );
+
+        lines.push(
+            "        </div>"
+        );
+
+    });
+
+    lines.push(
+        "    </div>"
+    );
+
+    lines.push("");
+
+    lines.push(
+        "</body>"
+    );
+
+    lines.push(
+        "</html>"
+    );
+
+    return lines.join("\n");
+}
+
+function generateCss(data) {
+
+    const lines = [];
+
+    lines.push(
+        "/* Generated CSS */"
+    );
+
+    lines.push("");
+
+    lines.push(
+        ":root {"
+    );
+
+    data.forEach(item => {
+
+        const key =
+            String(item.key ?? "").trim();
+
+        if (!key) {
+            return;
+        }
+
+        const property =
+            key
+                .replace(
+                    /[^A-Za-z0-9_-]/g,
+                    "-"
+                )
+                .toLowerCase();
+
+        const value =
+            String(
+                item.value ?? ""
+            ).trim();
+
+        if (!value) {
+            return;
+        }
+
+        lines.push(
+            `    --${property}: ${value};`
+        );
+
+    });
+
+    lines.push("}");
+
+    lines.push("");
+
+    lines.push(
+        ".generated-data {"
+    );
+
+    lines.push(
+        "    display: flex;"
+    );
+
+    lines.push(
+        "    flex-direction: column;"
+    );
+
+    lines.push(
+        "    gap: 12px;"
+    );
+
+    lines.push(
+        "    padding: 20px;"
+    );
+
+    lines.push(
+        "}"
+    );
+
+    lines.push("");
+
+    lines.push(
+        ".data-field {"
+    );
+
+    lines.push(
+        "    display: flex;"
+    );
+
+    lines.push(
+        "    justify-content: space-between;"
+    );
+
+    lines.push(
+        "    align-items: center;"
+    );
+
+    lines.push(
+        "    padding: 12px;"
+    );
+
+    lines.push(
+        "    border: 1px solid #ddd;"
+    );
+
+    lines.push(
+        "    border-radius: 8px;"
+    );
+
+    lines.push(
+        "}"
+    );
+
+    lines.push("");
+
+    lines.push(
+        ".data-field strong {"
+    );
+
+    lines.push(
+        "    font-weight: 600;"
+    );
+
+    lines.push(
+        "}"
+    );
+
+    return lines.join("\n");
+}
+
+function generateJavaScriptModel(data) {
+
+    const lines = [];
+
+    lines.push(
+        "class GeneratedModel {"
+    );
+
+    lines.push("");
+
+    lines.push(
+        "    constructor(data = {}) {"
+    );
+
+    data.forEach(item => {
+
+        const key =
+            String(item.key ?? "").trim();
+
+        if (!key) {
+            return;
+        }
+
+        const property =
+            key.replace(
+                /[^A-Za-z0-9_$]/g,
+                "_"
+            );
+
+        lines.push(
+            `        this.${property} = data.${property} ?? null;`
+        );
+
+    });
+
+    lines.push(
+        "    }"
+    );
+
+    lines.push(
+        "}"
+    );
+
+    lines.push("");
+
+    /*
+     * ACTUAL GENERATED VALUES
+     */
+
+    lines.push(
+        "const model = new GeneratedModel({"
+    );
+
+    data.forEach(item => {
+
+        const key =
+            String(item.key ?? "").trim();
+
+        if (!key) {
+            return;
+        }
+
+        const property =
+            key.replace(
+                /[^A-Za-z0-9_$]/g,
+                "_"
+            );
+
+        const type =
+            generatorNormalizeType(item.type);
+
+        const value =
+            String(item.value ?? "");
+
+        let outputValue;
+
+        if (
+            generatorIsBooleanType(type)
+        ) {
+
+            outputValue =
+                value.toLowerCase() === "true"
+                    ? "true"
+                    : "false";
+
+        } else if (
+            generatorIsNumberType(type)
+        ) {
+
+            outputValue =
+                value === ""
+                    ? "null"
+                    : value;
+
+        } else {
+
+            outputValue =
+                JSON.stringify(value);
+        }
+
+        lines.push(
+            `    ${property}: ${outputValue},`
+        );
+
+    });
+
+    lines.push(
+        "});"
+    );
+
+    lines.push("");
+
+    lines.push(
+        "console.log(model);"
+    );
+
+    return lines.join("\n");
+}
 /* ============================================================
  * TARGET DISPATCHER
  *
@@ -1725,6 +2440,9 @@ function generateByTarget(data, target) {
         case "kotlin":
             return generateKotlinModel(data);
 
+        case "c":
+            return generateCModel(data);
+
         case "csharp":
         case "c#":
             return generateCSharpModel(data);
@@ -1739,9 +2457,22 @@ function generateByTarget(data, target) {
         case "python":
             return generatePythonModel(data);
 
+        case "rust":
+            return generateRustModel(data);
+
+        case "javascript":
+        case "js":
+            return generateJavaScriptModel(data);
+
         case "typescript":
         case "ts":
             return generateTypeScriptModel(data);
+
+        case "html":
+            return generateHtml(data);
+
+        case "css":
+            return generateCss(data);
 
         case "sql":
             throw new Error(
@@ -1755,5 +2486,3 @@ function generateByTarget(data, target) {
             );
     }
 }
-
-
