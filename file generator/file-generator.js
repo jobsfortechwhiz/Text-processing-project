@@ -58,10 +58,6 @@ const generatorTabContents =
 
     /* for sql designing ...........*/
 
-    /* =========================================================
-   SQL DATABASE DESIGNER REFERENCES
-========================================================= */
-
 /* =========================================================
    SQL DATABASE DESIGNER REFERENCES
    ========================================================= */
@@ -1081,12 +1077,6 @@ function generateSqlDatabase(databaseData) {
             );
 
 
-            /*
-             * ====================================================
-             * INSERT RECORDS
-             * ====================================================
-             */
-
            /*
  * ============================================================
  * INSERT RECORDS
@@ -1116,27 +1106,7 @@ if (
      * ...
      */
 
-    // const autoIncrementCounters = {};
-
-
-    // table.columns.forEach(
-    //     column => {
-
-    //         const constraints =
-    //             column.constraints || {};
-
-    //         if (
-    //             constraints.autoIncrement
-    //         ) {
-
-    //             autoIncrementCounters[
-    //                 column.id
-    //             ] = 1;
-
-    //         }
-
-    //     }
-    // );
+ 
 
     /*
  * --------------------------------------------------------
@@ -2893,11 +2863,6 @@ function initializeSqlDatabaseDesigner() {
    GET ACTIVE TABLE
 ========================================================= */
 
-// function getActiveSqlTable() {
-
-//     return sqlDatabase.tables[0] || null;
-
-// }
 
 function getActiveSqlTable() {
 
@@ -4678,11 +4643,6 @@ targetType.addEventListener(
 
     }
 );
-
-// sqlAddRelationshipBtn.addEventListener(
-//     "click",
-//    addSqlRelationship
-// );
 
 
 sqlAddColumnBtn.addEventListener(

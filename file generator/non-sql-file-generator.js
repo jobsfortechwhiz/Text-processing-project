@@ -473,45 +473,17 @@ function generateTxt(
  * PHP MODEL
  * ============================================================ */
 
-function generatePhpModel(
-    data
-) {
+function getModelProperties(data) {
 
-    const className =
-        "GeneratedModel";
-
-
-    const lines = [];
-
-
-    lines.push(
-        "<?php"
-    );
-
-    lines.push("");
-
-    lines.push(
-        `class ${className}`
-    );
-
-    lines.push(
-        "{"
-    );
-
-
-    data.forEach(
-        item => {
+    return data
+        .map(item => {
 
             const key =
-                String(
-                    item.key ?? ""
-                ).trim();
-
+                String(item.key ?? "").trim();
 
             if (!key) {
-                return;
+                return null;
             }
-
 
             const property =
                 key.replace(
@@ -519,445 +491,749 @@ function generatePhpModel(
                     "_"
                 );
 
+            const type =
+                generatorNormalizeType(
+                    item.type
+                );
 
-            lines.push(
-                `    public $${property};`
+            const value =
+                generatorConvertValue(
+                    item.value,
+                    item.type
+                );
+
+            return {
+                key,
+                property,
+                type,
+                value
+            };
+
+        })
+        .filter(Boolean);
+}
+
+
+/* =========================================================
+   PHP
+   ========================================================= */
+
+function generatePhpModel(data) {
+
+    const className = "GeneratedModel";
+
+    const lines = [];
+
+    /*
+     * =====================================================
+     * CLASS
+     * =====================================================
+     */
+
+    lines.push("<?php");
+    lines.push("");
+    lines.push(`class ${className}`);
+    lines.push("{");
+
+    data.forEach(item => {
+
+        const key =
+            String(item.key ?? "").trim();
+
+        if (!key) {
+            return;
+        }
+
+        const property =
+            key.replace(
+                /[^A-Za-z0-9_]/g,
+                "_"
             );
 
-        }
-    );
-
+        lines.push(
+            `    public $${property};`
+        );
+    });
 
     lines.push("");
+
+    /*
+     * =====================================================
+     * CONSTRUCTOR
+     * =====================================================
+     */
 
     lines.push(
         "    public function __construct(array $data = [])"
     );
 
-    lines.push(
-        "    {"
-    );
+    lines.push("    {");
 
+    data.forEach(item => {
 
-    data.forEach(
-        item => {
+        const key =
+            String(item.key ?? "").trim();
 
-            const key =
-                String(
-                    item.key ?? ""
-                ).trim();
+        if (!key) {
+            return;
+        }
 
-
-            if (!key) {
-                return;
-            }
-
-
-            const property =
-                key.replace(
-                    /[^A-Za-z0-9_]/g,
-                    "_"
-                );
-
-
-            lines.push(
-                `        $this->${property} = $data['${key}'] ?? null;`
+        const property =
+            key.replace(
+                /[^A-Za-z0-9_]/g,
+                "_"
             );
 
+        lines.push(
+            `        $this->${property} = $data['${key}'] ?? null;`
+        );
+    });
+
+    lines.push("    }");
+    lines.push("}");
+    lines.push("");
+
+    /*
+     * =====================================================
+     * ACTUAL ENTERED DATA
+     * =====================================================
+     */
+
+    lines.push(
+        "$model = new GeneratedModel(["
+    );
+
+    data.forEach(item => {
+
+        const key =
+            String(item.key ?? "").trim();
+
+        if (!key) {
+            return;
         }
-    );
 
+        const value =
+            generatorConvertValue(
+                item.value,
+                item.type
+            );
 
-    lines.push(
-        "    }"
-    );
+        const propertyKey =
+            key.replace(
+                /'/g,
+                "\\'"
+            );
 
-    lines.push(
-        "}"
-    );
+        let phpValue;
 
+        if (value === null) {
+
+            phpValue = "null";
+
+        } else if (
+            typeof value === "boolean"
+        ) {
+
+            phpValue =
+                value
+                    ? "true"
+                    : "false";
+
+        } else if (
+            typeof value === "number"
+        ) {
+
+            phpValue =
+                String(value);
+
+        } else {
+
+            phpValue =
+                "'" +
+                String(value)
+                    .replace(
+                        /\\/g,
+                        "\\\\"
+                    )
+                    .replace(
+                        /'/g,
+                        "\\'"
+                    ) +
+                "'";
+        }
+
+        lines.push(
+            `    '${propertyKey}' => ${phpValue},`
+        );
+
+    });
+
+    lines.push("]);");
+    lines.push("");
 
     return lines.join("\n");
 }
 
+/* =========================================================
+   JAVA
+   ========================================================= */
 
-/* ============================================================
- * JAVA MODEL
- * ============================================================ */
 
-function generateJavaModel(
-    data
-) {
+
+function getJavaType(type) {
+
+    const normalized =
+        generatorNormalizeType(type);
+
+    if (
+        ["int", "integer", "tinyint", "smallint"].includes(
+            normalized
+        )
+    ) {
+        return "int";
+    }
+
+    if (
+        ["bigint"].includes(normalized)
+    ) {
+        return "long";
+    }
+
+    if (
+        generatorIsNumberType(normalized)
+    ) {
+        return "double";
+    }
+
+    if (
+        generatorIsBooleanType(normalized)
+    ) {
+        return "boolean";
+    }
+
+    return "String";
+}
+
+
+function javaLiteral(value, type) {
+
+    if (value === null) {
+        return "null";
+    }
+
+    const normalized =
+        generatorNormalizeType(type);
+
+    if (
+        generatorIsBooleanType(normalized)
+    ) {
+        return value ? "true" : "false";
+    }
+
+    if (
+        generatorIsNumberType(normalized)
+    ) {
+        return String(value);
+    }
+
+    return '"' +
+        String(value)
+            .replace(/\\/g, "\\\\")
+            .replace(/"/g, '\\"') +
+        '"';
+}
+
+function generateJavaModel(data) {
+
+    const properties =
+        getModelProperties(data);
 
     const lines = [];
-
 
     lines.push(
         "public class GeneratedModel {"
     );
 
+    lines.push("");
 
-    data.forEach(
-        item => {
+    properties.forEach(item => {
 
-            const key =
-                String(
-                    item.key ?? ""
-                ).trim();
+        lines.push(
+            `    private ${getJavaType(item.type)} ${item.property};`
+        );
 
+    });
 
-            if (!key) {
-                return;
-            }
+    lines.push("");
 
+    lines.push(
+        "    public GeneratedModel("
+    );
 
-            const property =
-                key.replace(
-                    /[^A-Za-z0-9_]/g,
-                    "_"
-                );
+    properties.forEach(
+        (item, index) => {
 
-
-            const type =
-                generatorNormalizeType(
-                    item.type
-                );
-
-
-            let javaType =
-                "String";
-
-
-            if (
-                generatorIsNumberType(type)
-            ) {
-
-                javaType =
-                    "double";
-
-            } else if (
-                generatorIsBooleanType(type)
-            ) {
-
-                javaType =
-                    "boolean";
-
-            } else if (
-                [
-                    "int",
-                    "integer",
-                    "tinyint",
-                    "smallint"
-                ].includes(type)
-            ) {
-
-                javaType =
-                    "int";
-            }
-
+            const comma =
+                index < properties.length - 1
+                    ? ","
+                    : "";
 
             lines.push(
-                `    private ${javaType} ${property};`
+                `            ${getJavaType(item.type)} ${item.property}${comma}`
             );
 
         }
     );
 
+    lines.push(
+        "    ) {"
+    );
+
+    properties.forEach(item => {
+
+        lines.push(
+            `        this.${item.property} = ${item.property};`
+        );
+
+    });
+
+    lines.push("    }");
+
+    lines.push("");
+
+    properties.forEach(item => {
+
+        const methodName =
+            item.property.charAt(0).toUpperCase() +
+            item.property.slice(1);
+
+        const javaType =
+            getJavaType(item.type);
+
+        lines.push(
+            `    public ${javaType} get${methodName}() {`
+        );
+
+        lines.push(
+            `        return ${item.property};`
+        );
+
+        lines.push("    }");
+
+        lines.push("");
+
+        lines.push(
+            `    public void set${methodName}(${javaType} ${item.property}) {`
+        );
+
+        lines.push(
+            `        this.${item.property} = ${item.property};`
+        );
+
+        lines.push("    }");
+
+        lines.push("");
+
+    });
+
+    lines.push("}");
 
     lines.push("");
 
     lines.push(
-        "    public GeneratedModel() {"
+        "// Generated object with actual values"
     );
 
     lines.push(
-        "    }"
+        "GeneratedModel model = new GeneratedModel("
     );
 
+    properties.forEach(
+        (item, index) => {
 
-    lines.push("");
-
-
-    data.forEach(
-        item => {
-
-            const key =
-                String(
-                    item.key ?? ""
-                ).trim();
-
-
-            if (!key) {
-                return;
-            }
-
-
-            const property =
-                key.replace(
-                    /[^A-Za-z0-9_]/g,
-                    "_"
-                );
-
-
-            const type =
-                generatorNormalizeType(
-                    item.type
-                );
-
-
-            let javaType =
-                "String";
-
-
-            if (
-                generatorIsNumberType(type)
-            ) {
-
-                javaType =
-                    "double";
-
-            } else if (
-                generatorIsBooleanType(type)
-            ) {
-
-                javaType =
-                    "boolean";
-            }
-
-
-            const methodName =
-                property.charAt(0).toUpperCase() +
-                property.slice(1);
-
+            const comma =
+                index < properties.length - 1
+                    ? ","
+                    : "";
 
             lines.push(
-                `    public ${javaType} get${methodName}() {`
+                `    ${javaLiteral(item.value, item.type)}${comma}`
             );
-
-            lines.push(
-                `        return ${property};`
-            );
-
-            lines.push(
-                "    }"
-            );
-
-            lines.push("");
-
-            lines.push(
-                `    public void set${methodName}(${javaType} ${property}) {`
-            );
-
-            lines.push(
-                `        this.${property} = ${property};`
-            );
-
-            lines.push(
-                "    }"
-            );
-
-            lines.push("");
 
         }
     );
 
-
-    lines.push(
-        "}"
-    );
-
+    lines.push(");");
 
     return lines.join("\n");
 }
+/* =========================================================
+   KOTLIN
+   ========================================================= */
 
 
-/* ============================================================
- * KOTLIN MODEL
- * ============================================================ */
 
-function generateKotlinModel(
-    data
-) {
+function getKotlinType(type) {
+
+    const normalized =
+        generatorNormalizeType(type);
+
+    if (
+        ["int", "integer", "tinyint", "smallint"].includes(
+            normalized
+        )
+    ) {
+        return "Int";
+    }
+
+    if (
+        normalized === "bigint"
+    ) {
+        return "Long";
+    }
+
+    if (
+        generatorIsNumberType(normalized)
+    ) {
+        return "Double";
+    }
+
+    if (
+        generatorIsBooleanType(normalized)
+    ) {
+        return "Boolean";
+    }
+
+    return "String";
+}
+
+
+function kotlinLiteral(value, type) {
+
+    if (value === null) {
+        return "null";
+    }
+
+    const normalized =
+        generatorNormalizeType(type);
+
+    if (
+        generatorIsBooleanType(normalized)
+    ) {
+        return value ? "true" : "false";
+    }
+
+    if (
+        generatorIsNumberType(normalized)
+    ) {
+        return String(value);
+    }
+
+    return '"' +
+        String(value)
+            .replace(/\\/g, "\\\\")
+            .replace(/"/g, '\\"') +
+        '"';
+}
+
+function generateKotlinModel(data) {
+
+    const properties =
+        getModelProperties(data);
 
     const lines = [];
-
 
     lines.push(
         "data class GeneratedModel("
     );
 
+    properties.forEach(
+        (item, index) => {
 
-    const properties = [];
+            const comma =
+                index < properties.length - 1
+                    ? ","
+                    : "";
 
-
-    data.forEach(
-        item => {
-
-            const key =
-                String(
-                    item.key ?? ""
-                ).trim();
-
-
-            if (!key) {
-                return;
-            }
-
-
-            const property =
-                key.replace(
-                    /[^A-Za-z0-9_]/g,
-                    "_"
-                );
-
-
-            const type =
-                generatorNormalizeType(
-                    item.type
-                );
-
-
-            let kotlinType =
-                "String";
-
-
-            if (
-                generatorIsNumberType(type)
-            ) {
-
-                kotlinType =
-                    "Double";
-
-            } else if (
-                generatorIsBooleanType(type)
-            ) {
-
-                kotlinType =
-                    "Boolean";
-            }
-
-
-            properties.push(
-                `    val ${property}: ${kotlinType}? = null`
+            lines.push(
+                `    val ${item.property}: ${getKotlinType(item.type)}${comma}`
             );
 
         }
     );
 
+    lines.push(")");
+
+    lines.push("");
 
     lines.push(
-        properties.join(",\n")
+        "// Generated object with actual values"
     );
-
 
     lines.push(
-        ")"
+        "val model = GeneratedModel("
     );
 
+    properties.forEach(
+        (item, index) => {
+
+            const comma =
+                index < properties.length - 1
+                    ? ","
+                    : "";
+
+            lines.push(
+                `    ${item.property} = ${kotlinLiteral(item.value, item.type)}${comma}`
+            );
+
+        }
+    );
+
+    lines.push(")");
 
     return lines.join("\n");
 }
 
+/* =========================================================
+   C#
+   ========================================================= */
 
-/* ============================================================
- * C# MODEL
- * ============================================================ */
 
-function generateCSharpModel(
-    data
-) {
+
+function getCSharpType(type) {
+
+    const normalized =
+        generatorNormalizeType(type);
+
+    if (
+        ["int", "integer", "tinyint", "smallint"].includes(
+            normalized
+        )
+    ) {
+        return "int";
+    }
+
+    if (
+        normalized === "bigint"
+    ) {
+        return "long";
+    }
+
+    if (
+        generatorIsNumberType(normalized)
+    ) {
+        return "double";
+    }
+
+    if (
+        generatorIsBooleanType(normalized)
+    ) {
+        return "bool";
+    }
+
+    return "string";
+}
+
+
+function cSharpLiteral(value, type) {
+
+    if (value === null) {
+        return "null";
+    }
+
+    const normalized =
+        generatorNormalizeType(type);
+
+    if (
+        generatorIsBooleanType(normalized)
+    ) {
+        return value ? "true" : "false";
+    }
+
+    if (
+        generatorIsNumberType(normalized)
+    ) {
+        return String(value);
+    }
+
+    return '"' +
+        String(value)
+            .replace(/\\/g, "\\\\")
+            .replace(/"/g, '\\"') +
+        '"';
+}
+
+function generateCSharpModel(data) {
+
+    const properties =
+        getModelProperties(data);
 
     const lines = [];
-
 
     lines.push(
         "public class GeneratedModel"
     );
 
+    lines.push("{");
+
+    properties.forEach(item => {
+
+        const propertyName =
+            item.property.charAt(0).toUpperCase() +
+            item.property.slice(1);
+
+        lines.push(
+            `    public ${getCSharpType(item.type)} ${propertyName} { get; set; }`
+        );
+
+    });
+
+    lines.push("");
+
     lines.push(
-        "{"
+        "    public GeneratedModel("
     );
 
+    properties.forEach(
+        (item, index) => {
 
-    data.forEach(
-        item => {
-
-            const key =
-                String(
-                    item.key ?? ""
-                ).trim();
-
-
-            if (!key) {
-                return;
-            }
-
-
-            const property =
-                key.replace(
-                    /[^A-Za-z0-9_]/g,
-                    "_"
-                );
-
-
-            const type =
-                generatorNormalizeType(
-                    item.type
-                );
-
-
-            let csharpType =
-                "string";
-
-
-            if (
-                generatorIsNumberType(type)
-            ) {
-
-                csharpType =
-                    "double";
-
-            } else if (
-                generatorIsBooleanType(type)
-            ) {
-
-                csharpType =
-                    "bool";
-            }
-
-
-            const propertyName =
-                property.charAt(0).toUpperCase() +
-                property.slice(1);
-
+            const comma =
+                index < properties.length - 1
+                    ? ","
+                    : "";
 
             lines.push(
-                `    public ${csharpType} ${propertyName} { get; set; }`
+                `        ${getCSharpType(item.type)} ${item.property}${comma}`
             );
 
         }
     );
 
+    lines.push("    )");
+
+    lines.push("    {");
+
+    properties.forEach(item => {
+
+        const propertyName =
+            item.property.charAt(0).toUpperCase() +
+            item.property.slice(1);
+
+        lines.push(
+            `        ${propertyName} = ${item.property};`
+        );
+
+    });
+
+    lines.push("    }");
+
+    lines.push("}");
+
+    lines.push("");
 
     lines.push(
-        "}"
+        "// Generated object with actual values"
     );
 
+    lines.push(
+        "var model = new GeneratedModel("
+    );
+
+    properties.forEach(
+        (item, index) => {
+
+            const comma =
+                index < properties.length - 1
+                    ? ","
+                    : "";
+
+            lines.push(
+                `    ${cSharpLiteral(item.value, item.type)}${comma}`
+            );
+
+        }
+    );
+
+    lines.push(");");
 
     return lines.join("\n");
 }
 
+/* =========================================================
+   C++
+   ========================================================= */
 
-/* ============================================================
- * C++ MODEL
- * ============================================================ */
 
-function generateCppModel(
-    data
-) {
+
+function getCppType(type) {
+
+    const normalized =
+        generatorNormalizeType(type);
+
+    if (
+        ["int", "integer", "tinyint", "smallint"].includes(
+            normalized
+        )
+    ) {
+        return "int";
+    }
+
+    if (
+        normalized === "bigint"
+    ) {
+        return "long long";
+    }
+
+    if (
+        generatorIsNumberType(normalized)
+    ) {
+        return "double";
+    }
+
+    if (
+        generatorIsBooleanType(normalized)
+    ) {
+        return "bool";
+    }
+
+    return "std::string";
+}
+
+
+function cppLiteral(value, type) {
+
+    if (value === null) {
+        return '""';
+    }
+
+    const normalized =
+        generatorNormalizeType(type);
+
+    if (
+        generatorIsBooleanType(normalized)
+    ) {
+        return value ? "true" : "false";
+    }
+
+    if (
+        generatorIsNumberType(normalized)
+    ) {
+        return String(value);
+    }
+
+    return '"' +
+        String(value)
+            .replace(/\\/g, "\\\\")
+            .replace(/"/g, '\\"') +
+        '"';
+}
+
+function generateCppModel(data) {
+
+    const properties =
+        getModelProperties(data);
 
     const lines = [];
-
 
     lines.push(
         "#include <string>"
@@ -966,92 +1242,173 @@ function generateCppModel(
     lines.push("");
 
     lines.push(
-        "class GeneratedModel {"
+        "class GeneratedModel"
     );
+
+    lines.push("{");
+
+    lines.push("public:");
+
+    lines.push("");
+
+    properties.forEach(item => {
+
+        lines.push(
+            `    ${getCppType(item.type)} ${item.property};`
+        );
+
+    });
 
     lines.push("");
 
     lines.push(
-        "public:"
+        "    GeneratedModel("
     );
 
+    properties.forEach(
+        (item, index) => {
 
-    data.forEach(
-        item => {
-
-            const key =
-                String(
-                    item.key ?? ""
-                ).trim();
-
-
-            if (!key) {
-                return;
-            }
-
-
-            const property =
-                key.replace(
-                    /[^A-Za-z0-9_]/g,
-                    "_"
-                );
-
-
-            const type =
-                generatorNormalizeType(
-                    item.type
-                );
-
-
-            let cppType =
-                "std::string";
-
-
-            if (
-                generatorIsNumberType(type)
-            ) {
-
-                cppType =
-                    "double";
-
-            } else if (
-                generatorIsBooleanType(type)
-            ) {
-
-                cppType =
-                    "bool";
-            }
-
+            const comma =
+                index < properties.length - 1
+                    ? ","
+                    : "";
 
             lines.push(
-                `    ${cppType} ${property};`
+                `        ${getCppType(item.type)} ${item.property}${comma}`
             );
 
         }
     );
 
+    lines.push("    )");
+
+    lines.push("        :");
+
+    properties.forEach(
+        (item, index) => {
+
+            const comma =
+                index < properties.length - 1
+                    ? ","
+                    : "";
+
+            lines.push(
+                `          ${item.property}(${item.property})${comma}`
+            );
+
+        }
+    );
+
+    lines.push("    {");
+
+    lines.push("    }");
+
+    lines.push("};");
 
     lines.push("");
 
     lines.push(
-        "};"
+        "// Generated object with actual values"
     );
 
+    lines.push(
+        "GeneratedModel model("
+    );
+
+    properties.forEach(
+        (item, index) => {
+
+            const comma =
+                index < properties.length - 1
+                    ? ","
+                    : "";
+
+            lines.push(
+                `    ${cppLiteral(item.value, item.type)}${comma}`
+            );
+
+        }
+    );
+
+    lines.push(");");
 
     return lines.join("\n");
 }
+/* =========================================================
+   GO
+   ========================================================= */
 
 
-/* ============================================================
- * GO MODEL
- * ============================================================ */
 
-function generateGoModel(
-    data
-) {
+function getGoType(type) {
+
+    const normalized =
+        generatorNormalizeType(type);
+
+    if (
+        ["int", "integer", "tinyint", "smallint"].includes(
+            normalized
+        )
+    ) {
+        return "int";
+    }
+
+    if (
+        normalized === "bigint"
+    ) {
+        return "int64";
+    }
+
+    if (
+        generatorIsNumberType(normalized)
+    ) {
+        return "float64";
+    }
+
+    if (
+        generatorIsBooleanType(normalized)
+    ) {
+        return "bool";
+    }
+
+    return "string";
+}
+
+
+function goLiteral(value, type) {
+
+    if (value === null) {
+        return '""';
+    }
+
+    const normalized =
+        generatorNormalizeType(type);
+
+    if (
+        generatorIsBooleanType(normalized)
+    ) {
+        return value ? "true" : "false";
+    }
+
+    if (
+        generatorIsNumberType(normalized)
+    ) {
+        return String(value);
+    }
+
+    return '"' +
+        String(value)
+            .replace(/\\/g, "\\\\")
+            .replace(/"/g, '\\"') +
+        '"';
+}
+
+function generateGoModel(data) {
+
+    const properties =
+        getModelProperties(data);
 
     const lines = [];
-
 
     lines.push(
         "package main"
@@ -1063,86 +1420,119 @@ function generateGoModel(
         "type GeneratedModel struct {"
     );
 
+    properties.forEach(item => {
 
-    data.forEach(
-        item => {
+        const exported =
+            item.property.charAt(0).toUpperCase() +
+            item.property.slice(1);
 
-            const key =
-                String(
-                    item.key ?? ""
-                ).trim();
+        lines.push(
+            `    ${exported} ${getGoType(item.type)} \`json:"${item.key}"\``
+        );
 
+    });
 
-            if (!key) {
-                return;
-            }
+    lines.push("}");
 
-
-            const property =
-                key.replace(
-                    /[^A-Za-z0-9_]/g,
-                    "_"
-                );
-
-
-            const exported =
-                property.charAt(0).toUpperCase() +
-                property.slice(1);
-
-
-            const type =
-                generatorNormalizeType(
-                    item.type
-                );
-
-
-            let goType =
-                "string";
-
-
-            if (
-                generatorIsNumberType(type)
-            ) {
-
-                goType =
-                    "float64";
-
-            } else if (
-                generatorIsBooleanType(type)
-            ) {
-
-                goType =
-                    "bool";
-            }
-
-
-            lines.push(
-                `    ${exported} ${goType} \`json:"${key}"\``
-            );
-
-        }
-    );
-
+    lines.push("");
 
     lines.push(
-        "}"
+        "// Generated object with actual values"
     );
 
+    lines.push(
+        "var model = GeneratedModel{"
+    );
+
+    properties.forEach(item => {
+
+        const exported =
+            item.property.charAt(0).toUpperCase() +
+            item.property.slice(1);
+
+        lines.push(
+            `    ${exported}: ${goLiteral(item.value, item.type)},`
+        );
+
+    });
+
+    lines.push("}");
 
     return lines.join("\n");
 }
+/* =========================================================
+   PYTHON
+   ========================================================= */
 
 
-/* ============================================================
- * PYTHON MODEL
- * ============================================================ */
 
-function generatePythonModel(
-    data
-) {
+function getPythonType(type) {
+
+    const normalized =
+        generatorNormalizeType(type);
+
+    if (
+        ["int", "integer", "tinyint", "smallint"].includes(
+            normalized
+        )
+    ) {
+        return "int";
+    }
+
+    if (
+        normalized === "bigint"
+    ) {
+        return "int";
+    }
+
+    if (
+        generatorIsNumberType(normalized)
+    ) {
+        return "float";
+    }
+
+    if (
+        generatorIsBooleanType(normalized)
+    ) {
+        return "bool";
+    }
+
+    return "str";
+}
+
+
+function pythonLiteral(value, type) {
+
+    if (value === null) {
+        return "None";
+    }
+
+    const normalized =
+        generatorNormalizeType(type);
+
+    if (
+        generatorIsBooleanType(normalized)
+    ) {
+        return value ? "True" : "False";
+    }
+
+    if (
+        generatorIsNumberType(normalized)
+    ) {
+        return String(value);
+    }
+
+    return JSON.stringify(
+        String(value)
+    );
+}
+
+function generatePythonModel(data) {
+
+    const properties =
+        getModelProperties(data);
 
     const lines = [];
-
 
     lines.push(
         "from dataclasses import dataclass"
@@ -1158,157 +1548,142 @@ function generatePythonModel(
         "class GeneratedModel:"
     );
 
-
-    if (
-        data.length === 0
-    ) {
+    properties.forEach(item => {
 
         lines.push(
-            "    pass"
+            `    ${item.property}: ${getPythonType(item.type)}`
         );
 
-    }
+    });
 
+    lines.push("");
 
-    data.forEach(
-        item => {
+    lines.push(
+        "# Generated object with actual values"
+    );
 
-            const key =
-                String(
-                    item.key ?? ""
-                ).trim();
+    lines.push(
+        "model = GeneratedModel("
+    );
 
+    properties.forEach(
+        (item, index) => {
 
-            if (!key) {
-                return;
-            }
-
-
-            const property =
-                key.replace(
-                    /[^A-Za-z0-9_]/g,
-                    "_"
-                );
-
-
-            const type =
-                generatorNormalizeType(
-                    item.type
-                );
-
-
-            let pythonType =
-                "str";
-
-
-            if (
-                generatorIsNumberType(type)
-            ) {
-
-                pythonType =
-                    "float";
-
-            } else if (
-                generatorIsBooleanType(type)
-            ) {
-
-                pythonType =
-                    "bool";
-            }
-
+            const comma =
+                index < properties.length - 1
+                    ? ","
+                    : "";
 
             lines.push(
-                `    ${property}: ${pythonType} | None = None`
+                `    ${item.property}=${pythonLiteral(item.value, item.type)}${comma}`
             );
 
         }
     );
 
+    lines.push(")");
 
     return lines.join("\n");
 }
 
+/* =========================================================
+   TYPESCRIPT
+   ========================================================= */
 
-/* ============================================================
- * TYPESCRIPT MODEL
- * ============================================================ */
 
-function generateTypeScriptModel(
-    data
-) {
+
+function getTypeScriptType(type) {
+
+    const normalized =
+        generatorNormalizeType(type);
+
+    if (
+        generatorIsNumberType(normalized)
+    ) {
+        return "number";
+    }
+
+    if (
+        generatorIsBooleanType(normalized)
+    ) {
+        return "boolean";
+    }
+
+    return "string";
+}
+
+
+function typeScriptLiteral(value, type) {
+
+    if (value === null) {
+        return "null";
+    }
+
+    const normalized =
+        generatorNormalizeType(type);
+
+    if (
+        generatorIsBooleanType(normalized)
+    ) {
+        return value ? "true" : "false";
+    }
+
+    if (
+        generatorIsNumberType(normalized)
+    ) {
+        return String(value);
+    }
+
+    return JSON.stringify(
+        String(value)
+    );
+}
+
+function generateTypeScriptModel(data) {
+
+    const properties =
+        getModelProperties(data);
 
     const lines = [];
 
+    lines.push(
+        "interface GeneratedModel"
+    );
+
+    lines.push("{");
+
+    properties.forEach(item => {
+
+        lines.push(
+            `    ${item.property}: ${getTypeScriptType(item.type)};`
+        );
+
+    });
+
+    lines.push("}");
+
+    lines.push("");
 
     lines.push(
-        "interface GeneratedModel {"
+        "// Generated object with actual values"
     );
-
-
-    data.forEach(
-        item => {
-
-            const key =
-                String(
-                    item.key ?? ""
-                ).trim();
-
-
-            if (!key) {
-                return;
-            }
-
-
-            const property =
-                key.replace(
-                    /[^A-Za-z0-9_]/g,
-                    "_"
-                );
-
-
-            const type =
-                generatorNormalizeType(
-                    item.type
-                );
-
-
-            let tsType =
-                "string";
-
-
-            if (
-                generatorIsNumberType(type)
-            ) {
-
-                tsType =
-                    "number";
-
-            } else if (
-                generatorIsBooleanType(type)
-            ) {
-
-                tsType =
-                    "boolean";
-            }
-
-
-            lines.push(
-                `    ${property}?: ${tsType};`
-            );
-
-        }
-    );
-
 
     lines.push(
-        "}"
+        "const model: GeneratedModel = {"
     );
 
+    properties.forEach(item => {
+
+        lines.push(
+            `    ${item.property}: ${typeScriptLiteral(item.value, item.type)},`
+        );
+
+    });
+
+    lines.push("};");
 
     return lines.join("\n");
 }
-
-
 /* ============================================================
  * TARGET DISPATCHER
  *
