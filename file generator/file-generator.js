@@ -4614,35 +4614,39 @@ function renderSqlRelationships() {
 /* =========================================================
    EVENTS
 ========================================================= */
-targetType.addEventListener(
-    "change",
-    function () {
 
-        const target =
-            String(
-                targetType.value || ""
-            )
-            .trim()
-            .toLowerCase();
+// if (targetType) {
+// targetType.addEventListener(
+//     "change",
+//     function () {
+
+//         const target =
+//             String(
+//                 targetType.value || ""
+//             )
+//             .trim()
+//             .toLowerCase();
 
 
-        if (target === "sql") {
+//         if (target === "sql") {
 
 
-            updateGeneratorLayout();
+//             updateGeneratorLayout();
 
-        } else {
+//         } else {
 
-            refreshDatatypeDropdowns();
+//             refreshDatatypeDropdowns();
 
-            updateSqlConstraintVisibility();
+//             updateSqlConstraintVisibility();
 
-            updateGeneratorLayout();
+//             updateGeneratorLayout();
 
-        }
+//         }
 
-    }
-);
+//     }
+// );
+// }
+
 
 
 sqlAddColumnBtn.addEventListener(
@@ -5132,44 +5136,132 @@ function getDatatypeProfile() {
  */
 
 function createDatatypeSelect(
-    selectedType = null
+    selectedType = ""
 ) {
 
     const select =
-        document.createElement("select");
+        document.createElement(
+            "select"
+        );
+
 
     select.className =
         "row-data-type";
+
 
     select.setAttribute(
         "aria-label",
         "Data Type"
     );
 
+
     const profile =
         getDatatypeProfile();
 
-    profile.forEach(type => {
+
+    /*
+     * No target yet.
+     */
+    if (
+        profile.length === 0
+    ) {
 
         const option =
-            document.createElement("option");
+            document.createElement(
+                "option"
+            );
 
         option.value =
-            type.value;
+            "";
 
         option.textContent =
-            type.label;
+            "Choose datatype";
 
-        if (
-            selectedType &&
-            selectedType === type.value
-        ) {
-            option.selected = true;
+        option.selected =
+            true;
+
+        select.appendChild(
+            option
+        );
+
+        return select;
+    }
+
+
+    let finalType =
+        selectedType;
+
+
+    /*
+     * If selected datatype isn't
+     * available for current target,
+     * use target's default.
+     */
+    if (
+        !profile.some(
+            type =>
+                type.value ===
+                finalType
+        )
+    ) {
+
+        finalType =
+            getDefaultType();
+
+    }
+
+
+    /*
+     * Still invalid?
+     * Use first available datatype.
+     */
+    if (
+        !profile.some(
+            type =>
+                type.value ===
+                finalType
+        )
+    ) {
+
+        finalType =
+            profile[0].value;
+
+    }
+
+
+    profile.forEach(
+        type => {
+
+            const option =
+                document.createElement(
+                    "option"
+                );
+
+            option.value =
+                type.value;
+
+            option.textContent =
+                type.label;
+
+
+            if (
+                type.value ===
+                finalType
+            ) {
+
+                option.selected =
+                    true;
+
+            }
+
+
+            select.appendChild(
+                option
+            );
+
         }
+    );
 
-        select.appendChild(option);
-
-    });
 
     return select;
 }
@@ -5803,16 +5895,7 @@ row.appendChild(constraintCell);
 row.appendChild(actionCell);
 keyValueTableBody.appendChild(row);
 
-    /*
-     * --------------------------------------------------------
-     * APPEND ROW
-     * --------------------------------------------------------
-     */
-
-    keyValueTableBody.appendChild(
-        row
-    );
-
+   
 row.querySelectorAll(
     ".row-sql-constraint"
 ).forEach(checkbox => {
@@ -5963,7 +6046,22 @@ function refreshDatatypeDropdowns() {
                 ? previousType
                 : getDefaultType();
 
+   /*
+             * If default isn't in profile,
+             * use first datatype.
+             */
+            if (
+                !profile.some(
+                    type =>
+                        type.value ===
+                        selectedType
+                )
+            ) {
 
+                selectedType =
+                    profile[0].value;
+
+            }
         /*
          * Add datatype options
          */
@@ -8981,90 +9079,263 @@ function downloadOutput() {
  * ============================================================
  */
 
+if (targetType) {
 
+    targetType.addEventListener(
+        "change",
+        function () {
+
+            const target =
+                String(
+                    this.value || ""
+                )
+                .trim()
+                .toLowerCase();
+
+
+            console.log(
+                "TARGET SELECTED:",
+                target
+            );
+
+
+            /*
+             * SQL / non-SQL layout
+             */
+
+            if (
+                typeof updateGeneratorLayout ===
+                "function"
+            ) {
+
+                updateGeneratorLayout();
+
+            }
+
+
+            /*
+             * Existing datatype system
+             */
+
+            if (
+                typeof refreshDatatypeDropdowns ===
+                "function"
+            ) {
+
+                refreshDatatypeDropdowns();
+
+            }
+
+
+            /*
+             * SQL constraints
+             */
+
+            if (
+                typeof updateSqlConstraintVisibility ===
+                "function"
+            ) {
+
+                updateSqlConstraintVisibility();
+
+            }
+
+        }
+    );
+
+}
 
 
 /*
  * Add Row
  */
-
+if (addRowBtn) {
 addRowBtn.addEventListener(
     "click",
     addRow
 );
-
+}
 
 /*
  * Empty-state Add Row
  */
-
+if (emptyAddRowBtn) {
 emptyAddRowBtn.addEventListener(
     "click",
     addRow
 );
-
+}
 
 /*
  * Generate
  */
-
+if (generateBtn) {
 generateBtn.addEventListener(
     "click",
     handleGenerate
 );
-
+}
 
 /*
  * Copy
  */
-
+if (copyOutputBtn) {
 copyOutputBtn.addEventListener(
     "click",
     copyOutput
 );
-
+}
 
 /*
  * Download
  */
-
+if (downloadOutputBtn) {
 downloadOutputBtn.addEventListener(
     "click",
     downloadOutput
 );
-
+}
 
 /*
  * Tabs
  */
 
-generatorTabs.forEach(
-    tab => {
+if (
+    generatorTabs &&
+    generatorTabs.length
+) {
 
-        tab.addEventListener(
-            "click",
-            function () {
+    generatorTabs.forEach(
+        tab => {
 
-                activateTab(
-                    tab.dataset.tab
-                );
+            tab.addEventListener(
+                "click",
+                function () {
 
-            }
+                    activateTab(
+                        tab.dataset.tab
+                    );
+
+                }
+            );
+
+        }
+    );
+
+}
+
+function initializeTargetFromUrl() {
+
+    if (!targetType) {
+        console.warn(
+            "targetType dropdown was not found."
+        );
+        return;
+    }
+
+    const params =
+        new URLSearchParams(
+            window.location.search
         );
 
-    }
-);
+    const requestedType =
+        String(
+            params.get("type") || ""
+        )
+        .trim()
+        .toLowerCase();
 
+    /*
+     * No type came from Home page.
+     * Keep the normal Choose Type state.
+     */
+    if (!requestedType) {
+        return;
+    }
+
+    /*
+     * Check whether this target
+     * actually exists in the dropdown.
+     */
+    const matchingOption =
+        Array.from(
+            targetType.options
+        ).find(
+            option =>
+                String(
+                    option.value || ""
+                )
+                .trim()
+                .toLowerCase() ===
+                requestedType
+        );
+
+    if (!matchingOption) {
+
+        console.warn(
+            "Target type from URL was not found:",
+            requestedType
+        );
+
+        return;
+    }
+
+    /*
+     * Select the target automatically.
+     */
+    targetType.value =
+        matchingOption.value;
+
+    /*
+     * IMPORTANT:
+     * Fire the same change event that
+     * normally runs when the user manually
+     * chooses JSON / PHP / SQL / etc.
+     */
+    targetType.dispatchEvent(
+        new Event(
+            "change",
+            {
+                bubbles: true
+            }
+        )
+    );
+
+    console.log(
+        "Generator target loaded from Home:",
+        requestedType
+    );
+}
 
 /*
  * ============================================================
  * INITIALIZE
  * ============================================================
  */
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
 
-createRow();
+        /*
+         * Make sure the target from
+         * home.html is applied first.
+         */
+    
+      initializeTargetFromUrl();
+        initializeGeneratorHomeButton();
+if (
+    targetType &&
+    keyValueTableBody
+) {
 
-updateEmptyState();
+    createRow();
+
+    updateEmptyState();
+     updateSqlConstraintVisibility();
+
+}
+    }
+    );
 
 // function generateByTarget(data, target) {
 
@@ -9189,4 +9460,92 @@ function convertGeneratorValue(value, type) {
         default:
             return String(value);
     }
+}
+
+document
+    .getElementById("generatorHomeBtn")
+    ?.addEventListener(
+        "click",
+        function () {
+
+            const generator =
+                document.getElementById(
+                    "fileGenerator"
+                );
+
+            const home =
+                document.getElementById(
+                    "generatorHome"
+                );
+
+            if (generator) {
+
+                generator.style.display =
+                    "none";
+            }
+
+            if (home) {
+
+                home.style.display =
+                    "";
+            }
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+        }
+    );
+
+   /*
+ * ============================================================
+ * LOAD TARGET FROM HOME PAGE
+ * ============================================================
+ */
+
+function getTargetFromUrl() {
+
+    const params =
+        new URLSearchParams(
+            window.location.search
+        );
+
+    return String(
+        params.get("target") || ""
+    )
+    .trim()
+    .toLowerCase();
+
+}
+
+
+/* ============================================================
+   URL TARGET INITIALIZATION
+   ============================================================ */
+
+
+function initializeGeneratorHomeButton() {
+
+    const homeButton =
+        document.getElementById(
+            "generatorHomeBtn"
+        );
+
+
+    if (!homeButton) {
+        return;
+    }
+
+
+    homeButton.addEventListener(
+        "click",
+        function () {
+
+            window.location.href =
+                "home.html";
+
+        }
+    );
+
 }

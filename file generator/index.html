@@ -30,7 +30,13 @@
 
         </section>
 
-
+<button
+    type="button"
+    id="generatorHomeBtn"
+    class="generator-home-btn"
+>
+    🏠 Home
+</button>
         <!-- =========================================
              GENERATOR CONTROLS
         ========================================== -->
@@ -333,10 +339,37 @@
     </div>
 </section>
     </main>
+<!-- <script>
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
 
+        const homeBtn =
+            document.getElementById(
+                "homeBtn"
+            );
+
+        if (!homeBtn) {
+            return;
+        }
+
+        homeBtn.addEventListener(
+            "click",
+            function () {
+
+                window.location.href =
+                    "home.html";
+
+            }
+        );
+
+    }
+);
+</script> -->
 
     <!-- JavaScript will be added in the next step -->
    <script src="non-sql-file-generator.js"></script>
 <script src="file-generator.js"></script>
+<script src="home.js"></script>
 </body>
 </html>
