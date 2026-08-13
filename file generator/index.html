@@ -134,6 +134,26 @@
                 </tbody>
             </table>
         </div>
+        <div class="non-sql-preview-heading">
+
+    <div class="non-sql-preview-actions">
+        <button
+            type="button"
+            id="downloadPreviewCsvBtn"
+            class="preview-download-btn"
+        >
+            ↓ CSV
+        </button>
+
+        <button
+            type="button"
+            id="downloadPreviewTxtBtn"
+            class="preview-download-btn"
+        >
+            ↓ TXT
+        </button>
+    </div>
+</div>
         <div class="generator-actions">
             <button
                         type="button"
@@ -145,7 +165,7 @@
     <!-- =========================================================
      SQL DATABASE DESIGNER
 ========================================================== -->
-    <div id="sqlDatabaseDesigner" class="sql-database-designer" style="display:visible;">
+    <div id="sqlDatabaseDesigner" class="sql-database-designer" >
         <section id="sqlDesigner" class="sql-designer" >
             <div class="sql-designer-header">
                 <div>
@@ -339,33 +359,7 @@
     </div>
 </section>
     </main>
-<!-- <script>
-document.addEventListener(
-    "DOMContentLoaded",
-    function () {
 
-        const homeBtn =
-            document.getElementById(
-                "homeBtn"
-            );
-
-        if (!homeBtn) {
-            return;
-        }
-
-        homeBtn.addEventListener(
-            "click",
-            function () {
-
-                window.location.href =
-                    "home.html";
-
-            }
-        );
-
-    }
-);
-</script> -->
 
     <!-- JavaScript will be added in the next step -->
    <script src="non-sql-file-generator.js"></script>

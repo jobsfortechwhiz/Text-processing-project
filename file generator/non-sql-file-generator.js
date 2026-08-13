@@ -16,8 +16,1308 @@
  * Python
  * TypeScript
  * ============================================================ */
+/* ============================================================
+   NON-SQL TABULAR DATA STATE
+============================================================ */
+
+const nonSqlTableState = {
+    columns: [],
+    rows: []
+};
+// item.values = Array.isArray(item.values)
+//     ? item.values
+//     : [
+//         item.value ?? ""
+//     ];
+
+/* ============================================================
+   BUILD TABULAR DATA FROM KEY/VALUE ROWS
+============================================================ */
+function createAdditionalValueButton() {
+
+    const button =
+        document.createElement("button");
+
+    button.type = "button";
+
+    button.className =
+        "non-sql-add-value-btn";
+
+    button.textContent = "+";
+
+    button.title =
+        "Add another value";
+
+    button.setAttribute(
+        "aria-label",
+        "Add another value"
+    );
+
+    return button;
+}
+
+function buildNonSqlTableFromKeyValue() {
+
+    nonSqlTableState.columns = [];
+    nonSqlTableState.rows = [];
+
+    const sourceRows =
+        document.querySelectorAll(
+            ".key-value-row"
+        );
+
+    const keyOccurrences = {};
+
+    sourceRows.forEach(row => {
+
+        const keyInput =
+            row.querySelector(
+                ".row-key"
+            );
+
+        const valueInput =
+            row.querySelector(
+                ".row-value"
+            );
+
+        const typeSelect =
+            row.querySelector(
+                ".row-data-type"
+            );
+
+        if (!keyInput || !valueInput) {
+            return;
+        }
+
+        const key =
+            String(
+                keyInput.value || ""
+            ).trim();
+
+        if (!key) {
+            return;
+        }
+
+        const value =
+            valueInput.value ?? "";
+
+        const type =
+            typeSelect
+                ? typeSelect.value
+                : "string";
 
 
+        /*
+         * Register column
+         */
+
+        if (
+            !nonSqlTableState.columns.some(
+                column =>
+                    column.key === key
+            )
+        ) {
+
+            nonSqlTableState.columns.push({
+                key: key,
+                type: type
+            });
+
+        }
+
+
+        /*
+         * Determine which record
+         * this occurrence belongs to.
+         *
+         * First "name"  -> row 0
+         * Second "name" -> row 1
+         * Third "name"  -> row 2
+         */
+
+        const occurrence =
+            keyOccurrences[key] || 0;
+
+        keyOccurrences[key] =
+            occurrence + 1;
+
+
+        if (
+            !nonSqlTableState.rows[
+                occurrence
+            ]
+        ) {
+
+            nonSqlTableState.rows[
+                occurrence
+            ] = {};
+
+        }
+
+
+        nonSqlTableState.rows[
+            occurrence
+        ][key] = {
+            value: value,
+            type: type
+        };
+
+    });
+
+
+    renderNonSqlTablePreview();
+}
+
+function renderNonSqlValueGroup(
+    item,
+    valueContainer
+) {
+
+    /*
+     * =====================================================
+     * SAFETY
+     * =====================================================
+     */
+
+    if (!item) {
+
+        return;
+
+    }
+
+
+    if (!valueContainer) {
+
+        console.warn(
+            "renderNonSqlValueGroup: valueContainer missing.",
+            item
+        );
+
+        return;
+
+    }
+
+
+    /*
+     * =====================================================
+     * CLEAR EXISTING VALUES
+     * =====================================================
+     */
+
+    valueContainer.innerHTML = "";
+
+
+    /*
+     * =====================================================
+     * INITIALIZE VALUES
+     * =====================================================
+     */
+
+    if (
+        !Array.isArray(
+            item.values
+        )
+    ) {
+
+        item.values = [
+
+            item.value ?? ""
+
+        ];
+
+    }
+
+
+    if (
+        item.values.length === 0
+    ) {
+
+        item.values = [
+
+            item.value ?? ""
+
+        ];
+
+    }
+
+
+    /*
+     * =====================================================
+     * RENDER EACH VALUE
+     * =====================================================
+     */
+
+    item.values.forEach(
+        (
+            value,
+            valueIndex
+        ) => {
+
+            const valueRow =
+                document.createElement(
+                    "div"
+                );
+
+
+            valueRow.className =
+                "non-sql-value-row";
+
+
+            /*
+             * =================================================
+             * VALUE INPUT
+             * =================================================
+             */
+
+            const input =
+                document.createElement(
+                    "input"
+                );
+
+
+            input.type =
+                "text";
+
+
+            input.className =
+                "row-data-value";
+
+
+            input.value =
+                value ?? "";
+
+
+            input.placeholder =
+                "Enter value";
+
+
+            /*
+             * =================================================
+             * INPUT CHANGE
+             * =================================================
+             */
+
+            input.addEventListener(
+                "input",
+                function () {
+
+                    /*
+                     * Update the correct
+                     * value position.
+                     */
+
+                    item.values[
+                        valueIndex
+                    ] =
+                        this.value;
+
+
+                    /*
+                     * Keep old single-value
+                     * property synchronized.
+                     */
+
+                    item.value =
+                        item.values[0] ?? "";
+
+
+                    /*
+                     * Refresh preview.
+                     */
+
+                    if (
+                        typeof updateNonSqlTablePreview ===
+                        "function"
+                    ) {
+
+                        updateNonSqlTablePreview();
+
+                    }
+
+                }
+            );
+
+
+            valueRow.appendChild(
+                input
+            );
+
+
+            /*
+             * =================================================
+             * PLUS BUTTON
+             * =================================================
+             */
+
+            const addButton =
+                createAdditionalValueButton();
+
+
+            addButton.addEventListener(
+                "click",
+                function () {
+
+                    /*
+                     * Insert a new value
+                     * immediately after
+                     * the clicked value.
+                     */
+
+                    item.values.splice(
+                        valueIndex + 1,
+                        0,
+                        ""
+                    );
+
+
+                    /*
+                     * Keep first value
+                     * synchronized.
+                     */
+
+                    item.value =
+                        item.values[0] ?? "";
+
+
+                    /*
+                     * Re-render this value group.
+                     */
+
+                    renderNonSqlValueGroup(
+                        item,
+                        valueContainer
+                    );
+
+
+                    /*
+                     * Refresh tabular preview.
+                     */
+
+                    if (
+                        typeof updateNonSqlTablePreview ===
+                        "function"
+                    ) {
+
+                        updateNonSqlTablePreview();
+
+                    }
+
+                }
+            );
+
+
+            valueRow.appendChild(
+                addButton
+            );
+
+
+            /*
+             * =================================================
+             * REMOVE BUTTON
+             *
+             * Only show when more than
+             * one value exists.
+             * =================================================
+             */
+
+            if (
+                item.values.length > 1
+            ) {
+
+                const removeButton =
+                    document.createElement(
+                        "button"
+                    );
+
+
+                removeButton.type =
+                    "button";
+
+
+                removeButton.className =
+                    "non-sql-remove-value-btn";
+
+
+                removeButton.textContent =
+                    "×";
+
+
+                removeButton.title =
+                    "Remove value";
+
+
+                removeButton.setAttribute(
+                    "aria-label",
+                    "Remove value"
+                );
+
+
+                removeButton.addEventListener(
+                    "click",
+                    function () {
+
+                        /*
+                         * Remove selected value.
+                         */
+
+                        item.values.splice(
+                            valueIndex,
+                            1
+                        );
+
+
+                        /*
+                         * Always retain
+                         * at least one value.
+                         */
+
+                        if (
+                            item.values.length === 0
+                        ) {
+
+                            item.values = [
+                                ""
+                            ];
+
+                        }
+
+
+                        /*
+                         * Synchronize
+                         * compatibility property.
+                         */
+
+                        item.value =
+                            item.values[0] ?? "";
+
+
+                        /*
+                         * Re-render.
+                         */
+
+                        renderNonSqlValueGroup(
+                            item,
+                            valueContainer
+                        );
+
+
+                        /*
+                         * Refresh preview.
+                         */
+
+                        if (
+                            typeof updateNonSqlTablePreview ===
+                            "function"
+                        ) {
+
+                            updateNonSqlTablePreview();
+
+                        }
+
+                    }
+                );
+
+
+                valueRow.appendChild(
+                    removeButton
+                );
+
+            }
+
+
+            /*
+             * =================================================
+             * ADD VALUE ROW TO CONTAINER
+             * =================================================
+             */
+
+            valueContainer.appendChild(
+                valueRow
+            );
+
+        }
+    );
+
+}
+
+function updateNonSqlTablePreview() {
+
+    const data =
+        typeof collectNonSqlDataFromDOM === "function"
+            ? collectNonSqlDataFromDOM()
+            : [];
+
+
+    let preview =
+        document.getElementById(
+            "nonSqlTablePreview"
+        );
+
+
+    /*
+     * Create preview container
+     * if it does not exist.
+     */
+    if (!preview) {
+
+        preview =
+            document.createElement("div");
+
+        preview.id =
+            "nonSqlTablePreview";
+
+        preview.className =
+            "non-sql-table-preview";
+
+
+        const tableWrapper =
+            document.querySelector(
+                ".key-value-table-wrapper"
+            );
+
+
+        if (tableWrapper) {
+
+            tableWrapper.insertAdjacentElement(
+                "afterend",
+                preview
+            );
+
+        } else {
+
+            return;
+
+        }
+
+    }
+
+
+    /*
+     * No data.
+     */
+    if (
+        !Array.isArray(data) ||
+        data.length === 0
+    ) {
+
+        preview.innerHTML =
+            "";
+
+        preview.style.display =
+            "none";
+
+        return;
+
+    }
+
+
+    /*
+     * Determine number of rows.
+     */
+    const rowCount =
+        Math.max(
+            1,
+            ...data.map(
+                item =>
+                    Array.isArray(item.values)
+                        ? item.values.length
+                        : 1
+            )
+        );
+
+
+    /*
+     * Create table.
+     */
+    let html = "";
+
+
+    html +=
+        '<div class="non-sql-preview-card">';
+
+
+    html +=
+        '<div class="non-sql-preview-heading">';
+
+    html +=
+        "<h3>Tabular Preview</h3>";
+
+    html +=
+        "<p>Preview of your key/value data.</p>";
+
+    html +=
+        "</div>";
+
+
+    html +=
+        '<div class="non-sql-preview-table-wrapper">';
+
+
+    html +=
+        '<table class="non-sql-preview-table">';
+
+
+    /*
+     * HEADER
+     */
+    html += "<thead>";
+
+    html += "<tr>";
+
+
+    data.forEach(
+        item => {
+
+            const key =
+                String(
+                    item.key ?? ""
+                ).trim();
+
+
+            if (!key) {
+                return;
+            }
+
+
+            html +=
+                "<th>" +
+                generatorEscapeHtml(
+                    key
+                ) +
+                "</th>";
+
+        }
+    );
+
+
+    html += "</tr>";
+
+    html += "</thead>";
+
+
+    /*
+     * BODY
+     */
+    html += "<tbody>";
+
+
+    for (
+        let rowIndex = 0;
+        rowIndex < rowCount;
+        rowIndex++
+    ) {
+
+        html += "<tr>";
+
+
+        data.forEach(
+            item => {
+
+                const key =
+                    String(
+                        item.key ?? ""
+                    ).trim();
+
+
+                if (!key) {
+                    return;
+                }
+
+
+                const values =
+                    Array.isArray(
+                        item.values
+                    )
+                        ? item.values
+                        : [
+                            item.value ?? ""
+                        ];
+
+
+                const value =
+                    values[rowIndex] ?? "";
+
+
+                html +=
+                    "<td>" +
+                    generatorEscapeHtml(
+                        value
+                    ) +
+                    "</td>";
+
+            }
+        );
+
+
+        html += "</tr>";
+
+    }
+
+
+    html += "</tbody>";
+
+    html += "</table>";
+
+    html += "</div>";
+
+    html += "</div>";
+
+
+    preview.innerHTML =
+        html;
+
+
+    preview.style.display =
+        "block";
+
+}
+
+function downloadNonSqlPreview(format) {
+
+    const data =
+        collectNonSqlDataFromDOM();
+
+    if (
+        !Array.isArray(data) ||
+        data.length === 0
+    ) {
+        alert("There is no preview data to download.");
+        return;
+    }
+
+    const rowCount =
+        Math.max(
+            0,
+            ...data.map(item =>
+                Array.isArray(item.values)
+                    ? item.values.length
+                    : 1
+            )
+        );
+
+    const rows = [];
+
+    for (
+        let rowIndex = 0;
+        rowIndex < rowCount;
+        rowIndex++
+    ) {
+
+        const row = {};
+
+        data.forEach(item => {
+
+            const key =
+                String(item.key || "").trim();
+
+            if (!key) return;
+
+            const values =
+                Array.isArray(item.values)
+                    ? item.values
+                    : [item.value ?? ""];
+
+            row[key] =
+                values[rowIndex] ?? "";
+
+        });
+
+        rows.push(row);
+    }
+
+
+    let content = "";
+    let filename = "";
+    let mime = "";
+
+
+    if (format === "json") {
+
+        content =
+            JSON.stringify(
+                rows,
+                null,
+                4
+            );
+
+        filename =
+            "generated-data.json";
+
+        mime =
+            "application/json";
+
+    }
+
+
+    else if (format === "csv") {
+
+        const headers =
+            Object.keys(rows[0] || {});
+
+        const csvRows = [];
+
+        csvRows.push(
+            headers.join(",")
+        );
+
+        rows.forEach(row => {
+
+            csvRows.push(
+                headers.map(
+                    header =>
+                        csvEscape(
+                            row[header]
+                        )
+                ).join(",")
+            );
+
+        });
+
+        content =
+            csvRows.join("\n");
+
+        filename =
+            "generated-data.csv";
+
+        mime =
+            "text/csv";
+
+    }
+
+
+    else if (format === "txt") {
+
+        content =
+            rows.map(
+                (row, index) => {
+
+                    return (
+                        `Row ${index + 1}\n` +
+                        Object.entries(row)
+                            .map(
+                                ([key, value]) =>
+                                    `${key}: ${value}`
+                            )
+                            .join("\n")
+                    );
+
+                }
+            ).join("\n\n");
+
+        filename =
+            "generated-data.txt";
+
+        mime =
+            "text/plain";
+
+    }
+
+
+    const blob =
+        new Blob(
+            [content],
+            { type: mime }
+        );
+
+    const url =
+        URL.createObjectURL(blob);
+
+    const link =
+        document.createElement("a");
+
+    link.href = url;
+
+    link.download =
+        filename;
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    URL.revokeObjectURL(url);
+
+}
+
+
+
+function csvEscape(value) {
+
+    const text =
+        String(value ?? "");
+
+    if (
+        /[",\n]/.test(text)
+    ) {
+
+        return (
+            '"' +
+            text.replace(
+                /"/g,
+                '""'
+            ) +
+            '"'
+        );
+
+    }
+
+    return text;
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const csvBtn =
+            document.getElementById(
+                "downloadPreviewCsvBtn"
+            );
+
+        const txtBtn =
+            document.getElementById(
+                "downloadPreviewTxtBtn"
+            );
+
+
+        if (csvBtn) {
+
+            csvBtn.addEventListener(
+                "click",
+                () =>
+                    downloadNonSqlPreview(
+                        "csv"
+                    )
+            );
+
+        }
+
+
+
+        if (txtBtn) {
+
+            txtBtn.addEventListener(
+                "click",
+                () =>
+                    downloadNonSqlPreview(
+                        "txt"
+                    )
+            );
+
+        }
+
+    }
+);
+/* ============================================================
+   NON-SQL TABLE PREVIEW
+============================================================ */
+
+function renderNonSqlTablePreview() {
+
+    let container =
+        document.getElementById(
+            "nonSqlTablePreview"
+        );
+
+
+    /*
+     * Create container only once.
+     */
+
+    if (!container) {
+
+        container =
+            document.createElement("div");
+
+        container.id =
+            "nonSqlTablePreview";
+
+        container.className =
+            "non-sql-table-preview";
+
+
+        const keyValueTab =
+            document.getElementById(
+                "key-value-tab"
+            );
+
+        if (keyValueTab) {
+
+            keyValueTab.appendChild(
+                container
+            );
+
+        }
+
+    }
+
+
+    container.innerHTML = "";
+
+
+    if (
+        nonSqlTableState.columns.length === 0
+    ) {
+
+        container.style.display =
+            "none";
+
+        return;
+    }
+
+
+    container.style.display =
+        "block";
+
+
+    const title =
+        document.createElement("h3");
+
+    title.textContent =
+        "Tabular Data Preview";
+
+    container.appendChild(title);
+
+
+    const description =
+        document.createElement("p");
+
+    description.textContent =
+        "Repeated keys are automatically placed into successive records.";
+
+    container.appendChild(
+        description
+    );
+
+
+    const wrapper =
+        document.createElement("div");
+
+    wrapper.className =
+        "non-sql-table-wrapper";
+
+
+    const table =
+        document.createElement("table");
+
+    table.className =
+        "non-sql-preview-table";
+
+
+    /*
+     * HEADER
+     */
+
+    const thead =
+        document.createElement("thead");
+
+    const headerRow =
+        document.createElement("tr");
+
+
+    nonSqlTableState.columns.forEach(
+        column => {
+
+            const th =
+                document.createElement("th");
+
+            th.textContent =
+                column.key;
+
+            headerRow.appendChild(th);
+
+        }
+    );
+
+
+    const actionTh =
+        document.createElement("th");
+
+    actionTh.textContent =
+        "Row";
+
+    headerRow.appendChild(
+        actionTh
+    );
+
+
+    thead.appendChild(
+        headerRow
+    );
+
+    table.appendChild(
+        thead
+    );
+
+
+    /*
+     * BODY
+     */
+
+    const tbody =
+        document.createElement("tbody");
+
+
+    nonSqlTableState.rows.forEach(
+        (record, rowIndex) => {
+
+            const tr =
+                document.createElement("tr");
+
+
+            nonSqlTableState.columns.forEach(
+                column => {
+
+                    const td =
+                        document.createElement("td");
+
+                    const cell =
+                        record[
+                            column.key
+                        ];
+
+
+                    const input =
+                        document.createElement(
+                            "input"
+                        );
+
+                    input.type =
+                        "text";
+
+                    input.value =
+                        cell
+                            ? cell.value
+                            : "";
+
+                    input.dataset.key =
+                        column.key;
+
+                    input.dataset.rowIndex =
+                        rowIndex;
+
+
+                    input.addEventListener(
+                        "input",
+                        function () {
+
+                            if (
+                                nonSqlTableState.rows[
+                                    rowIndex
+                                ][column.key]
+                            ) {
+
+                                nonSqlTableState.rows[
+                                    rowIndex
+                                ][column.key].value =
+                                    this.value;
+
+                            } else {
+
+                                nonSqlTableState.rows[
+                                    rowIndex
+                                ][column.key] = {
+
+                                    value:
+                                        this.value,
+
+                                    type:
+                                        column.type
+
+                                };
+
+                            }
+
+                        }
+                    );
+
+
+                    td.appendChild(
+                        input
+                    );
+
+                    tr.appendChild(
+                        td
+                    );
+
+                }
+            );
+
+
+            const actionTd =
+                document.createElement("td");
+
+            actionTd.textContent =
+                rowIndex + 1;
+
+
+            tr.appendChild(
+                actionTd
+            );
+
+
+            tbody.appendChild(
+                tr
+            );
+
+        }
+    );
+
+
+    table.appendChild(
+        tbody
+    );
+
+
+    wrapper.appendChild(
+        table
+    );
+
+    container.appendChild(
+        wrapper
+    );
+}
+
+
+function collectNonSqlDataFromDOM() {
+
+    const data =
+        collectGeneratorData();
+
+
+    return data.map(
+        item => {
+
+            const values =
+                Array.isArray(
+                    item.values
+                )
+                    ? item.values
+                    : [
+                        item.value ?? ""
+                    ];
+
+
+            return {
+
+                key:
+                    item.key,
+
+                value:
+                    values[0] ?? "",
+
+                values:
+                    values,
+
+                type:
+                    item.type || "string"
+
+            };
+
+        }
+    );
+
+}
 /* ============================================================
  * COMMON HELPERS
  * ============================================================ */
@@ -29,7 +1329,11 @@ function generatorEscapeHtml(value) {
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
-        .replace(/'/g, "&apos;");
+        .replace(/'/g, "&apos;")
+         .replace(
+            /'/g,
+            "&#039;"
+        );
 }
 
 
@@ -214,36 +1518,95 @@ function generatorConvertValue(
 /* ============================================================
  * JSON
  * ============================================================ */
+function generateJson(data) {
 
-function generateJson(
-    data
-) {
+    if (!Array.isArray(data)) {
+        return "[]";
+    }
 
-    const result = {};
+    /*
+     * Find the largest number of values
+     * among all keys.
+     */
+    const rowCount =
+        Math.max(
+            0,
+            ...data.map(item => {
+
+                if (
+                    Array.isArray(item.values)
+                ) {
+                    return item.values.length;
+                }
+
+                return 1;
+
+            })
+        );
 
 
-    data.forEach(
-        item => {
-
-            const key =
-                String(
-                    item.key ?? ""
-                ).trim();
+    const result = [];
 
 
-            if (!key) {
-                return;
+    /*
+     * Convert column-oriented data:
+     *
+     * name -> [priya, kaya, isha]
+     * age  -> [20, 25, 40]
+     *
+     * into row-oriented objects:
+     *
+     * {
+     *   name: priya,
+     *   age: 20
+     * }
+     */
+
+    for (
+        let rowIndex = 0;
+        rowIndex < rowCount;
+        rowIndex++
+    ) {
+
+        const rowObject = {};
+
+
+        data.forEach(
+            item => {
+
+                const key =
+                    String(
+                        item.key ?? ""
+                    ).trim();
+
+
+                if (!key) {
+                    return;
+                }
+
+
+                const values =
+                    Array.isArray(
+                        item.values
+                    )
+                        ? item.values
+                        : [
+                            item.value ?? ""
+                        ];
+
+
+                rowObject[key] =
+                    values[rowIndex] ?? "";
+
             }
+        );
 
 
-            result[key] =
-                generatorConvertValue(
-                    item.value,
-                    item.type
-                );
+        result.push(
+            rowObject
+        );
 
-        }
-    );
+    }
 
 
     return JSON.stringify(
@@ -251,77 +1614,56 @@ function generateJson(
         null,
         4
     );
-}
 
+}
 
 /* ============================================================
  * YAML
  * ============================================================ */
 
-function generateYaml(
-    data
-) {
+function generateYAML() {
 
     const lines = [];
 
 
-    data.forEach(
-        item => {
+    nonSqlTableState.rows.forEach(
+        record => {
 
-            const key =
-                String(
-                    item.key ?? ""
-                ).trim();
+            lines.push("-");
 
+            nonSqlTableState.columns.forEach(
+                column => {
 
-            if (!key) {
-                return;
-            }
-
-
-            const value =
-                generatorConvertValue(
-                    item.value,
-                    item.type
-                );
+                    const cell =
+                        record[
+                            column.key
+                        ];
 
 
-            if (value === null) {
-
-                lines.push(
-                    `${key}: null`
-                );
-
-                return;
-            }
-
-
-            if (
-                typeof value === "boolean"
-            ) {
-
-                lines.push(
-                    `${key}: ${value}`
-                );
-
-                return;
-            }
+                    const value =
+                        cell
+                            ? generatorConvertValue(
+                                cell.value,
+                                column.type
+                            )
+                            : null;
 
 
-            if (
-                typeof value === "number"
-            ) {
+                    if (value === null) {
 
-                lines.push(
-                    `${key}: ${value}`
-                );
+                        lines.push(
+                            `  ${column.key}: null`
+                        );
 
-                return;
-            }
+                    } else {
 
+                        lines.push(
+                            `  ${column.key}: ${generatorEscapeYaml(value)}`
+                        );
 
-            lines.push(
-                `${key}: ${generatorEscapeYaml(value)}`
+                    }
+
+                }
             );
 
         }
@@ -336,50 +1678,78 @@ function generateYaml(
  * CSV
  * ============================================================ */
 
-function generateCsv(
-    data
-) {
+function generateCsv(data) {
 
-    const headers = [];
-    const values = [];
-
-
-    data.forEach(
-        item => {
-
-            const key =
-                String(
-                    item.key ?? ""
-                ).trim();
+    const columns =
+        data.filter(item =>
+            String(item.key ?? "").trim() !== ""
+        );
 
 
-            if (!key) {
-                return;
-            }
+    if (columns.length === 0) {
+        return "";
+    }
 
 
-            headers.push(
-                generatorEscapeCsv(
-                    key
-                )
-            );
+    const headers =
+        columns.map(item =>
+            generatorEscapeCsv(
+                item.key
+            )
+        );
 
 
-            values.push(
-                generatorEscapeCsv(
-                    item.value
-                )
-            );
+    const maxRows =
+        Math.max(
+            ...columns.map(item => {
 
-        }
-    );
+                const values =
+                    Array.isArray(item.values)
+                        ? item.values
+                        : [item.value];
+
+                return values.length;
+
+            })
+        );
 
 
-    return (
-        headers.join(",") +
-        "\n" +
-        values.join(",")
-    );
+    const rows = [];
+
+
+    for (
+        let rowIndex = 0;
+        rowIndex < maxRows;
+        rowIndex++
+    ) {
+
+        const row =
+            columns.map(item => {
+
+                const values =
+                    Array.isArray(item.values)
+                        ? item.values
+                        : [item.value];
+
+
+                return generatorEscapeCsv(
+                    values[rowIndex] ?? ""
+                );
+
+            });
+
+
+        rows.push(
+            row.join(",")
+        );
+
+    }
+
+
+    return [
+        headers.join(","),
+        ...rows
+    ].join("\n");
 }
 
 
@@ -387,9 +1757,7 @@ function generateCsv(
  * XML
  * ============================================================ */
 
-function generateXml(
-    data
-) {
+function generateXml(data) {
 
     const lines = [];
 
@@ -397,49 +1765,44 @@ function generateXml(
         '<?xml version="1.0" encoding="UTF-8"?>'
     );
 
-    lines.push(
-        "<data>"
-    );
+    lines.push("<data>");
 
 
-    data.forEach(
-        item => {
+    data.forEach(item => {
 
-            const key =
-                String(
-                    item.key ?? ""
-                ).trim();
+        const key =
+            String(item.key ?? "").trim();
 
-
-            if (!key) {
-                return;
-            }
+        if (!key) {
+            return;
+        }
 
 
-            const safeKey =
-                key.replace(
-                    /[^A-Za-z0-9_.-]/g,
-                    "_"
-                );
-
-
-            const value =
-                generatorEscapeXml(
-                    item.value
-                );
-
-
-            lines.push(
-                `    <${safeKey}>${value}</${safeKey}>`
+        const safeKey =
+            key.replace(
+                /[^A-Za-z0-9_.-]/g,
+                "_"
             );
 
-        }
-    );
+
+        const values =
+            Array.isArray(item.values)
+                ? item.values
+                : [item.value];
 
 
-    lines.push(
-        "</data>"
-    );
+        values.forEach(value => {
+
+            lines.push(
+                `    <${safeKey}>${generatorEscapeXml(value)}</${safeKey}>`
+            );
+
+        });
+
+    });
+
+
+    lines.push("</data>");
 
 
     return lines.join("\n");
@@ -450,22 +1813,70 @@ function generateXml(
  * TXT
  * ============================================================ */
 
-function generateTxt(
-    data
-) {
+function generateTxt(data) {
 
-    return data
-        .filter(
-            item =>
-                String(
-                    item.key ?? ""
-                ).trim() !== ""
-        )
-        .map(
-            item =>
-                `${String(item.key).trim()}: ${String(item.value ?? "")}`
-        )
-        .join("\n");
+    const columns =
+        data.filter(item =>
+            String(item.key ?? "").trim() !== ""
+        );
+
+
+    if (columns.length === 0) {
+        return "";
+    }
+
+
+    const maxRows =
+        Math.max(
+            ...columns.map(item => {
+
+                const values =
+                    Array.isArray(item.values)
+                        ? item.values
+                        : [item.value];
+
+                return values.length;
+
+            })
+        );
+
+
+    const lines = [];
+
+
+    for (
+        let rowIndex = 0;
+        rowIndex < maxRows;
+        rowIndex++
+    ) {
+
+        columns.forEach(item => {
+
+            const values =
+                Array.isArray(item.values)
+                    ? item.values
+                    : [item.value];
+
+
+            lines.push(
+                `${item.key}: ${values[rowIndex] ?? ""}`
+            );
+
+        });
+
+
+        if (
+            rowIndex < maxRows - 1
+        ) {
+
+            lines.push("");
+
+        }
+
+    }
+
+
+    return lines.join("\n");
 }
 
 

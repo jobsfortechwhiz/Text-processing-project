@@ -3364,6 +3364,8 @@ function renderSqlColumns(
                     column.name =
                         this.value.trim();
 
+                          updateNonSqlTablePreview();
+
                 }
             );
 
@@ -5336,6 +5338,26 @@ function getDefaultType() {
 function createRow(
     existingData = null
 ) {
+     if (!existingData) {
+
+        existingData = {
+            key: "",
+            value: "",
+            values: [""],
+            type: getDefaultType()
+        };
+
+    } else {
+
+        if (
+            !Array.isArray(existingData.values)
+        ) {
+              existingData.values = [
+                existingData.value ?? ""
+            ];
+
+        }
+        }
 
     const row =
         document.createElement("tr");
@@ -5359,8 +5381,11 @@ function createRow(
     keyInput.type =
         "text";
 
+    // keyInput.className =
+    //     "row-data-key";
+
     keyInput.className =
-        "row-key";
+    "row-key";
 
     keyInput.placeholder =
         "Key";
@@ -5371,11 +5396,22 @@ function createRow(
     keyInput.value =
         existingData?.key || "";
 
-    keyCell.appendChild(
+   
+keyInput.addEventListener(
+    "input",
+    function () {
+
+        existingData.key =
+            this.value.trim();
+
+        updateNonSqlTablePreview();
+
+    }
+);
+
+   keyCell.appendChild(
         keyInput
     );
-
-
     /*
      * --------------------------------------------------------
      * VALUE
@@ -5385,28 +5421,45 @@ function createRow(
     const valueCell =
         document.createElement("td");
 
-    const valueInput =
-        document.createElement("input");
+    // const valueInput =
+    //     document.createElement("input");
 
-    valueInput.type =
-        "text";
+    // valueInput.type =
+    //     "text";
 
-    valueInput.className =
-        "row-value";
+    // valueInput.className =
+    //     "row-value";
 
-    valueInput.placeholder =
-        "Value";
+    // valueInput.placeholder =
+    //     "Value";
 
-    valueInput.autocomplete =
-        "off";
+    // valueInput.autocomplete =
+    //     "off";
 
-    valueInput.value =
-        existingData?.value ?? "";
 
-    valueCell.appendChild(
-        valueInput
-    );
+    // valueInput.value =
+    //     existingData?.value ?? "";
+    //     const valueCell =
+    // document.createElement("td");
 
+const valueContainer =
+    document.createElement("div");
+
+valueContainer.className =
+    "non-sql-value-group";
+
+valueCell.appendChild(
+    valueContainer
+);
+
+    // valueCell.appendChild(
+    //     valueInput
+    // );
+
+    renderNonSqlValueGroup(
+    existingData,
+    valueContainer
+);
 
     /*
      * --------------------------------------------------------
@@ -5426,6 +5479,19 @@ function createRow(
             selectedType
         );
 
+        typeSelect.className =
+    "row-data-type";
+         typeSelect.addEventListener(
+        "change",
+        function () {
+
+           existingData.type =
+                this.value;
+
+            updateNonSqlTablePreview();
+
+        }
+    );
     typeCell.appendChild(
         typeSelect
     );
@@ -5873,6 +5939,7 @@ constraintCell
             row.remove();
 
             updateEmptyState();
+            
 
         }
     );
@@ -5909,7 +5976,7 @@ row.querySelectorAll(
     updateEmptyState();
 updateSqlConstraintVisibility();
 updateSqlConstraintInputs(row);
-
+ updateNonSqlTablePreview();
     return row;
 }
 
@@ -5947,7 +6014,9 @@ function updateEmptyState() {
 function addRow() {
 
     createRow();
-
+    buildNonSqlTableFromKeyValue();
+    // renderNonSqlValueGroup();
+//updateNonSqlTablePreview();
 }
 
 
@@ -6576,194 +6645,354 @@ function updateSqlConstraintInputs(row) {
 function collectGeneratorData() {
 
     const rows =
-        keyValueTableBody.querySelectorAll(
-            ".key-value-row"
-        );
+        keyValueTableBody
+            ? keyValueTableBody.querySelectorAll(
+                ".key-value-row"
+            )
+            : [];
 
     const data = [];
 
-    rows.forEach(row => {
+    rows.forEach(
+        row => {
 
-        const keyInput =
-            row.querySelector(".row-key");
+            /*
+             * =====================================================
+             * KEY
+             * =====================================================
+             */
 
-        const valueInput =
-            row.querySelector(".row-value");
+            const keyInput =
+                row.querySelector(
+                    ".row-key"
+                );
 
-        const typeSelect =
-            row.querySelector(".row-data-type");
+            /*
+             * =====================================================
+             * ALL VALUE INPUTS
+             *
+             * New structure:
+             *
+             * .row-data-value
+             * .row-data-value
+             * .row-data-value
+             *
+             * One key can therefore have multiple values.
+             * =====================================================
+             */
 
-        if (
-            !keyInput ||
-            !valueInput ||
-            !typeSelect
-        ) {
-            return;
-        }
-
-        const item = {
-
-            key:
-                keyInput.value.trim(),
-
-            value:
-                valueInput.value,
-
-            type:
-                typeSelect.value
-        };
-
-
-        /*
-         * =====================================================
-         * SQL CONSTRAINTS
-         * =====================================================
-         */
-
-if (targetType.value === "sql") {
-
-    const constraints = {};
-
-    const constraintCheckboxes =
-        row.querySelectorAll(
-            ".row-sql-constraint"
-        );
+            let valueInputs =
+                row.querySelectorAll(
+                    ".row-data-value"
+                );
 
 
-    constraintCheckboxes.forEach(
-        checkbox => {
+            /*
+             * Backward compatibility:
+             *
+             * If an old row still contains
+             * .row-value, use it.
+             */
 
-            if (!checkbox.checked) {
+            if (
+                valueInputs.length === 0
+            ) {
+
+                const oldValueInput =
+                    row.querySelector(
+                        ".row-value"
+                    );
+
+                if (oldValueInput) {
+
+                    valueInputs = [
+                        oldValueInput
+                    ];
+
+                }
+
+            }
+
+
+            /*
+             * =====================================================
+             * DATA TYPE
+             * =====================================================
+             */
+
+            const typeSelect =
+                row.querySelector(
+                    ".row-data-type"
+                );
+
+
+            /*
+             * A row must have the
+             * required controls.
+             */
+
+            if (
+                !keyInput ||
+                !typeSelect ||
+                valueInputs.length === 0
+            ) {
+
                 return;
+
             }
 
-            const constraint =
-                checkbox.dataset.constraint;
+
+            /*
+             * =====================================================
+             * KEY
+             * =====================================================
+             */
+
+            const key =
+                String(
+                    keyInput.value || ""
+                ).trim();
 
 
-            switch (constraint) {
+            /*
+             * =====================================================
+             * COLLECT ALL VALUES
+             * =====================================================
+             */
 
-                case "primary_key":
-
-                    constraints.primaryKey =
-                        true;
-
-                    break;
-
-
-                case "foreign_key": {
-
-                    constraints.foreignKey =
-                        true;
+            const values = [];
 
 
-                    const fkTableInput =
-                        row.querySelector(
-                            ".constraint-reference-table"
-                        );
+            valueInputs.forEach(
+                input => {
 
-                    const fkColumnInput =
-                        row.querySelector(
-                            ".constraint-reference-column"
-                        );
+                    values.push(
+                        input.value ?? ""
+                    );
 
-
-                    constraints.referencedTable =
-                        fkTableInput
-                            ? fkTableInput.value.trim()
-                            : "";
-
-
-                    constraints.referencedColumn =
-                        fkColumnInput
-                            ? fkColumnInput.value.trim()
-                            : "";
-
-
-                    break;
                 }
+            );
 
 
-                case "unique":
+            /*
+             * Make sure at least one
+             * value always exists.
+             */
 
-                    constraints.unique =
-                        true;
+            if (
+                values.length === 0
+            ) {
 
-                    break;
+                values.push("");
 
-
-                case "not_null":
-
-                    constraints.notNull =
-                        true;
-
-                    break;
-
-
-                case "default": {
-
-                    constraints.default =
-                        true;
-
-
-                    const defaultInput =
-                        row.querySelector(
-                            ".constraint-default-value"
-                        );
-
-
-                    constraints.defaultValue =
-                        defaultInput
-                            ? defaultInput.value.trim()
-                            : "";
-
-
-                    break;
-                }
-
-
-                case "check": {
-
-                    constraints.check =
-                        true;
-
-
-                    const checkInput =
-                        row.querySelector(
-                            ".constraint-check-expression"
-                        );
-
-
-                    constraints.checkExpression =
-                        checkInput
-                            ? checkInput.value.trim()
-                            : "";
-
-
-                    break;
-                }
-
-
-                case "auto_increment":
-
-                    constraints.autoIncrement =
-                        true;
-
-                    break;
             }
+
+
+            /*
+             * =====================================================
+             * GENERATOR DATA ITEM
+             * =====================================================
+             *
+             * value  = first value
+             *
+             * values = all values
+             *
+             * Keeping both makes the new system
+             * compatible with your existing generators.
+             */
+
+            const item = {
+
+                key: key,
+
+                value:
+                    values[0] ?? "",
+
+                values:
+                    values,
+
+                type:
+                    typeSelect.value || "string"
+
+            };
+
+
+            /*
+             * =====================================================
+             * SQL CONSTRAINTS
+             * =====================================================
+             */
+
+            if (
+                targetType &&
+                targetType.value === "sql"
+            ) {
+
+                const constraints = {};
+
+
+                const constraintCheckboxes =
+                    row.querySelectorAll(
+                        ".row-sql-constraint"
+                    );
+
+
+                constraintCheckboxes.forEach(
+                    checkbox => {
+
+                        if (
+                            !checkbox.checked
+                        ) {
+
+                            return;
+
+                        }
+
+
+                        const constraint =
+                            checkbox.dataset.constraint;
+
+
+                        switch (
+                            constraint
+                        ) {
+
+                            case "primary_key":
+
+                                constraints.primaryKey =
+                                    true;
+
+                                break;
+
+
+                            case "foreign_key": {
+
+                                constraints.foreignKey =
+                                    true;
+
+
+                                const fkTableInput =
+                                    row.querySelector(
+                                        ".constraint-reference-table"
+                                    );
+
+
+                                const fkColumnInput =
+                                    row.querySelector(
+                                        ".constraint-reference-column"
+                                    );
+
+
+                                constraints.referencedTable =
+                                    fkTableInput
+                                        ? fkTableInput.value.trim()
+                                        : "";
+
+
+                                constraints.referencedColumn =
+                                    fkColumnInput
+                                        ? fkColumnInput.value.trim()
+                                        : "";
+
+
+                                break;
+
+                            }
+
+
+                            case "unique":
+
+                                constraints.unique =
+                                    true;
+
+                                break;
+
+
+                            case "not_null":
+
+                                constraints.notNull =
+                                    true;
+
+                                break;
+
+
+                            case "default": {
+
+                                constraints.default =
+                                    true;
+
+
+                                const defaultInput =
+                                    row.querySelector(
+                                        ".constraint-default-value"
+                                    );
+
+
+                                constraints.defaultValue =
+                                    defaultInput
+                                        ? defaultInput.value.trim()
+                                        : "";
+
+
+                                break;
+
+                            }
+
+
+                            case "check": {
+
+                                constraints.check =
+                                    true;
+
+
+                                const checkInput =
+                                    row.querySelector(
+                                        ".constraint-check-expression"
+                                    );
+
+
+                                constraints.checkExpression =
+                                    checkInput
+                                        ? checkInput.value.trim()
+                                        : "";
+
+
+                                break;
+
+                            }
+
+
+                            case "auto_increment":
+
+                                constraints.autoIncrement =
+                                    true;
+
+                                break;
+
+                        }
+
+                    }
+                );
+
+
+                item.constraints =
+                    constraints;
+
+            }
+
+
+            /*
+             * =====================================================
+             * ADD ITEM
+             * =====================================================
+             */
+
+            data.push(
+                item
+            );
 
         }
     );
-
-
-    item.constraints =
-        constraints;
-}
-
-
-        data.push(item);
-
-    });
 
 
     return data;
@@ -9323,13 +9552,15 @@ document.addEventListener(
     
       initializeTargetFromUrl();
         initializeGeneratorHomeButton();
+        
 if (
     targetType &&
     keyValueTableBody
 ) {
 
     createRow();
-
+buildNonSqlTableFromKeyValue();
+// renderNonSqlValueGroup();
     updateEmptyState();
      updateSqlConstraintVisibility();
 
@@ -9337,78 +9568,46 @@ if (
     }
     );
 
-// function generateByTarget(data, target) {
 
-//     switch (target) {
+function generateJSON() {
 
-//         case "json":
-//             return generateJson(data);
+    const records =
+        nonSqlTableState.rows.map(
+            record => {
 
-//         case "csv":
-//             return generateCsv(data);
+                const object = {};
 
-//         case "yaml":
-//             return generateYaml(data);
+                nonSqlTableState.columns.forEach(
+                    column => {
 
-//         case "xml":
-//             return generateXml(data);
+                        const cell =
+                            record[
+                                column.key
+                            ];
 
-//         case "sql":
-//             return generateSql(data);
 
-//         case "javascript":
-//             return generateJavaScript(data);
+                        object[
+                            column.key
+                        ] =
+                            generatorConvertValue(
+                                cell
+                                    ? cell.value
+                                    : null,
+                                column.type
+                            );
 
-//         case "typescript":
-//             return generateTypeScript(data);
+                    }
+                );
 
-//         case "python":
-//             return generatePython(data);
 
-//         case "java":
-//             return generateJava(data);
+                return object;
 
-//         case "cpp":
-//             return generateCpp(data);
+            }
+        );
 
-//         case "go":
-//             return generateGo(data);
-
-//         case "kotlin":
-//             return generateKotlin(data);
-
-//         case "csharp":
-//             return generateCSharp(data);
-
-//         case "php":
-//             return generatePhp(data);
-
-//         case "txt":
-//             return generateTxt(data);
-
-//         default:
-//             throw new Error(
-//                 `Unsupported target: ${target}`
-//             );
-//     }
-// }
-
-function generateJson(data) {
-
-    const result = {};
-
-    data.forEach(item => {
-
-        result[item.key] =
-            convertGeneratorValue(
-                item.value,
-                item.type
-            );
-
-    });
 
     return JSON.stringify(
-        result,
+        records,
         null,
         4
     );

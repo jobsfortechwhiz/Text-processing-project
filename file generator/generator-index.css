@@ -1,0 +1,781 @@
+/* ============================================================
+   FILE GENERATOR INDEX PAGE
+   Visual styling only.
+   Does NOT change generator structure or functionality.
+   ============================================================ */
+
+:root {
+    --generator-bg: #f4f7fb;
+    --generator-card: #ffffff;
+    --generator-border: #e2e8f0;
+    --generator-text: #172033;
+    --generator-muted: #64748b;
+    --generator-primary: #2563eb;
+    --generator-primary-dark: #1d4ed8;
+    --generator-soft: #eff6ff;
+    --generator-success: #16a34a;
+    --generator-danger: #dc2626;
+    --generator-radius: 14px;
+    --generator-shadow:
+        0 8px 25px rgba(15, 23, 42, 0.07);
+}
+
+
+/* ============================================================
+   PAGE
+   ============================================================ */
+
+body {
+    background: var(--generator-bg);
+    color: var(--generator-text);
+}
+
+
+/* ============================================================
+   MAIN GENERATOR AREA
+   ============================================================ */
+
+#fileGenerator,
+.file-generator,
+.generator-container,
+.generator-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+
+/* ============================================================
+   TOP HEADER
+   ============================================================ */
+
+.generator-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 18px 22px;
+    margin-bottom: 22px;
+
+    background: var(--generator-card);
+    border: 1px solid var(--generator-border);
+    border-radius: var(--generator-radius);
+
+    box-shadow: var(--generator-shadow);
+}
+
+
+.generator-header h1,
+.generator-header h2 {
+    margin: 0;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+}
+
+
+/* ============================================================
+   HOME BUTTON
+   ============================================================ */
+
+.generator-home-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    padding: 9px 15px;
+
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+
+    background: var(--generator-soft);
+    color: var(--generator-primary);
+
+    font-weight: 650;
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        color .2s ease,
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+.generator-home-btn:hover {
+    background: var(--generator-primary);
+    color: #fff;
+
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 5px 14px rgba(37, 99, 235, .20);
+}
+
+
+/* ============================================================
+   TARGET SELECT AREA
+   ============================================================ */
+
+.generator-target-section {
+    background: var(--generator-card);
+
+    border: 1px solid var(--generator-border);
+    border-radius: var(--generator-radius);
+
+    padding: 20px;
+
+    margin-bottom: 20px;
+
+    box-shadow: var(--generator-shadow);
+}
+
+
+.generator-target-section label {
+    display: block;
+
+    margin-bottom: 8px;
+
+    color: var(--generator-muted);
+
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+
+#targetType {
+    width: 100%;
+    max-width: 420px;
+
+    padding: 12px 14px;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+
+    background: #fff;
+
+    color: var(--generator-text);
+
+    font-size: 15px;
+    font-weight: 600;
+
+    outline: none;
+
+    cursor: pointer;
+
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+
+#targetType:hover {
+    border-color: #93c5fd;
+}
+
+
+#targetType:focus {
+    border-color: var(--generator-primary);
+
+    box-shadow:
+        0 0 0 4px rgba(37, 99, 235, .12);
+}
+
+
+/* ============================================================
+   GENERATOR TABS
+   ============================================================ */
+
+.generator-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    padding: 7px;
+
+    margin-bottom: 18px;
+
+    background: #eaf0f7;
+
+    border-radius: 12px;
+}
+
+
+.generator-tab {
+    padding: 10px 16px;
+
+    border: 0;
+    border-radius: 9px;
+
+    background: transparent;
+
+    color: #64748b;
+
+    font-weight: 650;
+
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        color .2s ease,
+        box-shadow .2s ease;
+}
+
+
+.generator-tab:hover {
+    background: rgba(255, 255, 255, .75);
+    color: var(--generator-text);
+}
+
+
+.generator-tab.active,
+.generator-tab[aria-selected="true"] {
+    background: #fff;
+    color: var(--generator-primary);
+
+    box-shadow:
+        0 2px 7px rgba(15, 23, 42, .08);
+}
+
+
+/* ============================================================
+   KEY VALUE CARD
+   ============================================================ */
+
+#key-value-tab {
+    background: var(--generator-card);
+
+    border: 1px solid var(--generator-border);
+    border-radius: var(--generator-radius);
+
+    padding: 20px;
+
+    box-shadow: var(--generator-shadow);
+
+    margin-bottom: 20px;
+}
+
+
+/* ============================================================
+   TABLE
+   ============================================================ */
+
+.key-value-table,
+.sql-columns-table,
+.sql-records-table {
+    width: 100%;
+
+    border-collapse: separate;
+    border-spacing: 0;
+
+    overflow: hidden;
+
+    border: 1px solid var(--generator-border);
+    border-radius: 12px;
+
+    background: #fff;
+}
+
+
+.key-value-table th,
+.sql-columns-table th,
+.sql-records-table th {
+    padding: 12px 14px;
+
+    background: #f8fafc;
+
+    color: #475569;
+
+    border-bottom: 1px solid var(--generator-border);
+
+    font-size: 13px;
+    font-weight: 750;
+
+    text-align: left;
+}
+
+
+.key-value-table td,
+.sql-columns-table td,
+.sql-records-table td {
+    padding: 10px 12px;
+
+    border-bottom: 1px solid #eef2f7;
+
+    vertical-align: middle;
+}
+
+
+.key-value-table tr:last-child td,
+.sql-columns-table tr:last-child td,
+.sql-records-table tr:last-child td {
+    border-bottom: 0;
+}
+
+
+.key-value-table tbody tr:hover,
+.sql-columns-table tbody tr:hover,
+.sql-records-table tbody tr:hover {
+    background: #f8fbff;
+}
+
+
+/* ============================================================
+   INPUTS
+   ============================================================ */
+
+.key-value-table input,
+.key-value-table select,
+.sql-database-designer input,
+.sql-database-designer select,
+.sql-database-designer textarea {
+    width: 100%;
+
+    min-height: 38px;
+
+    padding: 8px 10px;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+
+    background: #fff;
+
+    color: var(--generator-text);
+
+    outline: none;
+
+    transition:
+        border-color .18s ease,
+        box-shadow .18s ease;
+}
+
+
+.key-value-table input:focus,
+.key-value-table select:focus,
+.sql-database-designer input:focus,
+.sql-database-designer select:focus,
+.sql-database-designer textarea:focus {
+    border-color: var(--generator-primary);
+
+    box-shadow:
+        0 0 0 3px rgba(37, 99, 235, .10);
+}
+
+
+/* ============================================================
+   DATA TYPE SELECT
+   ============================================================ */
+
+.row-data-type,
+.generator-data-type {
+    min-width: 150px;
+}
+
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+
+button {
+    font-family: inherit;
+}
+
+
+#generateBtn,
+#sqlDesignerGenerateBtn,
+#generateSqlBtn {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    padding: 11px 19px;
+
+    border: 0;
+    border-radius: 10px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #2563eb,
+            #1d4ed8
+        );
+
+    color: #fff;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 6px 15px rgba(37, 99, 235, .20);
+
+    transition:
+        transform .18s ease,
+        box-shadow .18s ease,
+        filter .18s ease;
+}
+
+
+#generateBtn:hover,
+#sqlDesignerGenerateBtn:hover,
+#generateSqlBtn:hover {
+    transform: translateY(-1px);
+
+    filter: brightness(1.04);
+
+    box-shadow:
+        0 9px 20px rgba(37, 99, 235, .26);
+}
+
+
+#generateBtn:active,
+#sqlDesignerGenerateBtn:active,
+#generateSqlBtn:active {
+    transform: translateY(0);
+}
+
+
+/* ============================================================
+   ADD BUTTONS
+   ============================================================ */
+
+button[id*="add"],
+button[id*="Add"],
+.add-row-btn,
+.add-table-btn,
+.add-column-btn,
+.add-record-btn,
+.add-relationship-btn {
+    padding: 9px 14px;
+
+    border: 1px solid #bfdbfe;
+    border-radius: 9px;
+
+    background: var(--generator-soft);
+
+    color: var(--generator-primary);
+
+    font-weight: 650;
+
+    cursor: pointer;
+
+    transition:
+        background .18s ease,
+        border-color .18s ease,
+        transform .18s ease;
+}
+
+
+button[id*="add"]:hover,
+button[id*="Add"]:hover,
+.add-row-btn:hover,
+.add-table-btn:hover,
+.add-column-btn:hover,
+.add-record-btn:hover,
+.add-relationship-btn:hover {
+    background: #dbeafe;
+
+    border-color: #93c5fd;
+
+    transform: translateY(-1px);
+}
+
+
+/* ============================================================
+   DELETE BUTTONS
+   ============================================================ */
+
+.delete-row-btn,
+.delete-table-btn,
+.delete-column-btn,
+.delete-record-btn {
+    padding: 7px 11px;
+
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+
+    background: #fef2f2;
+
+    color: var(--generator-danger);
+
+    font-size: 13px;
+    font-weight: 650;
+
+    cursor: pointer;
+
+    transition:
+        background .18s ease,
+        transform .18s ease;
+}
+
+
+.delete-row-btn:hover,
+.delete-table-btn:hover,
+.delete-column-btn:hover,
+.delete-record-btn:hover {
+    background: #fee2e2;
+
+    transform: translateY(-1px);
+}
+
+
+/* ============================================================
+   SQL DATABASE DESIGNER
+   ============================================================ */
+
+#sqlDatabaseDesigner {
+    margin-top: 20px;
+}
+
+
+.sql-database-designer {
+    display: grid;
+
+    gap: 20px;
+}
+
+
+/* ============================================================
+   SQL SECTIONS / CARDS
+   ============================================================ */
+
+.sql-database-designer > section,
+.sql-designer-section,
+.sql-panel,
+.sql-card {
+    background: var(--generator-card);
+
+    border: 1px solid var(--generator-border);
+    border-radius: var(--generator-radius);
+
+    padding: 20px;
+
+    box-shadow: var(--generator-shadow);
+}
+
+
+.sql-database-designer h2,
+.sql-database-designer h3,
+.sql-database-designer h4 {
+    margin-top: 0;
+
+    color: var(--generator-text);
+
+    letter-spacing: -.015em;
+}
+
+
+/* ============================================================
+   SQL TABLE LIST
+   ============================================================ */
+
+.sql-table-card {
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 13px 15px;
+
+    margin-bottom: 8px;
+
+    border: 1px solid var(--generator-border);
+
+    border-radius: 10px;
+
+    background: #f8fafc;
+
+    cursor: pointer;
+
+    transition:
+        background .18s ease,
+        border-color .18s ease,
+        transform .18s ease;
+}
+
+
+.sql-table-card:hover {
+    background: var(--generator-soft);
+
+    border-color: #bfdbfe;
+
+    transform: translateX(2px);
+}
+
+
+.sql-table-card strong {
+    color: var(--generator-text);
+}
+
+
+.sql-table-card span {
+    margin-left: auto;
+
+    color: var(--generator-muted);
+
+    font-size: 12px;
+}
+
+
+/* ============================================================
+   RELATIONSHIPS
+   ============================================================ */
+
+.sql-relationship-item {
+    padding: 11px 14px;
+
+    margin-bottom: 8px;
+
+    border-left: 4px solid var(--generator-primary);
+
+    border-radius: 8px;
+
+    background: var(--generator-soft);
+
+    color: #334155;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+
+/* ============================================================
+   OUTPUT AREA
+   ============================================================ */
+
+.generator-output-container,
+#outputContainer,
+#generatedOutput,
+.output-container {
+    margin-top: 20px;
+
+    background: #0f172a;
+
+    border-radius: var(--generator-radius);
+
+    border: 1px solid #1e293b;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 10px 28px rgba(15, 23, 42, .15);
+}
+
+
+.generator-output-container::before,
+#outputContainer::before,
+#generatedOutput::before {
+    content: "Generated Output";
+
+    display: block;
+
+    padding: 12px 16px;
+
+    background: #1e293b;
+
+    color: #cbd5e1;
+
+    font-size: 12px;
+    font-weight: 750;
+
+    text-transform: uppercase;
+
+    letter-spacing: .06em;
+}
+
+
+.generator-output-container pre,
+#outputContainer pre,
+#generatedOutput pre {
+    margin: 0;
+
+    padding: 20px;
+
+    overflow-x: auto;
+
+    color: #e2e8f0;
+
+    font-family:
+        "Cascadia Code",
+        "SFMono-Regular",
+        Consolas,
+        monospace;
+
+    font-size: 13px;
+
+    line-height: 1.65;
+}
+
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+
+.generator-empty-state {
+    padding: 55px 25px;
+
+    text-align: center;
+
+    color: var(--generator-muted);
+}
+
+
+.generator-empty-state strong {
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: var(--generator-text);
+
+    font-size: 20px;
+}
+
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 800px) {
+
+    #fileGenerator,
+    .file-generator,
+    .generator-container,
+    .generator-wrapper {
+        padding: 14px;
+    }
+
+
+    .generator-header {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+
+    .key-value-table,
+    .sql-columns-table,
+    .sql-records-table {
+        display: block;
+
+        overflow-x: auto;
+    }
+
+
+    .generator-tabs {
+        overflow-x: auto;
+
+        flex-wrap: nowrap;
+    }
+
+
+    .generator-tab {
+        white-space: nowrap;
+    }
+
+}
