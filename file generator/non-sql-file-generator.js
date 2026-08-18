@@ -24,11 +24,343 @@ const nonSqlTableState = {
     columns: [],
     rows: []
 };
-// item.values = Array.isArray(item.values)
-//     ? item.values
-//     : [
-//         item.value ?? ""
-//     ];
+
+/* =========================================================
+   TABULAR PREVIEW DOWNLOAD
+========================================================= */
+const downloadButton =
+    createPreviewDownloadButton();
+
+previewHeader.appendChild(
+    downloadButton
+);
+
+const preview =
+    document.createElement("div");
+
+preview.className =
+    "non-sql-preview-card";
+
+
+const previewHeader =
+    document.createElement("div");
+
+previewHeader.className =
+    "non-sql-preview-header";
+
+
+const previewTitle =
+    document.createElement("h3");
+
+previewTitle.textContent =
+    "Tabular Preview";
+
+
+const previewDescription =
+    document.createElement("p");
+
+previewDescription.textContent =
+    "Preview of your key/value data";
+
+
+const previewActions =
+    document.createElement("div");
+
+previewActions.className =
+    "non-sql-preview-actions";
+
+
+previewActions.appendChild(
+    createPreviewDownloadButton()
+);
+
+
+previewHeader.appendChild(
+    previewTitle
+);
+
+previewHeader.appendChild(
+    previewDescription
+);
+
+previewHeader.appendChild(
+    previewActions
+);
+
+
+preview.appendChild(
+    previewHeader
+);
+
+function getNonSqlPreviewContainer() {
+
+    return (
+        document.querySelector(
+            ".non-sql-preview-heading"
+        ) ||
+        document.querySelector(
+            "#nonSqlTablePreview"
+        )
+    );
+}
+
+
+/* =========================================================
+   CONVERT COLUMN DATA -> ROW OBJECTS
+========================================================= */
+
+function convertColumnDataToRows(data) {
+
+    if (!Array.isArray(data)) {
+        return [];
+    }
+
+    const maxRows =
+        data.reduce(
+            function (max, item) {
+
+                const values =
+                    Array.isArray(item.values)
+                        ? item.values
+                        : [item.value ?? ""];
+
+                return Math.max(
+                    max,
+                    values.length
+                );
+
+            },
+            0
+        );
+
+
+    const rows = [];
+
+
+    for (
+        let rowIndex = 0;
+        rowIndex < maxRows;
+        rowIndex++
+    ) {
+
+        const row = {};
+
+
+        data.forEach(
+            function (item) {
+
+                const key =
+                    String(
+                        item.key || ""
+                    ).trim();
+
+                if (!key) {
+                    return;
+                }
+
+
+                const values =
+                    Array.isArray(item.values)
+                        ? item.values
+                        : [item.value ?? ""];
+
+
+                row[key] =
+                    values[rowIndex] ?? "";
+
+            }
+        );
+
+
+        rows.push(row);
+    }
+
+
+    return rows;
+}
+
+
+/* =========================================================
+   CREATE DOWNLOAD BUTTON
+========================================================= */
+
+function createPreviewDownloadButton() {
+
+    const button =
+        document.createElement("button");
+
+    button.type =
+        "button";
+
+    button.className =
+        "non-sql-preview-download-btn";
+
+    button.textContent =
+        "⬇ Download Table";
+
+    button.title =
+        "Download tabular preview";
+
+
+    button.addEventListener(
+        "click",
+        function () {
+
+            downloadNonSqlPreviewTable();
+
+        }
+    );
+
+
+    return button;
+}
+
+
+/* =========================================================
+   DOWNLOAD PREVIEW
+========================================================= */
+
+function downloadNonSqlPreviewTable() {
+
+    const data =
+        typeof collectNonSqlDataFromDOM === "function"
+            ? collectNonSqlDataFromDOM()
+            : [];
+
+
+    const rows =
+        convertColumnDataToRows(data);
+
+
+    if (!rows.length) {
+
+        alert(
+            "There is no tabular data to download."
+        );
+
+        return;
+    }
+
+
+    const columns =
+        Array.from(
+            new Set(
+                rows.flatMap(
+                    row =>
+                        Object.keys(row)
+                )
+            )
+        );
+
+
+    const csvRows = [];
+
+
+    csvRows.push(
+        columns
+            .map(
+                escapeCsvValue
+            )
+            .join(",")
+    );
+
+
+    rows.forEach(
+        function (row) {
+
+            csvRows.push(
+                columns
+                    .map(
+                        function (column) {
+
+                            return escapeCsvValue(
+                                row[column] ?? ""
+                            );
+
+                        }
+                    )
+                    .join(",")
+            );
+
+        }
+    );
+
+
+    const csv =
+        csvRows.join("\r\n");
+
+
+    const blob =
+        new Blob(
+            [csv],
+            {
+                type:
+                    "text/csv;charset=utf-8;"
+            }
+        );
+
+
+    const url =
+        URL.createObjectURL(blob);
+
+
+    const link =
+        document.createElement("a");
+
+
+    link.href =
+        url;
+
+    link.download =
+        "tabular-preview.csv";
+
+
+    document.body.appendChild(
+        link
+    );
+
+    link.click();
+
+    link.remove();
+
+
+    URL.revokeObjectURL(
+        url
+    );
+}
+
+
+/* =========================================================
+   CSV ESCAPING
+========================================================= */
+
+function escapeCsvValue(value) {
+
+    const text =
+        String(value ?? "");
+
+
+    if (
+        text.includes(",") ||
+        text.includes('"') ||
+        text.includes("\n") ||
+        text.includes("\r")
+    ) {
+
+        return (
+            '"' +
+            text.replace(
+                /"/g,
+                '""'
+            ) +
+            '"'
+        );
+
+    }
+
+
+    return text;
+}
 
 /* ============================================================
    BUILD TABULAR DATA FROM KEY/VALUE ROWS
@@ -3472,97 +3804,578 @@ function generateHtml(data) {
 
     const lines = [];
 
-    lines.push(
-        "<!DOCTYPE html>"
-    );
+    lines.push("<!DOCTYPE html>");
+    lines.push('<html lang="en">');
 
-    lines.push(
-        '<html lang="en">'
-    );
-
-    lines.push(
-        "<head>"
-    );
-
-    lines.push(
-        '    <meta charset="UTF-8">'
-    );
-
+    lines.push("<head>");
+    lines.push('    <meta charset="UTF-8">');
     lines.push(
         '    <meta name="viewport" content="width=device-width, initial-scale=1.0">'
     );
-
     lines.push(
-        "    <title>Generated Data</title>"
+        "    <title>Generated Design</title>"
     );
-
-    lines.push(
-        "</head>"
-    );
+    lines.push("</head>");
 
     lines.push("");
+    lines.push("<body>");
 
     lines.push(
-        "<body>"
+        '    <main class="generated-page">'
     );
 
     lines.push(
-        "    <h1>Generated Data</h1>"
+        '        <section class="generated-layout">'
     );
 
-    lines.push("");
+
+    /*
+     * =========================================================
+     * GENERATE EACH HTML ELEMENT
+     * =========================================================
+     */
+
+    data.forEach(
+        function (item, index) {
+
+            const key =
+                String(
+                    item.key ?? ""
+                ).trim();
+
+
+            if (!key) {
+                return;
+            }
+
+
+            /*
+             * -------------------------------------------------
+             * VALUES
+             * -------------------------------------------------
+             */
+
+            const values =
+                Array.isArray(item.values) &&
+                item.values.length > 0
+                    ? item.values
+                    : [
+                        item.value ?? ""
+                    ];
+
+
+            /*
+             * -------------------------------------------------
+             * SAFE NAME
+             * -------------------------------------------------
+             */
+
+            const safeName =
+                key
+                    .toLowerCase()
+                    .replace(
+                        /[^a-z0-9_-]+/g,
+                        "-"
+                    )
+                    .replace(
+                        /^-+|-+$/g,
+                        "");
+
+
+            /*
+             * -------------------------------------------------
+             * SELECTED DATATYPE
+             * -------------------------------------------------
+             */
+
+            const dataType =
+                String(
+                    item.type ?? ""
+                )
+                .trim()
+                .toLowerCase();
+
+
+            /*
+             * -------------------------------------------------
+             * DETERMINE HTML TAG
+             * -------------------------------------------------
+             */
+
+           let tag = "p";
+
+switch (dataType) {
+
+    case "text":
+        tag = "span";
+        break;
+
+    case "heading":
+        tag = "h1";
+        break;
+
+    case "paragraph":
+        tag = "p";
+        break;
+
+    case "link":
+        tag = "a";
+        break;
+
+    case "image":
+        tag = "img";
+        break;
+
+    case "button":
+        tag = "button";
+        break;
+
+    case "input":
+        tag = "input";
+        break;
+
+    case "textarea":
+        tag = "textarea";
+        break;
+
+    case "select":
+        tag = "select";
+        break;
+
+    case "checkbox":
+        tag = "input";
+        break;
+
+    case "radio":
+        tag = "input";
+        break;
+
+    case "form":
+        tag = "form";
+        break;
+
+    case "table":
+        tag = "table";
+        break;
+
+    case "list":
+        tag = "ul";
+        break;
+
+    case "video":
+        tag = "video";
+        break;
+
+    case "audio":
+        tag = "audio";
+        break;
+
+    case "iframe":
+        tag = "iframe";
+        break;
+
+    case "div":
+        tag = "div";
+        break;
+
+    case "section":
+        tag = "section";
+        break;
+
+    case "article":
+        tag = "article";
+        break;
+
+    case "header":
+        tag = "header";
+        break;
+
+    case "footer":
+        tag = "footer";
+        break;
+
+    case "nav":
+        tag = "nav";
+        break;
+
+    case "main":
+        tag = "main";
+        break;
+
+    case "label":
+        tag = "label";
+        break;
+
+    case "email":
+        tag = "input";
+        break;
+
+    case "password":
+        tag = "input";
+        break;
+
+    case "number":
+        tag = "input";
+        break;
+
+    case "date":
+        tag = "input";
+        break;
+
+    case "datetime":
+        tag = "input";
+        break;
+
+    case "file":
+        tag = "input";
+        break;
+
+    case "hidden":
+        tag = "input";
+        break;
+
+    default:
+        tag = "p";
+}
+
+let inputType = "";
+
+switch (dataType) {
+
+    case "email":
+        inputType = "email";
+        break;
+
+    case "password":
+        inputType = "password";
+        break;
+
+    case "number":
+        inputType = "number";
+        break;
+
+    case "date":
+        inputType = "date";
+        break;
+
+    case "datetime":
+        inputType = "datetime-local";
+        break;
+
+    case "file":
+        inputType = "file";
+        break;
+
+    case "hidden":
+        inputType = "hidden";
+        break;
+
+    case "checkbox":
+        inputType = "checkbox";
+        break;
+
+    case "radio":
+        inputType = "radio";
+        break;
+
+    case "input":
+        inputType = "text";
+        break;
+
+    default:
+        inputType = "";
+}
+
+
+            /*
+             * -------------------------------------------------
+             * GENERATE VALUES
+             * -------------------------------------------------
+             */
+
+            values.forEach(
+function (
+value,
+valueIndex
+) {
+
+const rawValue =
+String(
+value ?? ""
+);
+
+const escapedValue =
+generatorEscapeHtml(
+rawValue
+);
+
+/*
+* -------------------------------------------------
+* REAL HTML ID
+* -------------------------------------------------
+*/
+
+const elementId =
+"generated-" +
+safeName +
+"-" +
+index +
+"-" +
+valueIndex;
+
+/*
+* -------------------------------------------------
+* REAL HTML CLASS
+* -------------------------------------------------
+*/
+
+const elementClass =
+"generated-item " +
+"generated-" +
+safeName;
+
+/*
+* -------------------------------------------------
+* INTERNAL EDITOR ID
+*
+* Used ONLY by the visual editor.
+* It should never appear in final CSS.
+* -------------------------------------------------
+*/
+
+const nodeId =
+"node-" +
+index +
+"-" +
+valueIndex;
+
+/*
+* =================================================
+* SPECIAL ELEMENTS
+* =================================================
+*/
+
+/*
+* =========================================================
+* SPECIAL HTML ELEMENTS
+* =========================================================
+*/
+
+/*
+* IMAGE
+*/
+if (tag === "img") {
+
+lines.push(
+`
+<img id="${elementId}" class="${elementClass}" src="${escapedValue}" alt="${generatorEscapeHtml(key)}" data-node-id="${nodeId}">
+`
+    );
+
+}
+
+/*
+ * INPUT
+ */
+else if (tag === "input") {
 
     lines.push(
-        "    <div class=\"generated-data\">"
+        `
+<label for="${elementId}">Input</label>
+<input id="${elementId}" class="${elementClass}" type="${inputType}" value="${escapedValue}" data-node-id="${nodeId}">
+`
     );
 
-    data.forEach(item => {
+}
 
-        const key =
-            String(item.key ?? "").trim();
+/*
+ * LINK
+ */
+    else if (tag === "a") {
 
-        if (!key) {
-            return;
+    lines.push(
+        `
+<a id="${elementId}" class="${elementClass}" href="${escapedValue}" data-node-id="${nodeId}">
+    ${generatorEscapeHtml(key)}
+</a>
+`
+);
+
+}
+
+/*
+* BUTTON
+*/
+  else if (tag === "button") {
+
+lines.push(
+`
+<button id="${elementId}" class="${elementClass}" type="button" data-node-id="${nodeId}">${escapedValue}</button>
+`
+);
+
+}
+
+/*
+* TEXTAREA
+*/
+  else if (tag === "textarea") {
+
+lines.push(
+`
+<textarea id="${elementId}" class="${elementClass}" data-node-id="${nodeId}">
+    ${escapedValue}
+</textarea>
+`
+);
+
+}
+
+/*
+* SELECT
+*/
+  else if (tag === "select") {
+
+lines.push(
+`
+<select id="${elementId}" class="${elementClass}" data-node-id="${nodeId}">
+    `
+    );
+
+    lines.push(
+        `
+    <option value="${escapedValue}">${escapedValue}</option>
+    `
+    );
+
+    lines.push(
+        `
+</select>
+`
+);
+
+}
+
+/*
+* LIST
+*/
+  else if (tag === "ul" || tag === "ol") {
+
+lines.push(
+` `
+);
+
+values.forEach(
+function (listValue) {
+
+lines.push(
+`
+<li>${generatorEscapeHtml(listValue ?? "")}</li>
+`
+);
+
+}
+);
+
+lines.push(
+` `
+);
+
+}
+
+/*
+* VIDEO
+*/
+  else if (tag === "video") {
+
+lines.push(
+`
+<video id="${elementId}" class="${elementClass}" controlsdata-node-id="${nodeId}">
+    `
+    );
+
+    lines.push(
+    `
+    <source src="${escapedValue}">
+    `
+    );
+
+    lines.push(
+    `
+</video>
+`
+);
+
+}
+
+/*
+* AUDIO
+*/
+  else if (tag === "audio") {
+
+lines.push(
+`
+<audio id="${elementId}" class="${elementClass}" controlsdata-node-id="${nodeId}">
+    `
+    );
+
+    lines.push(
+    `
+    <source src="${escapedValue}">
+    `
+    );
+
+    lines.push(
+    `
+</audio>
+`
+);
+
+}
+
+/*
+* IFRAME
+*/
+  else if (tag === "iframe") {
+
+lines.push(
+`
+<iframe id="${elementId}" class="${elementClass}" src="${escapedValue}" data-node-id="${nodeId}"
+    title="Embedded content">
+</iframe>
+`
+);
+
+}
+
+/*
+* SELF-CONTAINING STRUCTURAL ELEMENTS
+*/
+  else {
+
+lines.push(
+` ${escapedValue}`
+);
+
+}
+});
+
         }
+    );
 
-        const value =
-            generatorEscapeHtml(
-                item.value
-            );
-
-        const safeClass =
-            key.replace(
-                /[^A-Za-z0-9_-]/g,
-                "-"
-            );
-
-        lines.push(
-            `        <div class="data-item ${safeClass}">`
-        );
-
-        lines.push(
-            `            <strong>${generatorEscapeHtml(key)}:</strong> ${value}`
-        );
-
-        lines.push(
-            "        </div>"
-        );
-
-    });
 
     lines.push(
-        "    </div>"
+        "        </section>"
+    );
+
+    lines.push(
+        "    </main>"
     );
 
     lines.push("");
+    lines.push("</body>");
+    lines.push("</html>");
 
-    lines.push(
-        "</body>"
-    );
-
-    lines.push(
-        "</html>"
-    );
 
     return lines.join("\n");
 }
@@ -3896,4 +4709,42 @@ function generateByTarget(data, target) {
                 normalizedTarget
             );
     }
+}
+
+function updateVisualBuilderVisibility() {
+
+    const builder =
+        document.querySelector(
+            "#visualHtmlCssBuilder"
+        );
+
+
+    if (!builder) {
+        return;
+    }
+
+
+    const target =
+        window.targetType
+            ? String(
+                window.targetType.value || ""
+            ).toLowerCase()
+            : "";
+
+
+    if (
+        target === "html" ||
+        target === "css"
+    ) {
+
+        builder.style.display =
+            "block";
+
+    } else {
+
+        builder.style.display =
+            "none";
+
+    }
+
 }

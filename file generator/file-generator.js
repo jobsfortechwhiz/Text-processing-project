@@ -9326,7 +9326,8 @@ if (targetType) {
                 "TARGET SELECTED:",
                 target
             );
-
+       
+                    updateVisualBuilderVisibility();
 
             /*
              * SQL / non-SQL layout

@@ -1,0 +1,501 @@
+/* =========================================================
+   VISUAL HTML / CSS BUILDER
+========================================================= */
+
+.visual-html-css-builder {
+    margin-top: 24px;
+    padding: 20px;
+    border: 1px solid #d8e2f0;
+    border-radius: 18px;
+    background: #f7faff;
+    box-shadow:
+        0 12px 30px rgba(30, 64, 175, 0.08);
+}
+
+
+/* =========================================================
+   THREE COLUMN LAYOUT
+========================================================= */
+
+.visual-builder-layout {
+    display: grid;
+    grid-template-columns:
+        260px
+        minmax(320px, 1fr)
+        300px;
+
+    gap: 18px;
+
+    align-items: start;
+}
+
+
+/* =========================================================
+   PANELS
+========================================================= */
+
+.visual-builder-panel {
+    min-width: 0;
+
+    background:
+        #ffffff;
+
+    border:
+        1px solid #d9e2ef;
+
+    border-radius:
+        14px;
+
+    padding:
+        18px;
+
+    box-shadow:
+        0 6px 18px rgba(15, 23, 42, 0.05);
+}
+
+
+.visual-builder-panel h3 {
+    margin:
+        0 0 5px;
+
+    color:
+        #172554;
+
+    font-size:
+        17px;
+}
+
+
+.visual-builder-panel > p {
+    margin:
+        0 0 16px;
+
+    color:
+        #64748b;
+
+    font-size:
+        12px;
+
+    line-height:
+        1.5;
+}
+
+
+.visual-builder-panel h4 {
+    margin:
+        18px 0 8px;
+
+    color:
+        #334155;
+
+    font-size:
+        12px;
+
+    text-transform:
+        uppercase;
+
+    letter-spacing:
+        .04em;
+}
+
+
+/* =========================================================
+   HTML ELEMENT BUTTONS
+========================================================= */
+
+.visual-html-element-grid {
+    display:
+        grid;
+
+    grid-template-columns:
+        1fr;
+
+    gap:
+        7px;
+}
+
+
+.visual-html-element-btn {
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        8px;
+
+    width:
+        100%;
+
+    padding:
+        9px 10px;
+
+    border:
+        1px solid #dbe4f0;
+
+    border-radius:
+        8px;
+
+    background:
+        #f8fafc;
+
+    color:
+        #334155;
+
+    cursor:
+        pointer;
+
+    text-align:
+        left;
+
+    transition:
+        .18s ease;
+}
+
+
+.visual-html-element-btn strong {
+    min-width:
+        45px;
+
+    color:
+        #2563eb;
+
+    font-family:
+        monospace;
+}
+
+
+.visual-html-element-btn span {
+    font-size:
+        11px;
+}
+
+
+.visual-html-element-btn:hover {
+    background:
+        #eff6ff;
+
+    border-color:
+        #93c5fd;
+
+    transform:
+        translateX(2px);
+}
+
+
+/* =========================================================
+   HTML PREVIEW
+========================================================= */
+
+.visual-html-preview {
+    min-height:
+        500px;
+
+    padding:
+        20px;
+
+    border:
+        2px dashed #cbd5e1;
+
+    border-radius:
+        12px;
+
+    background:
+        #f8fafc;
+
+    overflow:
+        auto;
+}
+
+
+.visual-html-preview
+.visual-generated-element {
+    position:
+        relative;
+
+    cursor:
+        pointer;
+
+    transition:
+        outline .15s ease,
+        box-shadow .15s ease;
+}
+
+
+.visual-html-preview
+.visual-generated-element:hover {
+    outline:
+        2px dashed #93c5fd;
+}
+
+
+.visual-element-selected {
+    outline:
+        3px solid #2563eb !important;
+
+    outline-offset:
+        3px;
+
+    box-shadow:
+        0 0 0 5px rgba(
+            37,
+            99,
+            235,
+            .12
+        );
+}
+
+
+/* =========================================================
+   SELECTED ELEMENT
+========================================================= */
+
+.visual-selected-element {
+    padding:
+        10px 12px;
+
+    margin-bottom:
+        14px;
+
+    border:
+        1px solid #bfdbfe;
+
+    border-radius:
+        8px;
+
+    background:
+        #eff6ff;
+
+    color:
+        #1d4ed8;
+
+    font-family:
+        monospace;
+
+    font-size:
+        12px;
+}
+
+
+/* =========================================================
+   CSS CATEGORY
+========================================================= */
+
+.visual-css-category {
+    margin-bottom:
+        15px;
+
+    padding-bottom:
+        14px;
+
+    border-bottom:
+        1px solid #e5e7eb;
+}
+
+
+.visual-css-field {
+    display:
+        grid;
+
+    grid-template-columns:
+        1fr;
+
+    gap:
+        5px;
+
+    margin-bottom:
+        8px;
+}
+
+
+.visual-css-field span {
+    color:
+        #475569;
+
+    font-size:
+        11px;
+
+    font-weight:
+        600;
+}
+
+
+.visual-css-field select {
+    width:
+        100%;
+
+    min-height:
+        34px;
+
+    padding:
+        6px 8px;
+
+    border:
+        1px solid #cbd5e1;
+
+    border-radius:
+        7px;
+
+    background:
+        #ffffff;
+
+    color:
+        #334155;
+
+    font-size:
+        11px;
+
+    cursor:
+        pointer;
+}
+
+
+.visual-css-field select:focus {
+    outline:
+        none;
+
+    border-color:
+        #2563eb;
+
+    box-shadow:
+        0 0 0 3px
+        rgba(
+            37,
+            99,
+            235,
+            .12
+        );
+}
+
+
+/* =========================================================
+   CSS OUTPUT
+========================================================= */
+
+.visual-css-output {
+    width:
+        100%;
+
+    min-height:
+        180px;
+
+    resize:
+        vertical;
+
+    padding:
+        12px;
+
+    border:
+        1px solid #cbd5e1;
+
+    border-radius:
+        8px;
+
+    background:
+        #0f172a;
+
+    color:
+        #dbeafe;
+
+    font-family:
+        Consolas,
+        Monaco,
+        monospace;
+
+    font-size:
+        11px;
+
+    line-height:
+        1.5;
+
+    box-sizing:
+        border-box;
+}
+
+
+/* =========================================================
+   DOWNLOAD BUTTON
+========================================================= */
+
+.visual-download-css-btn {
+    width:
+        100%;
+
+    margin-top:
+        10px;
+
+    padding:
+        10px 14px;
+
+    border:
+        0;
+
+    border-radius:
+        8px;
+
+    background:
+        #2563eb;
+
+    color:
+        #ffffff;
+
+    font-size:
+        12px;
+
+    font-weight:
+        700;
+
+    cursor:
+        pointer;
+
+    transition:
+        .2s ease;
+}
+
+
+.visual-download-css-btn:hover {
+    background:
+        #1d4ed8;
+
+    transform:
+        translateY(-1px);
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .visual-builder-layout {
+        grid-template-columns:
+            220px
+            minmax(300px, 1fr);
+
+    }
+    
+
+    .visual-css-panel {
+        grid-column:
+            1 / -1;
+    }
+
+}
+
+
+@media (max-width: 750px) {
+
+    .visual-builder-layout {
+        grid-template-columns:
+            1fr;
+
+    }
+
+    .visual-css-panel {
+        grid-column:
+            auto;
+    }
+
+}
