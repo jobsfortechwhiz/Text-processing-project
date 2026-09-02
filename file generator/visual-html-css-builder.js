@@ -31,11 +31,15 @@ function initializeVisualHtmlCssBuilder() {
         );
 
     if (!builder) {
+
         console.warn(
             "visualHtmlCssBuilder not found."
         );
+
         return;
+
     }
+
 
     const canvas =
         builder.querySelector(
@@ -43,33 +47,40 @@ function initializeVisualHtmlCssBuilder() {
         );
 
     if (!canvas) {
+
         console.warn(
             "htmlDesignCanvas not found."
         );
+
         return;
+
     }
 
-    const panel =
-        builder.querySelector(
-            "#htmlCssBuilderPanel"
-        );
 
     /*
-     * Initialize toolbar only once.
+     * Initialize CSS side panel.
+     */
+
+    initializeHtmlCssBuilderPanel();
+
+
+    /*
+     * Prevent duplicate toolbar listeners.
      */
 
     if (
-        builder.dataset.initialized === "true"
+        builder.dataset.initialized ===
+        "true"
     ) {
+
         return;
+
     }
 
-    builder.dataset.initialized = "true";
 
+    builder.dataset.initialized =
+        "true";
 
-    /*
-     * HTML toolbar buttons.
-     */
 
     builder
         .querySelectorAll(
@@ -80,17 +91,28 @@ function initializeVisualHtmlCssBuilder() {
 
                 button.addEventListener(
                     "click",
-                    function () {
+                    function (event) {
+
+                        event.preventDefault();
+
+                        event.stopPropagation();
+
 
                         const type =
                             this.dataset.htmlAdd;
 
                         if (!type) {
+
                             return;
+
                         }
 
-                        addHtmlBuilderElement(
-                            type
+
+                        createHtmlElement(
+                            type,
+                            null,
+                            null,
+                            "bottom"
                         );
 
                     }
@@ -98,24 +120,6 @@ function initializeVisualHtmlCssBuilder() {
 
             }
         );
-
-
-    /*
-     * Optional download button.
-     */
-
-    if (
-        panel &&
-        !panel.querySelector(
-            ".visual-download-css-btn"
-        )
-    ) {
-
-        panel.appendChild(
-            downloadHtmlButton
-        );
-
-    }
 
 
     console.log(
@@ -155,45 +159,45 @@ window.initializeVisualHtmlCssBuilder =
 
 // );
 
-document.addEventListener(
-    "click",
-    function(event) {
+// document.addEventListener(
+//     "click",
+//     function(event) {
 
-        const button =
-            event.target.closest(
-                "[data-html-add]"
-            );
-
-
-        if (!button) {
-            return;
-        }
+//         const button =
+//             event.target.closest(
+//                 "[data-html-add]"
+//             );
 
 
-        const target =
-            getCurrentGeneratorTarget();
+//         if (!button) {
+//             return;
+//         }
 
 
-        if (target !== "html") {
-            return;
-        }
+//         const target =
+//             getCurrentGeneratorTarget();
 
 
-        const type =
-            button.dataset.htmlAdd;
+//         if (target !== "html") {
+//             return;
+//         }
 
 
-        if (!type) {
-            return;
-        }
+//         const type =
+//             button.dataset.htmlAdd;
 
 
-        addHtmlBuilderElement(
-            type
-        );
+//         if (!type) {
+//             return;
+//         }
 
-    }
-);
+
+//         addHtmlBuilderElement(
+//             type
+//         );
+
+//     }
+// );
 
   
 (function () {
@@ -1600,137 +1604,203 @@ css.push(
        EXPORT HTML
     ===================================================== */
 
-    window.getVisualBuilderHtml =
-        function () {
+ window.getVisualBuilderHtml =
+    function() {
 
-            const preview =
-                document.querySelector(
-                    "#visualHtmlPreview"
-                );
-
-
-            if (!preview) {
-                return "";
-            }
+        const canvas =
+            document.getElementById(
+                "htmlDesignCanvas"
+            );
 
 
-            const clone =
-                preview.cloneNode(
-                    true
-                );
+        if (!canvas) {
+
+            return "";
+
+        }
 
 
-            clone
-                .querySelectorAll(
-                    "[data-node-id]"
-                )
-                .forEach(
-                    function (element) {
-
-                        element.removeAttribute(
-                            "data-node-id"
-                        );
-
-                        element.classList.remove(
-                            "visual-generated-element",
-                            "visual-element-selected"
-                        );
-
-                    }
-                );
+        const clone =
+            canvas.cloneNode(
+                true
+            );
 
 
-            return clone.innerHTML;
+        /*
+         * Remove editor controls.
+         */
 
-        };
+        clone
+            .querySelectorAll(
+                ".html-add-position-btn"
+            )
+            .forEach(
+                function(button) {
+
+                    button.remove();
+
+                }
+            );
+
+
+        /*
+         * Remove editor classes and attributes.
+         */
+
+        clone
+            .querySelectorAll(
+                ".html-design-element"
+            )
+            .forEach(
+                function(element) {
+
+                    element.classList.remove(
+                        "html-design-element",
+                        "html-element-dragging",
+                        "html-element-selected"
+                    );
+
+
+                    element.removeAttribute(
+                        "draggable"
+                    );
+
+
+                    element.removeAttribute(
+                        "data-element-id"
+                    );
+
+
+                    element.removeAttribute(
+                        "data-html-type"
+                    );
+
+                }
+            );
+
+
+        return clone.innerHTML.trim();
+
+    };
 
 
     /* =====================================================
        DOWNLOAD COMPLETE HTML
     ===================================================== */
 
-    window.downloadVisualHtml =
-        function () {
+   window.downloadVisualHtml =
+    function() {
 
-            const html =
-                getVisualBuilderHtml();
-
-
-            if (!html.trim()) {
-
-                alert(
-                    "Create an HTML design first."
-                );
-
-                return;
-            }
+        const html =
+            window.getVisualBuilderHtml();
 
 
-            const css =
-                document.querySelector(
-                    "#visualCssOutput"
-                )?.value || "";
+        if (!html) {
 
-
-            const completeHtml =
-
-                "<!DOCTYPE html>\n" +
-                "<html lang=\"en\">\n" +
-                "<head>\n" +
-                "    <meta charset=\"UTF-8\">\n" +
-                "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
-                "    <title>Generated Website</title>\n" +
-                "    <style>\n" +
-                css +
-                "\n    </style>\n" +
-                "</head>\n" +
-                "<body>\n" +
-                html +
-                "\n</body>\n" +
-                "</html>";
-
-
-            const blob =
-                new Blob(
-                    [completeHtml],
-                    {
-                        type:
-                            "text/html;charset=utf-8"
-                    }
-                );
-
-
-            const url =
-                URL.createObjectURL(
-                    blob
-                );
-
-
-            const link =
-                document.createElement("a");
-
-
-            link.href =
-                url;
-
-            link.download =
-                "generated-page.html";
-
-
-            document.body.appendChild(
-                link
+            alert(
+                "Create an HTML design first."
             );
 
-            link.click();
+            return;
 
-            link.remove();
+        }
 
 
-            URL.revokeObjectURL(
-                url
+        let css = "";
+
+
+        const cssOutput =
+            document.getElementById(
+                "htmlCssOutput"
             );
 
-        };
+
+        if (cssOutput) {
+
+            css =
+                cssOutput.value || "";
+
+        }
+
+
+        const completeHtml =
+`<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0"
+>
+
+<title>Generated Website</title>
+
+<style>
+
+${css}
+
+</style>
+
+</head>
+
+<body>
+
+${html}
+
+</body>
+
+</html>`;
+
+
+        const blob =
+            new Blob(
+                [completeHtml],
+                {
+                    type:
+                        "text/html;charset=utf-8"
+                }
+            );
+
+
+        const url =
+            URL.createObjectURL(
+                blob
+            );
+
+
+        const link =
+            document.createElement(
+                "a"
+            );
+
+
+        link.href =
+            url;
+
+
+        link.download =
+            "generated-page.html";
+
+
+        document.body.appendChild(
+            link
+        );
+
+
+        link.click();
+
+
+        link.remove();
+
+
+        URL.revokeObjectURL(
+            url
+        );
+
+    };
 
 
     /* =====================================================
