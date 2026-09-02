@@ -363,21 +363,133 @@
     </div>
 </section>
     </main>
-<!-- =====================================================
-     VISUAL HTML / CSS BUILDER
-====================================================== -->
-
 <section
     id="visualHtmlCssBuilder"
     class="visual-html-css-builder"
+    style="display:none;"
 >
+
+    <div class="html-builder-header">
+        <h2>HTML Visual Builder</h2>
+
+        <p>
+            Build your HTML visually by adding and arranging
+            text, headings, images, audio, video and other elements.
+        </p>
+    </div>
+
+
+    <!-- HTML ELEMENT TOOLBAR -->
+    <div class="html-builder-toolbar">
+
+        <button
+            type="button"
+            data-html-add="heading"
+        >
+            + Heading
+        </button>
+
+        <button
+            type="button"
+            data-html-add="paragraph"
+        >
+            + Paragraph
+        </button>
+
+        <button
+            type="button"
+            data-html-add="text"
+        >
+            + Text
+        </button>
+
+        <button
+            type="button"
+            data-html-add="image"
+        >
+            + Image
+        </button>
+
+        <button
+            type="button"
+            data-html-add="audio"
+        >
+            + Audio
+        </button>
+
+        <button
+            type="button"
+            data-html-add="video"
+        >
+            + Video
+        </button>
+
+        <button
+            type="button"
+            data-html-add="button"
+        >
+            + Button
+        </button>
+
+        <button
+            type="button"
+            data-html-add="link"
+        >
+            + Link
+        </button>
+
+    </div>
+
+
+    <!-- =========================================
+         IMPORTANT: ACTUAL HTML BUILDER CANVAS
+    ========================================== -->
+
+    <div class="html-builder-workspace">
+
+        <div class="html-builder-canvas-wrapper">
+
+            <div
+                id="htmlDesignCanvas"
+                class="html-design-canvas"
+            >
+            </div>
+
+        </div>
+
+
+        <!-- CSS PALETTE WILL USE THIS LATER -->
+
+        <aside
+            id="htmlElementStylePanel"
+            class="html-element-style-panel"
+        >
+
+            <div class="html-style-panel-empty">
+
+                <h3>Select an element</h3>
+
+                <p>
+                    Click an element in the HTML design
+                    to style it.
+                </p>
+
+            </div>
+
+        </aside>
+<div
+        id="htmlCssBuilderPanel"
+        class="html-css-builder-panel"
+    ></div>
+    </div>
 
 </section>
 
     <!-- JavaScript will be added in the next step -->
    <script src="non-sql-file-generator.js"></script>
+   <script src="visual-html-css-builder.js"></script>
 <script src="file-generator.js"></script>
 <script src="home.js"></script>
-<script src="visual-html-css-builder.js"></script>
+
 </body>
 </html>

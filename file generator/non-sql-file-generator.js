@@ -25,6 +25,8 @@ const nonSqlTableState = {
     rows: []
 };
 
+const previewHeader =
+    document.createElement("div");
 /* =========================================================
    TABULAR PREVIEW DOWNLOAD
 ========================================================= */
@@ -41,9 +43,6 @@ const preview =
 preview.className =
     "non-sql-preview-card";
 
-
-const previewHeader =
-    document.createElement("div");
 
 previewHeader.className =
     "non-sql-preview-header";
@@ -111,59 +110,71 @@ function getNonSqlPreviewContainer() {
 
 function convertColumnDataToRows(data) {
 
-    if (!Array.isArray(data)) {
+    if (
+        !Array.isArray(data) ||
+        data.length === 0
+    ) {
         return [];
     }
 
-    const maxRows =
-        data.reduce(
-            function (max, item) {
-
-                const values =
-                    Array.isArray(item.values)
-                        ? item.values
-                        : [item.value ?? ""];
-
-                return Math.max(
-                    max,
-                    values.length
-                );
-
-            },
-            0
+    const validItems =
+        data.filter(
+            item =>
+                String(
+                    item.key ?? ""
+                ).trim() !== ""
         );
 
+    if (!validItems.length) {
+        return [];
+    }
+
+    const rowCount =
+        Math.max(
+            1,
+            ...validItems.map(
+                item => {
+
+                    if (
+                        Array.isArray(
+                            item.values
+                        )
+                    ) {
+
+                        return item.values.length;
+                    }
+
+                    return 1;
+                }
+            )
+        );
 
     const rows = [];
 
-
     for (
         let rowIndex = 0;
-        rowIndex < maxRows;
+        rowIndex < rowCount;
         rowIndex++
     ) {
 
         const row = {};
 
-
-        data.forEach(
+        validItems.forEach(
             function (item) {
 
                 const key =
                     String(
-                        item.key || ""
+                        item.key ?? ""
                     ).trim();
 
-                if (!key) {
-                    return;
-                }
-
-
                 const values =
-                    Array.isArray(item.values)
+                    Array.isArray(
+                        item.values
+                    )
                         ? item.values
-                        : [item.value ?? ""];
-
+                        : [
+                            item.value ?? ""
+                        ];
 
                 row[key] =
                     values[rowIndex] ?? "";
@@ -171,10 +182,10 @@ function convertColumnDataToRows(data) {
             }
         );
 
-
-        rows.push(row);
+        rows.push(
+            row
+        );
     }
-
 
     return rows;
 }
@@ -184,13 +195,42 @@ function convertColumnDataToRows(data) {
    CREATE DOWNLOAD BUTTON
 ========================================================= */
 
+// function createPreviewDownloadButton() {
+
+//     const button =
+//         document.createElement("button");
+
+//     button.type =
+//         "button";
+
+//     button.className =
+//         "non-sql-preview-download-btn";
+
+//     button.textContent =
+//         "⬇ Download Table";
+
+//     button.title =
+//         "Download tabular preview";
+
+//     button.addEventListener(
+//         "click",
+//         function () {
+
+//             downloadNonSqlPreview(
+//                 "csv"
+//             );
+
+//         }
+//     );
+
+//     return button;
+// }
 function createPreviewDownloadButton() {
 
     const button =
         document.createElement("button");
 
-    button.type =
-        "button";
+    button.type = "button";
 
     button.className =
         "non-sql-preview-download-btn";
@@ -199,135 +239,280 @@ function createPreviewDownloadButton() {
         "⬇ Download Table";
 
     button.title =
-        "Download tabular preview";
-
+        "Download preview";
 
     button.addEventListener(
         "click",
         function () {
 
-            downloadNonSqlPreviewTable();
+            openPreviewDownloadDialog();
 
         }
     );
 
-
     return button;
 }
 
+function openPreviewDownloadDialog() {
+
+    /*
+     * Prevent duplicate dialogs.
+     */
+    const existing =
+        document.getElementById(
+            "previewDownloadDialog"
+        );
+
+    if (existing) {
+        existing.remove();
+    }
+
+
+    const overlay =
+        document.createElement("div");
+
+    overlay.id =
+        "previewDownloadDialog";
+
+    overlay.className =
+        "preview-download-overlay";
+
+
+    const dialog =
+        document.createElement("div");
+
+    dialog.className =
+        "preview-download-dialog";
+
+
+    dialog.innerHTML = `
+        <div class="preview-download-title">
+            Download Preview
+        </div>
+
+        <div class="preview-download-subtitle">
+            Choose the format for your tabular preview.
+        </div>
+
+        <div class="preview-download-options">
+
+            <button
+                type="button"
+                class="preview-format-btn"
+                data-format="csv">
+                CSV
+            </button>
+
+            <button
+                type="button"
+                class="preview-format-btn"
+                data-format="txt">
+                TXT
+            </button>
+
+            <button
+                type="button"
+                class="preview-format-btn"
+                data-format="pdf">
+                PDF
+            </button>
+
+        </div>
+
+        <button
+            type="button"
+            class="preview-download-cancel">
+            Cancel
+        </button>
+    `;
+
+
+    overlay.appendChild(dialog);
+
+    document.body.appendChild(
+        overlay
+    );
+
+
+    /*
+     * Format buttons
+     */
+    dialog
+        .querySelectorAll(
+            ".preview-format-btn"
+        )
+        .forEach(
+            function(button) {
+
+                button.addEventListener(
+                    "click",
+                    function() {
+
+                        const format =
+                            this.dataset.format;
+
+                        overlay.remove();
+
+                        downloadNonSqlPreview(
+                            format
+                        );
+
+                    }
+                );
+
+            }
+        );
+
+
+    /*
+     * Cancel
+     */
+    dialog
+        .querySelector(
+            ".preview-download-cancel"
+        )
+        .addEventListener(
+            "click",
+            function() {
+
+                overlay.remove();
+
+            }
+        );
+
+
+    /*
+     * Click outside dialog
+     */
+    overlay.addEventListener(
+        "click",
+        function(event) {
+
+            if (
+                event.target === overlay
+            ) {
+
+                overlay.remove();
+
+            }
+
+        }
+    );
+
+}
 
 /* =========================================================
    DOWNLOAD PREVIEW
 ========================================================= */
 
-function downloadNonSqlPreviewTable() {
+// function downloadNonSqlPreviewTable() {
 
-    const data =
-        typeof collectNonSqlDataFromDOM === "function"
-            ? collectNonSqlDataFromDOM()
-            : [];
-
-
-    const rows =
-        convertColumnDataToRows(data);
+//     const data =
+//         typeof collectNonSqlDataFromDOM === "function"
+//             ? collectNonSqlDataFromDOM()
+//             : [];
 
 
-    if (!rows.length) {
-
-        alert(
-            "There is no tabular data to download."
-        );
-
-        return;
-    }
+//     const rows =
+//         convertColumnDataToRows(data);
 
 
-    const columns =
-        Array.from(
-            new Set(
-                rows.flatMap(
-                    row =>
-                        Object.keys(row)
-                )
-            )
-        );
+//     if (!rows.length) {
+
+//         alert(
+//             "There is no tabular data to download."
+//         );
+
+//         return;
+//     }
 
 
-    const csvRows = [];
+//     const columns =
+//         Array.from(
+//             new Set(
+//                 rows.flatMap(
+//                     row =>
+//                         Object.keys(row)
+//                 )
+//             )
+//         );
 
 
-    csvRows.push(
-        columns
-            .map(
-                escapeCsvValue
-            )
-            .join(",")
-    );
+//     const csvRows = [];
 
 
-    rows.forEach(
-        function (row) {
-
-            csvRows.push(
-                columns
-                    .map(
-                        function (column) {
-
-                            return escapeCsvValue(
-                                row[column] ?? ""
-                            );
-
-                        }
-                    )
-                    .join(",")
-            );
-
-        }
-    );
+//     csvRows.push(
+//         columns
+//             .map(
+//                 escapeCsvValue
+//             )
+//             .join(",")
+//     );
 
 
-    const csv =
-        csvRows.join("\r\n");
+//     rows.forEach(
+//         function (row) {
+
+//             csvRows.push(
+//                 columns
+//                     .map(
+//                         function (column) {
+
+//                             return escapeCsvValue(
+//                                 row[column] ?? ""
+//                             );
+
+//                         }
+//                     )
+//                     .join(",")
+//             );
+
+//         }
+//     );
 
 
-    const blob =
-        new Blob(
-            [csv],
-            {
-                type:
-                    "text/csv;charset=utf-8;"
-            }
-        );
+//     const csv =
+//         csvRows.join("\r\n");
 
 
-    const url =
-        URL.createObjectURL(blob);
+//     const blob =
+//         new Blob(
+//             [csv],
+//             {
+//                 type:
+//                     "text/csv;charset=utf-8;"
+//             }
+//         );
 
 
-    const link =
-        document.createElement("a");
+//     const url =
+//         URL.createObjectURL(blob);
 
 
-    link.href =
-        url;
-
-    link.download =
-        "tabular-preview.csv";
+//     const link =
+//         document.createElement("a");
 
 
-    document.body.appendChild(
-        link
-    );
+//     link.href =
+//         url;
 
-    link.click();
-
-    link.remove();
+//     link.download =
+//         "tabular-preview.csv";
 
 
-    URL.revokeObjectURL(
-        url
-    );
-}
+//     document.body.appendChild(
+//         link
+//     );
+
+//     link.click();
+
+//     link.remove();
+
+
+//     URL.revokeObjectURL(
+//         url
+//     );
+// }
 
 
 /* =========================================================
@@ -498,7 +683,285 @@ function buildNonSqlTableFromKeyValue() {
 
 
     renderNonSqlTablePreview();
+   // updateNonSqlTablePreview();
 }
+/* ============================================================
+   NON-SQL TABLE PREVIEW
+============================================================ */
+
+function renderNonSqlTablePreview() {
+
+    let container =
+        document.getElementById(
+            "nonSqlTablePreview"
+        );
+  if (
+        typeof updateNonSqlTablePreview ===
+        "function"
+    ) {
+
+        updateNonSqlTablePreview();
+
+    }
+
+    /*
+     * Create container only once.
+     */
+
+    if (!container) {
+
+        container =
+            document.createElement("div");
+
+        container.id =
+            "nonSqlTablePreview";
+
+        container.className =
+            "non-sql-table-preview";
+
+
+        const keyValueTab =
+            document.getElementById(
+                "key-value-tab"
+            );
+
+        if (keyValueTab) {
+
+            keyValueTab.appendChild(
+                container
+            );
+
+        }
+
+    }
+
+
+    container.innerHTML = "";
+
+
+    if (
+        nonSqlTableState.columns.length === 0
+    ) {
+
+        container.style.display =
+            "none";
+
+        return;
+    }
+
+
+    container.style.display =
+        "block";
+
+
+    const title =
+        document.createElement("h3");
+
+    title.textContent =
+        "Tabular Data Preview";
+
+    container.appendChild(title);
+
+
+    const description =
+        document.createElement("p");
+
+    description.textContent =
+        "Repeated keys are automatically placed into successive records.";
+
+    container.appendChild(
+        description
+    );
+
+
+    const wrapper =
+        document.createElement("div");
+
+    wrapper.className =
+        "non-sql-table-wrapper";
+
+
+    const table =
+        document.createElement("table");
+
+    table.className =
+        "non-sql-preview-table";
+
+
+    /*
+     * HEADER
+     */
+
+    const thead =
+        document.createElement("thead");
+
+    const headerRow =
+        document.createElement("tr");
+
+
+    nonSqlTableState.columns.forEach(
+        column => {
+
+            const th =
+                document.createElement("th");
+
+            th.textContent =
+                column.key;
+
+            headerRow.appendChild(th);
+
+        }
+    );
+
+
+    const actionTh =
+        document.createElement("th");
+
+    actionTh.textContent =
+        "Row";
+
+    headerRow.appendChild(
+        actionTh
+    );
+
+
+    thead.appendChild(
+        headerRow
+    );
+
+    table.appendChild(
+        thead
+    );
+
+
+    /*
+     * BODY
+     */
+
+    const tbody =
+        document.createElement("tbody");
+
+
+    nonSqlTableState.rows.forEach(
+        (record, rowIndex) => {
+
+            const tr =
+                document.createElement("tr");
+
+
+            nonSqlTableState.columns.forEach(
+                column => {
+
+                    const td =
+                        document.createElement("td");
+
+                    const cell =
+                        record[
+                            column.key
+                        ];
+
+
+                    const input =
+                        document.createElement(
+                            "input"
+                        );
+
+                    input.type =
+                        "text";
+
+                    input.value =
+                        cell
+                            ? cell.value
+                            : "";
+
+                    input.dataset.key =
+                        column.key;
+
+                    input.dataset.rowIndex =
+                        rowIndex;
+
+
+                    input.addEventListener(
+                        "input",
+                        function () {
+
+                            if (
+                                nonSqlTableState.rows[
+                                    rowIndex
+                                ][column.key]
+                            ) {
+
+                                nonSqlTableState.rows[
+                                    rowIndex
+                                ][column.key].value =
+                                    this.value;
+
+                            } else {
+
+                                nonSqlTableState.rows[
+                                    rowIndex
+                                ][column.key] = {
+
+                                    value:
+                                        this.value,
+
+                                    type:
+                                        column.type
+
+                                };
+
+                            }
+
+                        }
+                    );
+
+
+                    td.appendChild(
+                        input
+                    );
+
+                    tr.appendChild(
+                        td
+                    );
+
+                }
+            );
+
+
+            const actionTd =
+                document.createElement("td");
+
+            actionTd.textContent =
+                rowIndex + 1;
+
+
+            tr.appendChild(
+                actionTd
+            );
+
+
+            tbody.appendChild(
+                tr
+            );
+
+        }
+    );
+
+
+    table.appendChild(
+        tbody
+    );
+
+
+    wrapper.appendChild(
+        table
+    );
+
+    container.appendChild(
+        wrapper
+    );
+}
+
 
 function renderNonSqlValueGroup(
     item,
@@ -879,16 +1342,13 @@ function updateNonSqlTablePreview() {
             ? collectNonSqlDataFromDOM()
             : [];
 
-
     let preview =
         document.getElementById(
             "nonSqlTablePreview"
         );
 
-
     /*
-     * Create preview container
-     * if it does not exist.
+     * Create preview container once.
      */
     if (!preview) {
 
@@ -901,16 +1361,14 @@ function updateNonSqlTablePreview() {
         preview.className =
             "non-sql-table-preview";
 
-
-        const tableWrapper =
+        const keyValueTable =
             document.querySelector(
                 ".key-value-table-wrapper"
             );
 
+        if (keyValueTable) {
 
-        if (tableWrapper) {
-
-            tableWrapper.insertAdjacentElement(
+            keyValueTable.insertAdjacentElement(
                 "afterend",
                 preview
             );
@@ -918,11 +1376,13 @@ function updateNonSqlTablePreview() {
         } else {
 
             return;
-
         }
-
     }
 
+    /*
+     * Clear old preview.
+     */
+    preview.innerHTML = "";
 
     /*
      * No data.
@@ -932,11 +1392,502 @@ function updateNonSqlTablePreview() {
         data.length === 0
     ) {
 
-        preview.innerHTML =
-            "";
+        preview.style.display =
+            "none";
+
+        return;
+    }
+
+    /*
+     * Convert column-oriented key/value
+     * data into record-oriented rows.
+     *
+     * Example:
+     *
+     * name = [John, Mary, Alex]
+     * age  = [20, 25, 30]
+     *
+     * becomes:
+     *
+     * [
+     *   {name:"John", age:"20"},
+     *   {name:"Mary", age:"25"},
+     *   {name:"Alex", age:"30"}
+     * ]
+     */
+    const rows =
+        convertColumnDataToRows(data);
+
+    if (!rows.length) {
 
         preview.style.display =
             "none";
+
+        return;
+    }
+
+    /*
+     * Get columns.
+     */
+    const columns =
+        Array.from(
+            new Set(
+                rows.flatMap(
+                    row =>
+                        Object.keys(row)
+                )
+            )
+        );
+
+    /*
+     * Main preview card.
+     */
+    const card =
+        document.createElement("div");
+
+    card.className =
+        "non-sql-preview-card";
+
+    /*
+     * Header.
+     */
+    const heading =
+        document.createElement("div");
+
+    heading.className =
+        "non-sql-preview-heading";
+
+    heading.innerHTML =
+        `
+            <div>
+                <h3>Tabular Preview</h3>
+                <p>
+                    Your repeated key/value entries are
+                    displayed as records.
+                </p>
+            </div>
+        `;
+
+    /*
+     * Download button.
+     */
+    const downloadButton =
+        createPreviewDownloadButton();
+
+    heading.appendChild(
+        downloadButton
+    );
+
+    card.appendChild(
+        heading
+    );
+
+    /*
+     * Table wrapper.
+     */
+    const wrapper =
+        document.createElement("div");
+
+    wrapper.className =
+        "non-sql-preview-table-wrapper";
+
+    /*
+     * Table.
+     */
+    const table =
+        document.createElement("table");
+
+    table.className =
+        "non-sql-preview-table";
+
+    /*
+     * -------------------------
+     * THEAD
+     * -------------------------
+     */
+
+    const thead =
+        document.createElement("thead");
+
+    const headerRow =
+        document.createElement("tr");
+
+    columns.forEach(
+        function (column) {
+
+            const th =
+                document.createElement("th");
+
+            th.textContent =
+                column;
+
+            headerRow.appendChild(
+                th
+            );
+
+        }
+    );
+
+    /*
+     * Row number column.
+     */
+    const rowNumberTh =
+        document.createElement("th");
+
+    rowNumberTh.textContent =
+        "#";
+
+    headerRow.appendChild(
+        rowNumberTh
+    );
+
+    thead.appendChild(
+        headerRow
+    );
+
+    table.appendChild(
+        thead
+    );
+
+    /*
+     * -------------------------
+     * TBODY
+     * -------------------------
+     */
+
+    const tbody =
+        document.createElement("tbody");
+
+    rows.forEach(
+        function (row, rowIndex) {
+
+            const tr =
+                document.createElement("tr");
+
+            columns.forEach(
+                function (column) {
+
+                    const td =
+                        document.createElement("td");
+
+                    const input =
+                        document.createElement(
+                            "input"
+                        );
+
+                    input.type =
+                        "text";
+
+                    input.className =
+                        "non-sql-preview-cell";
+
+                    input.value =
+                        row[column] ?? "";
+
+                    input.dataset.rowIndex =
+                        rowIndex;
+
+                    input.dataset.column =
+                        column;
+
+                    /*
+                     * Allow editing directly
+                     * inside preview.
+                     */
+                    input.addEventListener(
+                        "input",
+                        function () {
+
+                            // updateNonSqlValueFromPreview(
+                            //     data,
+                            //     rowIndex,
+                            //     column,
+                            //     this.value
+                            // );
+
+                        }
+                    );
+
+                    td.appendChild(
+                        input
+                    );
+
+                    tr.appendChild(
+                        td
+                    );
+
+                }
+            );
+
+            /*
+             * Row number.
+             */
+            const rowNumberTd =
+                document.createElement("td");
+
+            rowNumberTd.className =
+                "non-sql-preview-row-number";
+
+            rowNumberTd.textContent =
+                rowIndex + 1;
+
+            tr.appendChild(
+                rowNumberTd
+            );
+
+            tbody.appendChild(
+                tr
+            );
+
+        }
+    );
+
+    table.appendChild(
+        tbody
+    );
+
+    wrapper.appendChild(
+        table
+    );
+
+    card.appendChild(
+        wrapper
+    );
+
+    preview.appendChild(
+        card
+    );
+
+    preview.style.display =
+        "block";
+}
+
+function updateNonSqlValueFromPreview(
+    data,
+    rowIndex,
+    column,
+    value
+) {
+
+    const item =
+        data.find(
+            entry =>
+                String(entry.key ?? "").trim() ===
+                column
+        );
+
+    if (!item) {
+        return;
+    }
+
+    if (
+        !Array.isArray(item.values)
+    ) {
+
+        item.values = [
+            item.value ?? ""
+        ];
+    }
+
+    item.values[rowIndex] =
+        value;
+
+    /*
+     * Keep old value property synchronized.
+     */
+    item.value =
+        item.values[0] ?? "";
+
+    /*
+     * Re-render preview.
+     */
+    updateNonSqlTablePreview();
+}
+
+// function downloadNonSqlPreview(format) {
+
+//     const data =
+//         collectNonSqlDataFromDOM();
+
+//     if (
+//         !Array.isArray(data) ||
+//         data.length === 0
+//     ) {
+//         alert("There is no preview data to download.");
+//         return;
+//     }
+
+//     const rowCount =
+//         Math.max(
+//             0,
+//             ...data.map(item =>
+//                 Array.isArray(item.values)
+//                     ? item.values.length
+//                     : 1
+//             )
+//         );
+
+//     const rows = [];
+
+//     for (
+//         let rowIndex = 0;
+//         rowIndex < rowCount;
+//         rowIndex++
+//     ) {
+
+//         const row = {};
+
+//         data.forEach(item => {
+
+//             const key =
+//                 String(item.key || "").trim();
+
+//             if (!key) return;
+
+//             const values =
+//                 Array.isArray(item.values)
+//                     ? item.values
+//                     : [item.value ?? ""];
+
+//             row[key] =
+//                 values[rowIndex] ?? "";
+
+//         });
+
+//         rows.push(row);
+//     }
+
+
+//     let content = "";
+//     let filename = "";
+//     let mime = "";
+
+
+//     if (format === "json") {
+
+//         content =
+//             JSON.stringify(
+//                 rows,
+//                 null,
+//                 4
+//             );
+
+//         filename =
+//             "generated-data.json";
+
+//         mime =
+//             "application/json";
+
+//     }
+
+
+//     else if (format === "csv") {
+
+//         const headers =
+//             Object.keys(rows[0] || {});
+
+//         const csvRows = [];
+
+//         csvRows.push(
+//             headers.join(",")
+//         );
+
+//         rows.forEach(row => {
+
+//             csvRows.push(
+//                 headers.map(
+//                     header =>
+//                         csvEscape(
+//                             row[header]
+//                         )
+//                 ).join(",")
+//             );
+
+//         });
+
+//         content =
+//             csvRows.join("\n");
+
+//         filename =
+//             "generated-data.csv";
+
+//         mime =
+//             "text/csv";
+
+//     }
+
+
+//     else if (format === "txt") {
+
+//         content =
+//             rows.map(
+//                 (row, index) => {
+
+//                     return (
+//                         `Row ${index + 1}\n` +
+//                         Object.entries(row)
+//                             .map(
+//                                 ([key, value]) =>
+//                                     `${key}: ${value}`
+//                             )
+//                             .join("\n")
+//                     );
+
+//                 }
+//             ).join("\n\n");
+
+//         filename =
+//             "generated-data.txt";
+
+//         mime =
+//             "text/plain";
+
+//     }
+
+
+//     const blob =
+//         new Blob(
+//             [content],
+//             { type: mime }
+//         );
+
+//     const url =
+//         URL.createObjectURL(blob);
+
+//     const link =
+//         document.createElement("a");
+
+//     link.href = url;
+
+//     link.download =
+//         filename;
+
+//     document.body.appendChild(link);
+
+//     link.click();
+
+//     link.remove();
+
+//     URL.revokeObjectURL(url);
+
+// }
+
+function downloadNonSqlPreview(format) {
+
+    const data =
+        typeof collectNonSqlDataFromDOM === "function"
+            ? collectNonSqlDataFromDOM()
+            : [];
+
+
+    if (
+        !Array.isArray(data) ||
+        data.length === 0
+    ) {
+
+        alert(
+            "There is no preview data to download."
+        );
 
         return;
 
@@ -944,93 +1895,42 @@ function updateNonSqlTablePreview() {
 
 
     /*
-     * Determine number of rows.
+     * Convert repeated-key columns
+     * into actual records.
+     *
+     * Example:
+     *
+     * name = Priya
+     * name = Chia
+     *
+     * age = 25
+     * age = 30
+     *
+     * becomes:
+     *
+     * [
+     *   {name:"Priya", age:"25"},
+     *   {name:"Chia", age:"30"}
+     * ]
      */
     const rowCount =
         Math.max(
-            1,
+            0,
             ...data.map(
-                item =>
-                    Array.isArray(item.values)
+                function(item) {
+
+                    return Array.isArray(
+                        item.values
+                    )
                         ? item.values.length
-                        : 1
+                        : 1;
+
+                }
             )
         );
 
 
-    /*
-     * Create table.
-     */
-    let html = "";
-
-
-    html +=
-        '<div class="non-sql-preview-card">';
-
-
-    html +=
-        '<div class="non-sql-preview-heading">';
-
-    html +=
-        "<h3>Tabular Preview</h3>";
-
-    html +=
-        "<p>Preview of your key/value data.</p>";
-
-    html +=
-        "</div>";
-
-
-    html +=
-        '<div class="non-sql-preview-table-wrapper">';
-
-
-    html +=
-        '<table class="non-sql-preview-table">';
-
-
-    /*
-     * HEADER
-     */
-    html += "<thead>";
-
-    html += "<tr>";
-
-
-    data.forEach(
-        item => {
-
-            const key =
-                String(
-                    item.key ?? ""
-                ).trim();
-
-
-            if (!key) {
-                return;
-            }
-
-
-            html +=
-                "<th>" +
-                generatorEscapeHtml(
-                    key
-                ) +
-                "</th>";
-
-        }
-    );
-
-
-    html += "</tr>";
-
-    html += "</thead>";
-
-
-    /*
-     * BODY
-     */
-    html += "<tbody>";
+    const rows = [];
 
 
     for (
@@ -1039,15 +1939,15 @@ function updateNonSqlTablePreview() {
         rowIndex++
     ) {
 
-        html += "<tr>";
+        const row = {};
 
 
         data.forEach(
-            item => {
+            function(item) {
 
                 const key =
                     String(
-                        item.key ?? ""
+                        item.key || ""
                     ).trim();
 
 
@@ -1066,213 +1966,437 @@ function updateNonSqlTablePreview() {
                         ];
 
 
-                const value =
+                row[key] =
                     values[rowIndex] ?? "";
-
-
-                html +=
-                    "<td>" +
-                    generatorEscapeHtml(
-                        value
-                    ) +
-                    "</td>";
 
             }
         );
 
 
-        html += "</tr>";
-
-    }
-
-
-    html += "</tbody>";
-
-    html += "</table>";
-
-    html += "</div>";
-
-    html += "</div>";
-
-
-    preview.innerHTML =
-        html;
-
-
-    preview.style.display =
-        "block";
-
-}
-
-function downloadNonSqlPreview(format) {
-
-    const data =
-        collectNonSqlDataFromDOM();
-
-    if (
-        !Array.isArray(data) ||
-        data.length === 0
-    ) {
-        alert("There is no preview data to download.");
-        return;
-    }
-
-    const rowCount =
-        Math.max(
-            0,
-            ...data.map(item =>
-                Array.isArray(item.values)
-                    ? item.values.length
-                    : 1
-            )
-        );
-
-    const rows = [];
-
-    for (
-        let rowIndex = 0;
-        rowIndex < rowCount;
-        rowIndex++
-    ) {
-
-        const row = {};
-
-        data.forEach(item => {
-
-            const key =
-                String(item.key || "").trim();
-
-            if (!key) return;
-
-            const values =
-                Array.isArray(item.values)
-                    ? item.values
-                    : [item.value ?? ""];
-
-            row[key] =
-                values[rowIndex] ?? "";
-
-        });
-
         rows.push(row);
-    }
-
-
-    let content = "";
-    let filename = "";
-    let mime = "";
-
-
-    if (format === "json") {
-
-        content =
-            JSON.stringify(
-                rows,
-                null,
-                4
-            );
-
-        filename =
-            "generated-data.json";
-
-        mime =
-            "application/json";
 
     }
 
 
-    else if (format === "csv") {
+    /*
+     * ============================
+     * CSV
+     * ============================
+     */
+    if (format === "csv") {
 
         const headers =
-            Object.keys(rows[0] || {});
+            Array.from(
+                new Set(
+                    rows.flatMap(
+                        function(row) {
+
+                            return Object.keys(
+                                row
+                            );
+
+                        }
+                    )
+                )
+            );
+
 
         const csvRows = [];
 
+
         csvRows.push(
-            headers.join(",")
+            headers
+                .map(
+                    function(header) {
+
+                        return escapeCsvValue(
+                            header
+                        );
+
+                    }
+                )
+                .join(",")
         );
 
-        rows.forEach(row => {
 
-            csvRows.push(
-                headers.map(
-                    header =>
-                        csvEscape(
-                            row[header]
+        rows.forEach(
+            function(row) {
+
+                csvRows.push(
+                    headers
+                        .map(
+                            function(header) {
+
+                                return escapeCsvValue(
+                                    row[header] ?? ""
+                                );
+
+                            }
                         )
-                ).join(",")
-            );
+                        .join(",")
+                );
 
-        });
-
-        content =
-            csvRows.join("\n");
-
-        filename =
-            "generated-data.csv";
-
-        mime =
-            "text/csv";
-
-    }
+            }
+        );
 
 
-    else if (format === "txt") {
+        downloadBlob(
+            csvRows.join("\r\n"),
+            "tabular-preview.csv",
+            "text/csv;charset=utf-8;"
+        );
 
-        content =
-            rows.map(
-                (row, index) => {
 
-                    return (
-                        `Row ${index + 1}\n` +
-                        Object.entries(row)
-                            .map(
-                                ([key, value]) =>
-                                    `${key}: ${value}`
-                            )
-                            .join("\n")
-                    );
-
-                }
-            ).join("\n\n");
-
-        filename =
-            "generated-data.txt";
-
-        mime =
-            "text/plain";
+        return;
 
     }
 
+function downloadBlob(
+    content,
+    filename,
+    mime
+) {
 
     const blob =
         new Blob(
             [content],
-            { type: mime }
+            {
+                type: mime
+            }
         );
 
+
     const url =
-        URL.createObjectURL(blob);
+        URL.createObjectURL(
+            blob
+        );
+
 
     const link =
         document.createElement("a");
 
-    link.href = url;
+
+    link.href =
+        url;
 
     link.download =
         filename;
 
-    document.body.appendChild(link);
+
+    document.body.appendChild(
+        link
+    );
+
 
     link.click();
 
     link.remove();
 
-    URL.revokeObjectURL(url);
+
+    setTimeout(
+        function() {
+
+            URL.revokeObjectURL(
+                url
+            );
+
+        },
+        100
+    );
 
 }
 
+function printNonSqlPreviewAsPdf(rows) {
 
+    if (
+        !Array.isArray(rows) ||
+        rows.length === 0
+    ) {
+
+        alert(
+            "There is no preview data to print."
+        );
+
+        return;
+
+    }
+
+
+    const columns =
+        Array.from(
+            new Set(
+                rows.flatMap(
+                    function(row) {
+
+                        return Object.keys(
+                            row
+                        );
+
+                    }
+                )
+            )
+        );
+
+
+    let html = "";
+
+
+    html += `
+        <!DOCTYPE html>
+
+        <html>
+
+        <head>
+
+            <meta charset="UTF-8">
+
+            <title>
+                Tabular Preview
+            </title>
+
+            <style>
+
+                body {
+                    font-family:
+                        Arial,
+                        sans-serif;
+
+                    padding:
+                        30px;
+                }
+
+                h1 {
+                    margin-bottom:
+                        20px;
+                }
+
+                table {
+                    width:
+                        100%;
+
+                    border-collapse:
+                        collapse;
+                }
+
+                th,
+                td {
+                    border:
+                        1px solid #999;
+
+                    padding:
+                        8px;
+
+                    text-align:
+                        left;
+                }
+
+                th {
+                    background:
+                        #eef3ff;
+
+                    font-weight:
+                        700;
+                }
+
+                tr:nth-child(even) {
+                    background:
+                        #f8f9fc;
+                }
+
+            </style>
+
+        </head>
+
+        <body>
+
+            <h1>
+                Tabular Preview
+            </h1>
+
+            <table>
+
+                <thead>
+
+                    <tr>
+    `;
+
+
+    columns.forEach(
+        function(column) {
+
+            html +=
+                "<th>" +
+                generatorEscapeHtml(
+                    column
+                ) +
+                "</th>";
+
+        }
+    );
+
+
+    html += `
+                    </tr>
+
+                </thead>
+
+                <tbody>
+    `;
+
+
+    rows.forEach(
+        function(row) {
+
+            html += "<tr>";
+
+
+            columns.forEach(
+                function(column) {
+
+                    html +=
+                        "<td>" +
+                        generatorEscapeHtml(
+                            row[column] ?? ""
+                        ) +
+                        "</td>";
+
+                }
+            );
+
+
+            html += "</tr>";
+
+        }
+    );
+
+
+    html += `
+                </tbody>
+
+            </table>
+
+        </body>
+
+        </html>
+    `;
+
+
+    const printWindow =
+        window.open(
+            "",
+            "_blank",
+            "width=1000,height=700"
+        );
+
+
+    if (!printWindow) {
+
+        alert(
+            "Please allow popups to print the PDF."
+        );
+
+        return;
+
+    }
+
+
+    printWindow.document.open();
+
+    printWindow.document.write(
+        html
+    );
+
+    printWindow.document.close();
+
+
+    printWindow.focus();
+
+
+    setTimeout(
+        function() {
+
+            printWindow.print();
+
+        },
+        500
+    );
+
+}
+    /*
+     * ============================
+     * TXT
+     * ============================
+     */
+    if (format === "txt") {
+
+        const text =
+            rows
+                .map(
+                    function(row, index) {
+
+                        const lines = [];
+
+                        lines.push(
+                            "Row " +
+                            (index + 1)
+                        );
+
+                        Object.entries(
+                            row
+                        ).forEach(
+                            function(
+                                [key, value]
+                            ) {
+
+                                lines.push(
+                                    key +
+                                    ": " +
+                                    value
+                                );
+
+                            }
+                        );
+
+
+                        return lines.join(
+                            "\n"
+                        );
+
+                    }
+                )
+                .join(
+                    "\n\n"
+                );
+
+
+        downloadBlob(
+            text,
+            "tabular-preview.txt",
+            "text/plain;charset=utf-8;"
+        );
+
+
+        return;
+
+    }
+
+
+    /*
+     * ============================
+     * PDF
+     * ============================
+     */
+    if (format === "pdf") {
+
+        printNonSqlPreviewAsPdf(
+            rows
+        );
+
+        return;
+
+    }
+
+}
 
 function csvEscape(value) {
 
@@ -1296,6 +2420,16 @@ function csvEscape(value) {
 
     return text;
 }
+
+let htmlElementCounter = 0;
+
+const htmlBuilderState = {
+
+    elements: [],
+
+    selectedId: null
+
+};
 
 document.addEventListener(
     "DOMContentLoaded",
@@ -1337,278 +2471,59 @@ document.addEventListener(
             );
 
         }
+           const targetSelect =
+            document.querySelector(
+                "#targetType"
+            ) ||
+            document.querySelector(
+                ".target-type"
+            ) ||
+            window.targetType;
 
-    }
-);
-/* ============================================================
-   NON-SQL TABLE PREVIEW
-============================================================ */
 
-function renderNonSqlTablePreview() {
+        if (targetSelect) {
 
-    let container =
-        document.getElementById(
-            "nonSqlTablePreview"
-        );
+            window.targetType =
+                targetSelect;
 
 
-    /*
-     * Create container only once.
-     */
+            targetSelect.addEventListener(
+                "change",
+                function () {
 
-    if (!container) {
-
-        container =
-            document.createElement("div");
-
-        container.id =
-            "nonSqlTablePreview";
-
-        container.className =
-            "non-sql-table-preview";
-
-
-        const keyValueTab =
-            document.getElementById(
-                "key-value-tab"
-            );
-
-        if (keyValueTab) {
-
-            keyValueTab.appendChild(
-                container
-            );
-
-        }
-
-    }
-
-
-    container.innerHTML = "";
-
-
-    if (
-        nonSqlTableState.columns.length === 0
-    ) {
-
-        container.style.display =
-            "none";
-
-        return;
-    }
-
-
-    container.style.display =
-        "block";
-
-
-    const title =
-        document.createElement("h3");
-
-    title.textContent =
-        "Tabular Data Preview";
-
-    container.appendChild(title);
-
-
-    const description =
-        document.createElement("p");
-
-    description.textContent =
-        "Repeated keys are automatically placed into successive records.";
-
-    container.appendChild(
-        description
-    );
-
-
-    const wrapper =
-        document.createElement("div");
-
-    wrapper.className =
-        "non-sql-table-wrapper";
-
-
-    const table =
-        document.createElement("table");
-
-    table.className =
-        "non-sql-preview-table";
-
-
-    /*
-     * HEADER
-     */
-
-    const thead =
-        document.createElement("thead");
-
-    const headerRow =
-        document.createElement("tr");
-
-
-    nonSqlTableState.columns.forEach(
-        column => {
-
-            const th =
-                document.createElement("th");
-
-            th.textContent =
-                column.key;
-
-            headerRow.appendChild(th);
-
-        }
-    );
-
-
-    const actionTh =
-        document.createElement("th");
-
-    actionTh.textContent =
-        "Row";
-
-    headerRow.appendChild(
-        actionTh
-    );
-
-
-    thead.appendChild(
-        headerRow
-    );
-
-    table.appendChild(
-        thead
-    );
-
-
-    /*
-     * BODY
-     */
-
-    const tbody =
-        document.createElement("tbody");
-
-
-    nonSqlTableState.rows.forEach(
-        (record, rowIndex) => {
-
-            const tr =
-                document.createElement("tr");
-
-
-            nonSqlTableState.columns.forEach(
-                column => {
-
-                    const td =
-                        document.createElement("td");
-
-                    const cell =
-                        record[
-                            column.key
-                        ];
-
-
-                    const input =
-                        document.createElement(
-                            "input"
-                        );
-
-                    input.type =
-                        "text";
-
-                    input.value =
-                        cell
-                            ? cell.value
-                            : "";
-
-                    input.dataset.key =
-                        column.key;
-
-                    input.dataset.rowIndex =
-                        rowIndex;
-
-
-                    input.addEventListener(
-                        "input",
-                        function () {
-
-                            if (
-                                nonSqlTableState.rows[
-                                    rowIndex
-                                ][column.key]
-                            ) {
-
-                                nonSqlTableState.rows[
-                                    rowIndex
-                                ][column.key].value =
-                                    this.value;
-
-                            } else {
-
-                                nonSqlTableState.rows[
-                                    rowIndex
-                                ][column.key] = {
-
-                                    value:
-                                        this.value,
-
-                                    type:
-                                        column.type
-
-                                };
-
-                            }
-
-                        }
-                    );
-
-
-                    td.appendChild(
-                        input
-                    );
-
-                    tr.appendChild(
-                        td
-                    );
+                    updateVisualBuilderVisibility();
 
                 }
             );
+        }
 
+        /*
+         * Set correct state immediately
+         * when the page loads.
+         */
+    
+        if (
+            typeof updateVisualBuilderVisibility ===
+            "function"
+        ) {
 
-            const actionTd =
-                document.createElement("td");
-
-            actionTd.textContent =
-                rowIndex + 1;
-
-
-            tr.appendChild(
-                actionTd
-            );
-
-
-            tbody.appendChild(
-                tr
-            );
+            updateVisualBuilderVisibility();
 
         }
-    );
+       initializeHtmlBuilderToolbar();  
+ initializeGeneratorTargetFromUrl();
+  initializeVisualHtmlCssBuilder();
+   if (
+            window.targetType &&
+            window.targetType.value === "html"
+        ) {
 
+          //  initializeHtmlDesignBuilder();
 
-    table.appendChild(
-        tbody
-    );
+        }
 
-
-    wrapper.appendChild(
-        table
-    );
-
-    container.appendChild(
-        wrapper
-    );
-}
+    }
+);
 
 
 function collectNonSqlDataFromDOM() {
@@ -4711,15 +5626,20 @@ function generateByTarget(data, target) {
     }
 }
 
+let htmlDesignBuilderInitialized =
+    false;
+
 function updateVisualBuilderVisibility() {
 
     const builder =
-        document.querySelector(
-            "#visualHtmlCssBuilder"
+        document.getElementById(
+            "visualHtmlCssBuilder"
         );
 
-
     if (!builder) {
+        console.warn(
+            "visualHtmlCssBuilder not found."
+        );
         return;
     }
 
@@ -4728,23 +5648,2075 @@ function updateVisualBuilderVisibility() {
         window.targetType
             ? String(
                 window.targetType.value || ""
-            ).toLowerCase()
+            )
+                .trim()
+                .toLowerCase()
             : "";
 
 
-    if (
-        target === "html" ||
-        target === "css"
+    console.log(
+        "HTML BUILDER VISIBILITY TARGET:",
+        target
+    );
+
+
+    if (target === "html") {
+
+        builder.style.display = "block";
+
+
+        /*
+         * Builder DOM is now visible.
+         */
+
+        if (
+            typeof window
+                .initializeVisualHtmlCssBuilder ===
+            "function"
+        ) {
+
+            window.initializeVisualHtmlCssBuilder();
+
+        }
+
+
+        if (
+            typeof window
+                .initializeHtmlDesignBuilder ===
+            "function"
+        ) {
+
+            window.initializeHtmlDesignBuilder();
+
+        }
+
+        return;
+    }
+
+
+    /*
+     * Every non-HTML type:
+     * hide the entire HTML builder.
+     */
+
+    builder.style.display = "none";
+
+}
+
+function getCurrentGeneratorTarget() {
+
+    /*
+     * First preference:
+     * existing global select.
+     */
+
+    if (window.targetType) {
+
+        const value =
+            String(
+                window.targetType.value || ""
+            )
+            .trim()
+            .toLowerCase();
+
+        if (value) {
+            return value;
+        }
+    }
+
+
+    /*
+     * Second preference:
+     * find select directly.
+     */
+
+    const select =
+        document.querySelector(
+            "#targetType, #generatorTarget, select[name='targetType']"
+        );
+
+    if (select) {
+
+        const value =
+            String(
+                select.value || ""
+            )
+            .trim()
+            .toLowerCase();
+
+        if (value) {
+            return value;
+        }
+    }
+
+
+    /*
+     * Third preference:
+     * URL:
+     *
+     * index.html?type=html
+     */
+
+    const params =
+        new URLSearchParams(
+            window.location.search
+        );
+
+    return String(
+        params.get("type") || ""
+    )
+    .trim()
+    .toLowerCase();
+
+}
+
+function getDefaultHtmlStyles(type) {
+
+    const styles = {
+
+        width: "",
+        height: "",
+        margin: "8px 0",
+        padding: "8px",
+        color: "",
+        backgroundColor: "",
+        fontSize: "",
+        fontWeight: "",
+        textAlign: "",
+        display: "",
+        position: "",
+        top: "",
+        right: "",
+        bottom: "",
+        left: "",
+        border: "",
+        borderRadius: "",
+        boxShadow: "",
+        opacity: ""
+
+    };
+
+
+    switch (
+        String(type || "")
+            .toLowerCase()
     ) {
 
-        builder.style.display =
-            "block";
+        case "heading":
 
-    } else {
+            styles.margin =
+                "16px 0 8px";
 
-        builder.style.display =
-            "none";
+            styles.fontWeight =
+                "700";
+
+            break;
+
+
+        case "paragraph":
+
+            styles.margin =
+                "8px 0";
+
+            styles.lineHeight =
+                "1.6";
+
+            break;
+
+
+        case "image":
+
+            styles.maxWidth =
+                "100%";
+
+            styles.height =
+                "auto";
+
+            styles.display =
+                "block";
+
+            break;
+
+
+        case "button":
+
+            styles.padding =
+                "10px 18px";
+
+            styles.borderRadius =
+                "8px";
+
+            styles.cursor =
+                "pointer";
+
+            break;
+
+
+        case "video":
+        case "audio":
+
+            styles.maxWidth =
+                "100%";
+
+            break;
+
+
+        case "section":
+        case "article":
+        case "div":
+
+            styles.padding =
+                "16px";
+
+            styles.margin =
+                "8px 0";
+
+            break;
+
+    }
+
+
+    return styles;
+}
+
+function initializeHtmlBuilderToolbar() {
+
+    const buttons =
+        document.querySelectorAll(
+            ".html-builder-add-btn"
+        );
+
+
+    buttons.forEach(
+        function (button) {
+
+            button.addEventListener(
+                "click",
+                function () {
+
+                    const type =
+                        this.dataset.htmlType;
+
+                    if (!type) {
+                        return;
+                    }
+
+
+                    addHtmlBuilderElement(
+                        type
+                    );
+
+                }
+            );
+
+        }
+    );
+
+}
+
+function createHtmlElement(
+    type = "text",
+    content = null,
+    elementData = null,
+    position = "bottom"
+) {
+
+    const builder =
+        document.getElementById(
+            "visualHtmlCssBuilder"
+        );
+
+    if (!builder) {
+        console.warn(
+            "visualHtmlCssBuilder not found."
+        );
+        return null;
+    }
+
+
+    const canvas =
+        builder.querySelector(
+            "#htmlDesignCanvas"
+        );
+
+    if (!canvas) {
+        console.warn(
+            "htmlDesignCanvas not found inside visualHtmlCssBuilder."
+        );
+        return null;
+    }
+
+
+    /*
+     * CREATE STATE DATA IF THIS IS
+     * A NEW ELEMENT
+     */
+
+    if (!elementData) {
+
+        elementData = {
+
+            id:
+                "html-element-" +
+                Date.now() +
+                "-" +
+                Math.random()
+                    .toString(36)
+                    .slice(2, 7),
+
+            type:
+                type,
+
+            content:
+                content !== null
+                    ? content
+                    : getDefaultHtmlContent(type),
+
+            parentId:
+                null,
+
+            styles:
+                typeof getDefaultHtmlStyles ===
+                    "function"
+                    ? getDefaultHtmlStyles(type)
+                    : {}
+
+        };
+
+    }
+
+
+    /*
+     * OUTER EDITABLE CONTAINER
+     */
+
+    const container =
+        document.createElement(
+            "div"
+        );
+
+    container.id =
+        elementData.id;
+
+    container.className =
+        "html-design-element";
+
+    container.dataset.htmlType =
+        elementData.type;
+
+    container.dataset.elementId =
+        elementData.id;
+
+
+    /*
+     * APPLY SAVED STYLES
+     */
+
+    if (
+        elementData.styles &&
+        typeof elementData.styles === "object"
+    ) {
+
+        Object.entries(
+            elementData.styles
+        ).forEach(
+            function ([property, value]) {
+
+                if (
+                    value !== null &&
+                    value !== undefined &&
+                    value !== ""
+                ) {
+
+                    container.style.setProperty(
+                        property,
+                        value
+                    );
+
+                }
+
+            }
+        );
+
+    }
+
+
+    /*
+     * DRAGGABLE
+     */
+
+    container.draggable = true;
+
+    container.addEventListener(
+        "dragstart",
+        function (event) {
+
+            event.dataTransfer.effectAllowed =
+                "move";
+
+            event.dataTransfer.setData(
+                "text/html-builder-id",
+                elementData.id
+            );
+
+            event.dataTransfer.setData(
+                "text/plain",
+                elementData.id
+            );
+
+            container.classList.add(
+                "html-element-dragging"
+            );
+
+        }
+    );
+
+
+    container.addEventListener(
+        "dragend",
+        function () {
+
+            container.classList.remove(
+                "html-element-dragging"
+            );
+
+        }
+    );
+
+
+    /*
+     * CONTENT
+     */
+
+    const contentElement =
+        createHtmlElementContent(
+            elementData.type,
+            elementData
+        );
+
+    if (contentElement) {
+
+        container.appendChild(
+            contentElement
+        );
+
+    }
+
+
+    /*
+     * POSITION BUTTONS
+     */
+
+    addHtmlPositionButtons(
+        container
+    );
+
+
+    /*
+     * DRAG/DROP
+     */
+
+    enableHtmlElementDragDrop(
+        container
+    );
+
+
+    /*
+     * SELECT ELEMENT
+     */
+
+    container.addEventListener(
+        "click",
+        function (event) {
+
+            if (
+                event.target.closest(
+                    ".html-add-position-btn"
+                )
+            ) {
+                return;
+            }
+
+            event.stopPropagation();
+
+            selectHtmlElement(
+                container
+            );
+
+        }
+    );
+
+
+    /*
+     * INSERT INTO CANVAS
+     */
+
+    insertHtmlElementAtPosition(
+        canvas,
+        container,
+        position
+    );
+
+
+    return container;
+}
+
+// function createHtmlElementContent(
+//     type,
+//     elementData
+// ) {
+
+//     let content;
+
+
+//     switch (type) {
+
+//         case "heading":
+
+//             content =
+//                 document.createElement(
+//                     "h1"
+//                 );
+
+//             content.textContent =
+//                 elementData.content ||
+//                 "My Heading";
+
+//             break;
+
+
+//         case "paragraph":
+
+//             content =
+//                 document.createElement(
+//                     "p"
+//                 );
+
+//             content.textContent =
+//                 elementData.content ||
+//                 "Enter your paragraph here...";
+
+//             break;
+
+
+//         case "text":
+
+//             content =
+//                 document.createElement(
+//                     "span"
+//                 );
+
+//             content.textContent =
+//                 elementData.content ||
+//                 "Enter text here...";
+
+//             break;
+
+
+//         case "image":
+
+//             content =
+//                 document.createElement(
+//                     "img"
+//                 );
+
+//             content.src =
+//                 elementData.content ||
+//                 "";
+
+//             content.alt =
+//                 "Generated image";
+
+//             break;
+
+
+//         case "video":
+
+//             content =
+//                 document.createElement(
+//                     "video"
+//                 );
+
+//             content.controls =
+//                 true;
+
+//             content.src =
+//                 elementData.content ||
+//                 "";
+
+//             break;
+
+
+//         case "audio":
+
+//             content =
+//                 document.createElement(
+//                     "audio"
+//                 );
+
+//             content.controls =
+//                 true;
+
+//             content.src =
+//                 elementData.content ||
+//                 "";
+
+//             break;
+
+
+//         case "button":
+
+//             content =
+//                 document.createElement(
+//                     "button"
+//                 );
+
+//             content.type =
+//                 "button";
+
+//             content.textContent =
+//                 elementData.content ||
+//                 "Click Me";
+
+//             break;
+
+
+//         case "link":
+
+//             content =
+//                 document.createElement(
+//                     "a"
+//                 );
+
+//             content.href =
+//                 elementData.content ||
+//                 "#";
+
+//             content.textContent =
+//                 "Link";
+
+//             break;
+
+
+//         default:
+
+//             content =
+//                 document.createElement(
+//                     "div"
+//                 );
+
+//             content.textContent =
+//                 elementData.content ||
+//                 "Container";
+
+//             break;
+
+//     }
+
+
+//     return content;
+
+// }
+
+// function initializeHtmlDesignBuilder() {
+
+//     const target =
+//         getCurrentGeneratorTarget();
+
+//     if (target !== "html") {
+//         return;
+//     }
+
+
+//     const canvas =
+//         document.getElementById(
+//             "htmlDesignCanvas"
+//         );
+
+//     if (!canvas) {
+
+//         console.warn(
+//             "HTML builder canvas not found."
+//         );
+
+//         return;
+//     }
+
+//  /*
+//      * Don't create another initial element
+//      * if one already exists.
+//      */
+
+//     if (
+//         htmlBuilderState.elements.length > 0
+//     ) {
+
+//         renderHtmlBuilder();
+
+//         return;
+//     }
+//     /*
+//      * Only create initial element once.
+//      */
+
+//     if (
+//         canvas.children.length === 0
+//     ) {
+
+//         const elementData = {
+
+//             id:
+//                 "html-element-" +
+//                 Date.now() +
+//                 "-" +
+//                 Math.random()
+//                     .toString(36)
+//                     .slice(2, 7),
+
+//             type:
+//                 "paragraph",
+
+//             content:
+//                 "Enter your paragraph here...",
+
+//             parentId:
+//                 null,
+
+//             styles:
+//                 getDefaultHtmlStyles(
+//                     "paragraph"
+//                 )
+
+//         };
+
+
+//         /*
+//          * Keep it in builder state.
+//          */
+
+//         htmlBuilderState.elements.push(
+//             elementData
+//         );
+
+
+//         htmlBuilderState.selectedId =
+//             elementData.id;
+
+
+//         /*
+//          * Render the actual DOM element.
+//          */
+
+//         createHtmlElement(
+//             elementData.type,
+//             "bottom",
+//             elementData
+//         );
+
+//          renderHtmlBuilder();
+//     }
+
+// }
+
+function initializeHtmlDesignBuilder() {
+
+    const target =
+        getCurrentGeneratorTarget();
+
+    if (
+        String(target || "")
+            .trim()
+            .toLowerCase() !== "html"
+    ) {
+        return;
+    }
+
+
+    const builder =
+        document.getElementById(
+            "visualHtmlCssBuilder"
+        );
+
+    if (!builder) {
+        return;
+    }
+
+
+    const canvas =
+        builder.querySelector(
+            "#htmlDesignCanvas"
+        );
+
+    if (!canvas) {
+
+        console.error(
+            "htmlDesignCanvas is missing from visualHtmlCssBuilder."
+        );
+
+        return;
+    }
+
+
+    /*
+     * Create first HTML element only once.
+     */
+    if (
+        canvas.children.length === 0
+    ) {
+
+        createHtmlElement(
+            "paragraph",
+            "Enter your paragraph here...",
+            null,
+            "bottom"
+        );
 
     }
 
 }
+window.initializeHtmlDesignBuilder =
+    initializeHtmlDesignBuilder;
+
+function createHtmlElementContent(
+    type
+) {
+
+    let element;
+
+    switch (type) {
+
+        case "heading":
+
+            element =
+                document.createElement(
+                    "h1"
+                );
+
+            element.contentEditable =
+                "true";
+
+            element.textContent =
+                "My Heading";
+
+            break;
+
+
+        case "paragraph":
+
+            element =
+                document.createElement(
+                    "p"
+                );
+
+            element.contentEditable =
+                "true";
+
+            element.textContent =
+                "Enter your paragraph here...";
+
+            break;
+
+
+        case "image":
+
+            element =
+                document.createElement(
+                    "img"
+                );
+
+            element.src =
+                "";
+
+            element.alt =
+                "Image";
+
+            break;
+
+
+        case "video":
+
+            element =
+                document.createElement(
+                    "video"
+                );
+
+            element.controls =
+                true;
+
+            break;
+
+
+        case "audio":
+
+            element =
+                document.createElement(
+                    "audio"
+                );
+
+            element.controls =
+                true;
+
+            break;
+
+
+        case "button":
+
+            element =
+                document.createElement(
+                    "button"
+                );
+
+            element.type =
+                "button";
+
+            element.textContent =
+                "Click Me";
+
+            break;
+
+
+        case "link":
+
+            element =
+                document.createElement(
+                    "a"
+                );
+
+            element.href =
+                "#";
+
+            element.textContent =
+                "Click Here";
+
+            break;
+
+
+        case "input":
+
+            element =
+                document.createElement(
+                    "input"
+                );
+
+            element.type =
+                "text";
+
+            element.placeholder =
+                "Enter text";
+
+            break;
+
+
+        case "textarea":
+
+            element =
+                document.createElement(
+                    "textarea"
+                );
+
+            element.placeholder =
+                "Enter text...";
+
+            break;
+
+
+        case "form":
+
+            element =
+                document.createElement(
+                    "form"
+                );
+
+            element.innerHTML =
+                "<input type=\"text\" placeholder=\"Name\">" +
+                "<br>" +
+                "<button type=\"submit\">Submit</button>";
+
+            break;
+
+
+        case "list":
+
+            element =
+                document.createElement(
+                    "ul"
+                );
+
+            element.innerHTML =
+                "<li>List item 1</li>" +
+                "<li>List item 2</li>";
+
+            break;
+
+
+        case "table":
+
+            element =
+                document.createElement(
+                    "table"
+                );
+
+            element.innerHTML =
+                "<tr><th>Column 1</th><th>Column 2</th></tr>" +
+                "<tr><td>Data</td><td>Data</td></tr>";
+
+            break;
+
+
+        case "div":
+
+            element =
+                document.createElement(
+                    "div"
+                );
+
+            element.textContent =
+                "Div container";
+
+            break;
+
+
+        case "section":
+
+            element =
+                document.createElement(
+                    "section"
+                );
+
+            element.textContent =
+                "Section";
+
+            break;
+
+
+        case "article":
+
+            element =
+                document.createElement(
+                    "article"
+                );
+
+            element.textContent =
+                "Article";
+
+            break;
+
+
+        case "header":
+
+            element =
+                document.createElement(
+                    "header"
+                );
+
+            element.textContent =
+                "Header";
+
+            break;
+
+
+        case "footer":
+
+            element =
+                document.createElement(
+                    "footer"
+                );
+
+            element.textContent =
+                "Footer";
+
+            break;
+
+
+        case "nav":
+
+            element =
+                document.createElement(
+                    "nav"
+                );
+
+            element.textContent =
+                "Navigation";
+
+            break;
+
+
+        case "main":
+
+            element =
+                document.createElement(
+                    "main"
+                );
+
+            element.textContent =
+                "Main content";
+
+            break;
+
+
+        case "label":
+
+            element =
+                document.createElement(
+                    "label"
+                );
+
+            element.textContent =
+                "Label";
+
+            break;
+
+
+        default:
+
+            element =
+                document.createElement(
+                    "p"
+                );
+
+            element.contentEditable =
+                "true";
+
+            element.textContent =
+                "Enter text...";
+
+    }
+
+
+    /*
+     * Mark the real HTML element.
+     */
+    element.classList.add(
+        "html-generated-content"
+    );
+
+
+    return element;
+}
+
+function addHtmlPositionButtons(
+    container
+) {
+
+    const positions = [
+        "top",
+        "bottom",
+        "left",
+        "right"
+    ];
+
+
+    positions.forEach(
+        function (position) {
+
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+            button.type =
+                "button";
+
+            button.className =
+                "html-add-position-btn";
+
+            button.dataset.position =
+                position;
+
+            button.textContent =
+                "+";
+
+            button.title =
+                "Add element " +
+                position;
+
+
+            button.addEventListener(
+                "click",
+                function (event) {
+
+                    event.stopPropagation();
+
+
+                    openHtmlElementTypeChooser(
+                        position,
+                        container
+                    );
+
+                }
+            );
+
+
+            container.appendChild(
+                button
+            );
+
+        }
+    );
+}
+
+function insertHtmlElementAtPosition(
+    canvas,
+    container,
+    position
+) {
+
+    const elements =
+        Array.from(
+            canvas.children
+        )
+            .filter(
+                element =>
+                    element.classList.contains(
+                        "html-design-element"
+                    )
+            );
+
+
+    if (
+        elements.length === 0
+    ) {
+
+        canvas.appendChild(
+            container
+        );
+
+        return;
+    }
+
+
+    const reference =
+        elements[
+            elements.length - 1
+        ];
+
+
+    if (
+        position === "top" ||
+        position === "left"
+    ) {
+
+        reference.before(
+            container
+        );
+
+    } else {
+
+        reference.after(
+            container
+        );
+
+    }
+}
+
+function openHtmlElementTypeChooser(
+    position,
+    referenceElement
+) {
+
+    const existing =
+        document.getElementById(
+            "html-element-type-menu"
+        );
+
+    if (existing) {
+        existing.remove();
+    }
+
+
+    const menu =
+        document.createElement(
+            "div"
+        );
+
+    menu.id =
+        "html-element-type-menu";
+
+    menu.className =
+        "html-element-type-menu";
+
+
+    const title =
+        document.createElement(
+            "strong"
+        );
+
+    title.textContent =
+        "Add element";
+
+    menu.appendChild(
+        title
+    );
+
+
+    const types = [
+
+        ["text", "Text"],
+        ["heading", "Heading"],
+        ["paragraph", "Paragraph"],
+        ["image", "Image"],
+        ["video", "Video"],
+        ["audio", "Audio"],
+        ["button", "Button"],
+        ["link", "Link"],
+        ["input", "Input"],
+        ["textarea", "Textarea"],
+        ["form", "Form"],
+        ["table", "Table"],
+        ["list", "List"],
+        ["div", "Container"],
+        ["section", "Section"],
+        ["article", "Article"],
+        ["header", "Header"],
+        ["footer", "Footer"],
+        ["nav", "Navigation"],
+        ["label", "Label"]
+
+    ];
+
+
+    types.forEach(
+        function ([value, label]) {
+
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+            button.type =
+                "button";
+
+            button.textContent =
+                label;
+
+
+            button.addEventListener(
+                "click",
+                function () {
+
+                    const newElement =
+                        createHtmlElement(
+                            value
+                        );
+
+
+                    if (!newElement) {
+                        return;
+                    }
+
+
+                    if (
+                        position === "top" ||
+                        position === "left"
+                    ) {
+
+                        referenceElement.before(
+                            newElement
+                        );
+
+                    } else {
+
+                        referenceElement.after(
+                            newElement
+                        );
+
+                    }
+
+
+                    menu.remove();
+
+                }
+            );
+
+
+            menu.appendChild(
+                button
+            );
+
+        }
+    );
+
+
+    document.body.appendChild(
+        menu
+    );
+
+
+    /*
+     * Simple positioning.
+     */
+    const rect =
+        referenceElement.getBoundingClientRect();
+
+
+    menu.style.position =
+        "fixed";
+
+    menu.style.left =
+        Math.min(
+            rect.right + 10,
+            window.innerWidth - 230
+        ) + "px";
+
+    menu.style.top =
+        Math.min(
+            rect.top,
+            window.innerHeight - 400
+        ) + "px";
+
+}
+
+function addHtmlBuilderElement(type) {
+
+    const element = {
+
+        id:
+            "html-element-" +
+            Date.now() +
+            "-" +
+            Math.random()
+                .toString(36)
+                .slice(2, 7),
+
+        type:
+            type,
+
+        content:
+            getDefaultHtmlContent(type),
+
+        parentId:
+            null,
+
+         styles:
+            typeof getDefaultHtmlStyles === "function"
+                ? getDefaultHtmlStyles(
+                    type
+                )
+                : {}
+
+    };
+
+
+    htmlBuilderState.elements.push(
+        element
+    );
+
+
+    htmlBuilderState.selectedId =
+        element.id;
+
+
+    renderHtmlBuilder();
+
+}
+
+function renderHtmlBuilder() {
+
+    const canvas =
+        document.getElementById(
+            "htmlDesignCanvas"
+        );
+
+
+    if (!canvas) {
+        return;
+    }
+
+
+    canvas.innerHTML =
+        "";
+
+
+    htmlBuilderState.elements.forEach(
+        function (elementData) {
+
+            createHtmlElement(
+                elementData.type,
+                "bottom",
+                elementData
+            );
+
+        }
+    );
+
+}
+
+let draggedHtmlElement = null;
+
+// function makeHtmlElementDraggable(
+//     element
+// ) {
+
+//     if (!element) {
+//         return;
+//     }
+
+
+//     element.draggable =
+//         true;
+
+
+//     element.addEventListener(
+//         "dragstart",
+//         function (event) {
+
+//             event.dataTransfer.effectAllowed =
+//                 "move";
+
+//             event.dataTransfer.setData(
+//                 "text/plain",
+//                 element.id
+//             );
+
+//             element.classList.add(
+//                 "dragging"
+//             );
+
+//         }
+//     );
+
+
+//     element.addEventListener(
+//         "dragend",
+//         function () {
+
+//             element.classList.remove(
+//                 "dragging"
+//             );
+
+//         }
+//     );
+
+// }
+
+function handleGeneratorTargetChange() {
+
+    const target =
+        getCurrentGeneratorTarget();
+
+
+    console.log(
+        "TARGET SELECTED:",
+        target
+    );
+
+
+    /*
+     * Normal key/value UI
+     */
+
+    const keyValueLayout =
+        document.getElementById(
+            "keyValueTabContent"
+        ) ||
+        document.querySelector(
+            ".key-value-layout"
+        );
+
+
+    /*
+     * HTML builder
+     */
+
+    const htmlBuilder =
+        document.getElementById(
+            "visualHtmlCssBuilder"
+
+        );
+
+
+    if (target === "html") {
+
+        if (keyValueLayout) {
+            keyValueLayout.style.display =
+                "none";
+        }
+
+        if (htmlBuilder) {
+            htmlBuilder.style.display =
+                "block";
+        }
+
+      //  initializeHtmlDesignBuilder();
+
+    } else {
+
+        if (keyValueLayout) {
+            keyValueLayout.style.display =
+                "";
+        }
+
+        if (htmlBuilder) {
+            htmlBuilder.style.display =
+                "none";
+        }
+
+    }
+
+
+    /*
+     * Datatype dropdowns only for
+     * normal non-SQL targets.
+     */
+
+    if (
+        target !== "html" &&
+        typeof refreshDatatypeDropdowns ===
+            "function"
+    ) {
+
+        refreshDatatypeDropdowns();
+
+    }
+
+
+    if (
+        typeof updateSqlConstraintVisibility ===
+            "function"
+    ) {
+
+        updateSqlConstraintVisibility();
+
+    }
+
+}
+window.targetType.addEventListener(
+    "change",
+    function () {
+
+       // refreshDatatypeDropdowns();
+
+        updateVisualBuilderVisibility();
+if (targetType) {
+
+    targetType.addEventListener(
+        "change",
+        handleGeneratorTargetChange
+    );
+
+}
+    }
+);
+
+function initializeGeneratorTargetFromUrl() {
+
+    const params =
+        new URLSearchParams(
+            window.location.search
+        );
+
+    const urlTarget =
+        String(
+            params.get("type") || ""
+        )
+        .trim()
+        .toLowerCase();
+
+
+    if (!urlTarget) {
+        return "";
+    }
+
+
+    if (!targetType) {
+        return urlTarget;
+    }
+
+
+    const optionExists =
+        Array.from(
+            targetType.options
+        ).some(
+            option =>
+                option.value.toLowerCase() ===
+                urlTarget
+        );
+
+
+    if (!optionExists) {
+
+        console.warn(
+            "Unknown generator target:",
+            urlTarget
+        );
+
+        return "";
+    }
+
+
+    targetType.value =
+        urlTarget;
+
+
+    console.log(
+        "Generator target loaded from Home:",
+        urlTarget
+    );
+
+
+    return urlTarget;
+}
+
+function enableHtmlElementDragDrop(
+    element
+) {
+
+    element.addEventListener(
+        "dragstart",
+        function () {
+
+            draggedHtmlElement =
+                element;
+
+            element.classList.add(
+                "html-element-dragging"
+            );
+
+        }
+    );
+
+
+    element.addEventListener(
+        "dragend",
+        function () {
+
+            element.classList.remove(
+                "html-element-dragging"
+            );
+
+            draggedHtmlElement =
+                null;
+
+        }
+    );
+
+
+    element.addEventListener(
+        "dragover",
+        function (event) {
+
+            event.preventDefault();
+
+        }
+    );
+
+
+    element.addEventListener(
+        "drop",
+        function (event) {
+
+            event.preventDefault();
+
+
+            if (
+                !draggedHtmlElement ||
+                draggedHtmlElement === element
+            ) {
+                return;
+            }
+
+
+            const rect =
+                element.getBoundingClientRect();
+
+
+            const middle =
+                rect.top +
+                rect.height / 2;
+
+
+            if (
+                event.clientY < middle
+            ) {
+
+                element.before(
+                    draggedHtmlElement
+                );
+
+            } else {
+
+                element.after(
+                    draggedHtmlElement
+                );
+
+            }
+
+        }
+    );
+}
+
+
+function getDefaultHtmlContent(type) {
+
+    switch (type) {
+
+        case "heading":
+            return "Your Heading";
+
+        case "paragraph":
+            return "Your paragraph text goes here.";
+
+        case "text":
+            return "Your text";
+
+        case "button":
+            return "Click Me";
+
+        case "link":
+            return "Visit Link";
+
+        case "image":
+            return "";
+
+        case "video":
+            return "";
+
+        case "audio":
+            return "";
+
+        default:
+            return "";
+
+    }
+
+}
+
+function createHtmlInsertControls(element) {
+
+    const controls =
+        document.createElement(
+            "div"
+        );
+
+    controls.className =
+        "html-insert-controls";
+
+
+    const positions = [
+        "top",
+        "right",
+        "bottom",
+        "left"
+    ];
+
+
+    positions.forEach(
+        function(position) {
+
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+            button.type =
+                "button";
+
+            button.className =
+                "html-insert-btn html-insert-" +
+                position;
+
+            button.textContent =
+                "+";
+
+            button.title =
+                "Add content " +
+                position;
+
+
+            button.addEventListener(
+                "click",
+                function(event) {
+
+                    event.stopPropagation();
+
+
+                    openHtmlContentPicker(
+                        element,
+                        position
+                    );
+
+                }
+            );
+
+
+            controls.appendChild(
+                button
+            );
+
+        }
+    );
+
+
+    return controls;
+
+}
+
+function openHtmlContentPicker(
+    referenceElement,
+    position
+) {
+
+    /*
+     * Your existing HTML types
+     * can populate this palette.
+     */
+
+    const type =
+        prompt(
+            "Enter content type:\n\n" +
+            "heading\n" +
+            "paragraph\n" +
+            "text\n" +
+            "image\n" +
+            "video\n" +
+            "audio\n" +
+            "button\n" +
+            "link\n" +
+            "container"
+        );
+
+
+    if (!type) {
+        return;
+    }
+
+
+    addHtmlElementRelativeTo(
+        referenceElement,
+        type,
+        position
+    );
+
+}
+
+
+
+// function appendToHtmlCanvas(element) {
+
+//     const canvas =
+//         document.getElementById(
+//             "htmlDesignCanvas"
+//         );
+
+//     if (!canvas || !element) {
+//         return;
+//     }
+
+//     canvas.appendChild(
+//         element
+//     );
+    
+// canvas.addEventListener(
+//     "dragover",
+//     function(event) {
+
+//         event.preventDefault();
+
+//     }
+// );
+
+
+// canvas.addEventListener(
+//     "drop",
+//     function(event) {
+
+//         event.preventDefault();
+
+
+//         const draggedId =
+//             event.dataTransfer.getData(
+//                 "text/html-builder-id"
+//             );
+
+
+//         if (!draggedId) {
+//             return;
+//         }
+
+
+//         const dragged =
+//             htmlBuilderState.elements.find(
+//                 function(item) {
+
+//                     return item.id === draggedId;
+
+//                 }
+//             );
+
+
+//         if (!dragged) {
+//             return;
+//         }
+
+
+//         /*
+//          * Position can later be calculated
+//          * from mouse coordinates.
+//          */
+//         dragged.position.x =
+//             event.offsetX;
+
+//         dragged.position.y =
+//             event.offsetY;
+
+
+//         renderHtmlBuilder();
+
+//     }
+// );
+// }
+// visualElement.addEventListener(
+//     "click",
+//     function(event) {
+
+//         event.stopPropagation();
+
+//         htmlBuilderState.selectedId =
+//             elementData.id;
+
+//         openHtmlCssPalette(
+//             elementData
+//         );
+
+//     }
+// );
+
+// function getRealCssSelector(element) {
+
+//     if (!element) {
+//         return "";
+//     }
+
+
+//     if (element.id) {
+
+//         return "#" +
+//             CSS.escape(
+//                 element.id
+//             );
+
+//     }
+
+
+//     if (element.classList.length) {
+
+//         return (
+//             element.tagName.toLowerCase() +
+//             "." +
+//             Array.from(
+//                 element.classList
+//             )
+//                 .map(
+//                     cls =>
+//                         CSS.escape(cls)
+//                 )
+//                 .join(".")
+//         );
+
+//     }
+
+
+//     return element.tagName
+//         .toLowerCase();
+
+// }

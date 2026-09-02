@@ -23,7 +23,13 @@
  * ============================================================
  */
 
-const targetType = document.getElementById("targetType");
+const targetType =
+    document.getElementById(
+        "targetType"
+    );
+
+window.targetType =
+    targetType;
 
 const keyValueTableBody =
     document.getElementById("keyValueTableBody");
@@ -170,6 +176,148 @@ let sqlDatabase = {
 
 };
 
+function updateGeneratorLayoutVisibility() {
+
+    const target =
+        window.targetType
+            ? String(
+                window.targetType.value || ""
+            )
+                .trim()
+                .toLowerCase()
+            : "";
+
+
+    console.log(
+        "GENERATOR LAYOUT TARGET:",
+        target
+    );
+
+
+    const keyValueTab =
+        document.getElementById(
+            "key-value-tab"
+        );
+
+
+    const generatorTabs =
+        document.querySelector(
+            ".generator-tabs"
+        );
+
+
+    const htmlBuilder =
+        document.getElementById(
+            "visualHtmlCssBuilder"
+        );
+
+
+    /*
+     * =========================================
+     * HTML
+     * =========================================
+     */
+
+    if (target === "html") {
+
+        /*
+         * Hide Key/Value interface.
+         */
+
+        if (keyValueTab) {
+
+            keyValueTab.style.display =
+                "none";
+
+        }
+
+
+        /*
+         * Hide Key/Value / Output tabs
+         * if you want HTML builder to have
+         * its own interface.
+         */
+
+        if (generatorTabs) {
+
+            generatorTabs.style.display =
+                "none";
+
+        }
+
+
+        /*
+         * Show HTML builder.
+         */
+
+        if (htmlBuilder) {
+
+            htmlBuilder.style.display =
+                "block";
+
+        }
+
+
+        /*
+         * Initialize HTML builder
+         * only now.
+         */
+
+        if (
+            typeof window.initializeVisualHtmlCssBuilder ===
+            "function"
+        ) {
+
+            window.initializeVisualHtmlCssBuilder();
+
+        }
+
+
+        if (
+            typeof window.initializeHtmlDesignBuilder ===
+            "function"
+        ) {
+
+            window.initializeHtmlDesignBuilder();
+
+        }
+
+
+        return;
+
+    }
+
+
+    /*
+     * =========================================
+     * NON-HTML
+     * =========================================
+     */
+
+    if (keyValueTab) {
+
+        keyValueTab.style.display =
+            "block";
+
+    }
+
+
+    if (generatorTabs) {
+
+        generatorTabs.style.display =
+            "";
+
+    }
+
+
+    if (htmlBuilder) {
+
+        htmlBuilder.style.display =
+            "none";
+
+    }
+
+}
 /*
  * ============================================================
  * SQL DESIGNER - INSERT GENERATION
@@ -5337,7 +5485,18 @@ function getDefaultType() {
 
 function createRow(
     existingData = null
-) {
+) { 
+    const currentTarget =
+    targetType
+        ? String(
+            targetType.value || ""
+        ).trim().toLowerCase()
+        : "";
+
+if (!currentTarget) {
+    return;
+}
+
      if (!existingData) {
 
         existingData = {
@@ -6038,6 +6197,45 @@ function addRow() {
  */
 
 function refreshDatatypeDropdowns() {
+ const target =
+        window.targetType
+            ? String(
+                window.targetType.value || ""
+            )
+                .trim()
+                .toLowerCase()
+            : "";
+
+
+    if (!target) {
+
+        console.log(
+            "No generator target selected."
+        );
+
+        return;
+
+          }
+
+
+    let profile =
+        DATA_TYPE_PROFILES[target];
+
+
+    if (
+        !profile ||
+        !Array.isArray(profile.types)
+    ) {
+
+          console.warn(
+            "No datatype profile found for:",
+            target
+        );
+
+        return;
+
+    }
+
 
     if (!keyValueTableBody) {
         return;
@@ -6066,7 +6264,7 @@ function refreshDatatypeDropdowns() {
          * IMPORTANT:
          * This is now ALWAYS an ARRAY.
          */
-        const profile =
+        profile =
             getDatatypeProfile();
 
         typeSelect.innerHTML =
@@ -9566,6 +9764,178 @@ buildNonSqlTableFromKeyValue();
      updateSqlConstraintVisibility();
 
 }
+
+   /*
+         * 1. Target select exists
+         */
+         window.targetType =
+            document.getElementById(
+                "targetType"
+            );
+        if (!window.targetType) {
+
+            window.targetType =
+                document.querySelector(
+                    "#targetType, #generatorTarget, select[name='targetType']"
+                );
+
+        }
+
+
+        /*
+         * 2. Determine target
+         */
+        const target =
+            getCurrentGeneratorTarget();
+
+             console.log(
+            "INITIAL GENERATOR TARGET:",
+            target
+        );
+
+         /*
+         * -------------------------------------------------
+         * READ TARGET FROM HOME PAGE
+         * -------------------------------------------------
+         */
+
+        const params =
+            new URLSearchParams(
+                window.location.search
+            );
+
+
+        const urlTarget =
+            String(
+                params.get("type") || ""
+            )
+                .trim()
+                .toLowerCase();
+
+                  /*
+         * -------------------------------------------------
+         * APPLY TARGET
+         * -------------------------------------------------
+         */
+
+        if (urlTarget) {
+
+            const option =
+                Array.from(
+                    window.targetType.options
+                ).find(
+                    function (option) {
+
+                        return (
+                            String(
+                                option.value
+                            )
+                                .trim()
+                                .toLowerCase()
+                            === urlTarget
+                        );
+
+                    }
+                );
+
+
+            if (option) {
+
+                window.targetType.value =
+                    option.value;
+
+            }
+
+        }
+
+
+        console.log(
+            "INITIAL GENERATOR TARGET:",
+            window.targetType.value
+        );
+
+
+        /*
+         * -------------------------------------------------
+         * NOW TARGET IS READY
+         * -------------------------------------------------
+         */
+
+
+        /*
+         * 3. Normal key/value generator
+         */
+        if (
+            typeof refreshDatatypeDropdowns ===
+            "function"
+        ) {
+
+            refreshDatatypeDropdowns();
+
+        }
+
+
+        /*
+         * 4. SQL visibility
+         */
+        if (
+            typeof updateSqlConstraintVisibility ===
+            "function"
+        ) {
+
+            updateSqlConstraintVisibility();
+
+        }
+
+          /*
+         * 5. HTML builder visibility
+         */
+        if (
+            typeof updateVisualBuilderVisibility ===
+            "function"
+        ) {
+
+            updateVisualBuilderVisibility();
+
+        }
+        
+         /*
+         * -------------------------------------------------
+         * TARGET CHANGE
+         * -------------------------------------------------
+         */
+
+        window.targetType.addEventListener(
+            "change",
+            function () {
+
+                console.log(
+                    "TARGET SELECTED:",
+                    this.value
+                );
+   updateGeneratorLayoutVisibility();
+
+                if (
+                    typeof refreshDatatypeDropdowns ===
+                    "function"
+                ) {
+
+                    refreshDatatypeDropdowns();
+
+                }
+
+
+                if (
+                    typeof updateVisualBuilderVisibility ===
+                    "function"
+                ) {
+
+                    updateVisualBuilderVisibility();
+
+                }
+
+            }
+        );
     }
     );
 

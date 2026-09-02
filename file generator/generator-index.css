@@ -779,3 +779,169 @@ button[id*="Add"]:hover,
     }
 
 }
+
+.preview-download-overlay {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 99999;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    background:
+        rgba(15, 23, 42, 0.45);
+
+    backdrop-filter:
+        blur(3px);
+
+}
+
+
+.preview-download-dialog {
+
+    width:
+        min(420px, calc(100vw - 40px));
+
+    padding:
+        26px;
+
+    border-radius:
+        18px;
+
+    background:
+        #ffffff;
+
+    box-shadow:
+        0 20px 60px
+        rgba(15, 23, 42, 0.25);
+
+    border:
+        1px solid #dbe4f5;
+
+}
+
+
+.preview-download-title {
+
+    font-size:
+        20px;
+
+    font-weight:
+        700;
+
+    color:
+        #172554;
+
+    margin-bottom:
+        6px;
+
+}
+
+
+.preview-download-subtitle {
+
+    font-size:
+        13px;
+
+    color:
+        #64748b;
+
+    margin-bottom:
+        22px;
+
+}
+
+
+.preview-download-options {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap:
+        10px;
+
+}
+
+
+.preview-format-btn {
+
+    min-height:
+        44px;
+
+    border:
+        1px solid #cbd5e1;
+
+    border-radius:
+        10px;
+
+    background:
+        #f8fafc;
+
+    color:
+        #172554;
+
+    font-weight:
+        700;
+
+    cursor:
+        pointer;
+
+    transition:
+        0.2s ease;
+
+}
+
+
+.preview-format-btn:hover {
+
+    background:
+        #2563eb;
+
+    color:
+        #ffffff;
+
+    border-color:
+        #2563eb;
+
+    transform:
+        translateY(-1px);
+
+}
+
+
+.preview-download-cancel {
+
+    width:
+        100%;
+
+    margin-top:
+        14px;
+
+    min-height:
+        40px;
+
+    border:
+        none;
+
+    border-radius:
+        9px;
+
+    background:
+        #f1f5f9;
+
+    color:
+        #475569;
+
+    cursor:
+        pointer;
+
+}

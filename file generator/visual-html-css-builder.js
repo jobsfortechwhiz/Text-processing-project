@@ -23,10 +23,179 @@ downloadHtmlButton.addEventListener(
     }
 );
 
+function initializeVisualHtmlCssBuilder() {
 
-panel.appendChild(
-    downloadHtmlButton
+    const builder =
+        document.getElementById(
+            "visualHtmlCssBuilder"
+        );
+
+    if (!builder) {
+        console.warn(
+            "visualHtmlCssBuilder not found."
+        );
+        return;
+    }
+
+    const canvas =
+        builder.querySelector(
+            "#htmlDesignCanvas"
+        );
+
+    if (!canvas) {
+        console.warn(
+            "htmlDesignCanvas not found."
+        );
+        return;
+    }
+
+    const panel =
+        builder.querySelector(
+            "#htmlCssBuilderPanel"
+        );
+
+    /*
+     * Initialize toolbar only once.
+     */
+
+    if (
+        builder.dataset.initialized === "true"
+    ) {
+        return;
+    }
+
+    builder.dataset.initialized = "true";
+
+
+    /*
+     * HTML toolbar buttons.
+     */
+
+    builder
+        .querySelectorAll(
+            "[data-html-add]"
+        )
+        .forEach(
+            function (button) {
+
+                button.addEventListener(
+                    "click",
+                    function () {
+
+                        const type =
+                            this.dataset.htmlAdd;
+
+                        if (!type) {
+                            return;
+                        }
+
+                        addHtmlBuilderElement(
+                            type
+                        );
+
+                    }
+                );
+
+            }
+        );
+
+
+    /*
+     * Optional download button.
+     */
+
+    if (
+        panel &&
+        !panel.querySelector(
+            ".visual-download-css-btn"
+        )
+    ) {
+
+        panel.appendChild(
+            downloadHtmlButton
+        );
+
+    }
+
+
+    console.log(
+        "HTML Visual Builder initialized."
+    );
+
+}
+
+window.initializeVisualHtmlCssBuilder =
+    initializeVisualHtmlCssBuilder;
+    
+// let panel = null;
+// document.addEventListener(
+//     "DOMContentLoaded",
+//     function () {
+
+//         const panel =
+//             document.getElementById(
+//                 "htmlCssBuilderPanel"
+//             );
+
+//    if (!panel) {
+
+//     console.warn(
+//         "htmlCssBuilderPanel not found."
+//     );
+
+//     return;
+// }
+
+// panel.appendChild(
+//     downloadHtmlButton
+// );
+
+//             return;
+//         }
+
+// );
+
+document.addEventListener(
+    "click",
+    function(event) {
+
+        const button =
+            event.target.closest(
+                "[data-html-add]"
+            );
+
+
+        if (!button) {
+            return;
+        }
+
+
+        const target =
+            getCurrentGeneratorTarget();
+
+
+        if (target !== "html") {
+            return;
+        }
+
+
+        const type =
+            button.dataset.htmlAdd;
+
+
+        if (!type) {
+            return;
+        }
+
+
+        addHtmlBuilderElement(
+            type
+        );
+
+    }
 );
+
+  
 (function () {
 
     "use strict";
@@ -321,763 +490,763 @@ panel.appendChild(
        INIT
     ===================================================== */
 
-    function initVisualBuilder() {
+    // function initVisualBuilder() {
 
-        const builder =
-            document.querySelector(
-                "#visualHtmlCssBuilder"
-            );
-
-
-        if (!builder) {
-            return;
-        }
+    //     const builder =
+    //         document.querySelector(
+    //             "#visualHtmlCssBuilder"
+    //         );
 
 
-        buildBuilderUI(
-            builder
-        );
+    //     if (!builder) {
+    //         return;
+    //     }
 
-    }
+
+    //     // buildBuilderUI(
+    //     //     builder
+    //     // );
+
+    // }
 
 
     /* =====================================================
        BUILD UI
     ===================================================== */
 
-    function buildBuilderUI(builder) {
+    // function buildBuilderUI(builder) {
 
-        builder.innerHTML = "";
-
-
-        const layout =
-            document.createElement("div");
-
-        layout.className =
-            "visual-builder-layout";
+    //     builder.innerHTML = "";
 
 
-        const htmlPanel =
-            document.createElement("section");
+    //     const layout =
+    //         document.createElement("div");
 
-        htmlPanel.className =
-            "visual-builder-panel visual-html-panel";
-
-
-        const previewPanel =
-            document.createElement("section");
-
-        previewPanel.className =
-            "visual-builder-panel visual-preview-panel";
+    //     layout.className =
+    //         "visual-builder-layout";
 
 
-        const cssPanel =
-            document.createElement("section");
+    //     const htmlPanel =
+    //         document.createElement("section");
 
-        cssPanel.className =
-            "visual-builder-panel visual-css-panel";
-
-
-        buildHtmlPalette(
-            htmlPanel
-        );
+    //     htmlPanel.className =
+    //         "visual-builder-panel visual-html-panel";
 
 
-        buildPreview(
-            previewPanel
-        );
+    //     const previewPanel =
+    //         document.createElement("section");
+
+    //     previewPanel.className =
+    //         "visual-builder-panel visual-preview-panel";
 
 
-        buildCssPalette(
-            cssPanel
-        );
+    //     const cssPanel =
+    //         document.createElement("section");
+
+    //     cssPanel.className =
+    //         "visual-builder-panel visual-css-panel";
 
 
-        layout.appendChild(
-            htmlPanel
-        );
-
-        layout.appendChild(
-            previewPanel
-        );
-
-        layout.appendChild(
-            cssPanel
-        );
+    //     buildHtmlPalette(
+    //         htmlPanel
+    //     );
 
 
-        builder.appendChild(
-            layout
-        );
+    //     buildPreview(
+    //         previewPanel
+    //     );
 
 
-        createDefaultHtmlDesign();
+    //     buildCssPalette(
+    //         cssPanel
+    //     );
 
-    }
+
+    //     layout.appendChild(
+    //         htmlPanel
+    //     );
+
+    //     layout.appendChild(
+    //         previewPanel
+    //     );
+
+    //     layout.appendChild(
+    //         cssPanel
+    //     );
+
+
+    //     builder.appendChild(
+    //         layout
+    //     );
+
+
+    //     createDefaultHtmlDesign();
+
+    // }
 
 
     /* =====================================================
        HTML PALETTE
     ===================================================== */
 
-    function buildHtmlPalette(panel) {
+    // function buildHtmlPalette(panel) {
 
-        const title =
-            document.createElement("h3");
+    //     const title =
+    //         document.createElement("h3");
 
-        title.textContent =
-            "HTML Elements";
-
-
-        const description =
-            document.createElement("p");
-
-        description.textContent =
-            "Choose an element to add it visually.";
+    //     title.textContent =
+    //         "HTML Elements";
 
 
-        panel.appendChild(
-            title
-        );
+    //     const description =
+    //         document.createElement("p");
 
-        panel.appendChild(
-            description
-        );
+    //     description.textContent =
+    //         "Choose an element to add it visually.";
 
 
-        Object.entries(
-            HTML_ELEMENTS
-        ).forEach(
-            function ([category, elements]) {
+    //     panel.appendChild(
+    //         title
+    //     );
 
-                const categoryTitle =
-                    document.createElement("h4");
-
-                categoryTitle.textContent =
-                    category;
+    //     panel.appendChild(
+    //         description
+    //     );
 
 
-                panel.appendChild(
-                    categoryTitle
-                );
+    //     Object.entries(
+    //         HTML_ELEMENTS
+    //     ).forEach(
+    //         function ([category, elements]) {
+
+    //             const categoryTitle =
+    //                 document.createElement("h4");
+
+    //             categoryTitle.textContent =
+    //                 category;
 
 
-                const group =
-                    document.createElement("div");
-
-                group.className =
-                    "visual-html-element-grid";
+    //             panel.appendChild(
+    //                 categoryTitle
+    //             );
 
 
-                elements.forEach(
-                    function ([tag, label]) {
+    //             const group =
+    //                 document.createElement("div");
 
-                        const button =
-                            document.createElement("button");
-
-                        button.type =
-                            "button";
-
-                        button.className =
-                            "visual-html-element-btn";
+    //             group.className =
+    //                 "visual-html-element-grid";
 
 
-                        button.innerHTML =
-                            "<strong>" +
-                            tag +
-                            "</strong>" +
-                            "<span>" +
-                            label +
-                            "</span>";
+    //             elements.forEach(
+    //                 function ([tag, label]) {
+
+    //                     const button =
+    //                         document.createElement("button");
+
+    //                     button.type =
+    //                         "button";
+
+    //                     button.className =
+    //                         "visual-html-element-btn";
 
 
-                        button.addEventListener(
-                            "click",
-                            function () {
-
-                                addHtmlElement(
-                                    tag
-                                );
-
-                            }
-                        );
+    //                     button.innerHTML =
+    //                         "<strong>" +
+    //                         tag +
+    //                         "</strong>" +
+    //                         "<span>" +
+    //                         label +
+    //                         "</span>";
 
 
-                        group.appendChild(
-                            button
-                        );
+    //                     button.addEventListener(
+    //                         "click",
+    //                         function () {
 
-                    }
-                );
+    //                             addHtmlElement(
+    //                                 tag
+    //                             );
+
+    //                         }
+    //                     );
 
 
-                panel.appendChild(
-                    group
-                );
+    //                     group.appendChild(
+    //                         button
+    //                     );
 
-            }
-        );
+    //                 }
+    //             );
 
-    }
+
+    //             panel.appendChild(
+    //                 group
+    //             );
+
+    //         }
+    //     );
+
+    // }
 
 
     /* =====================================================
        PREVIEW
     ===================================================== */
 
-    function buildPreview(panel) {
+    // function buildPreview(panel) {
 
-        const title =
-            document.createElement("h3");
+    //     const title =
+    //         document.createElement("h3");
 
-        title.textContent =
-            "Visual HTML Design";
-
-
-        const description =
-            document.createElement("p");
-
-        description.textContent =
-            "Click any element to style it.";
+    //     title.textContent =
+    //         "Visual HTML Design";
 
 
-        const preview =
-            document.createElement("div");
+    //     const description =
+    //         document.createElement("p");
 
-        preview.id =
-            "visualHtmlPreview";
-
-        preview.className =
-            "visual-html-preview";
+    //     description.textContent =
+    //         "Click any element to style it.";
 
 
-        panel.appendChild(
-            title
-        );
+    //     const preview =
+    //         document.createElement("div");
 
-        panel.appendChild(
-            description
-        );
+    //     preview.id =
+    //         "visualHtmlPreview";
 
-        panel.appendChild(
-            preview
-        );
+    //     preview.className =
+    //         "visual-html-preview";
 
-    }
+
+    //     panel.appendChild(
+    //         title
+    //     );
+
+    //     panel.appendChild(
+    //         description
+    //     );
+
+    //     panel.appendChild(
+    //         preview
+    //     );
+
+    // }
 
 
     /* =====================================================
        CSS PALETTE
     ===================================================== */
 
-    function buildCssPalette(panel) {
+    // function buildCssPalette(panel) {
 
-        const title =
-            document.createElement("h3");
+    //     const title =
+    //         document.createElement("h3");
 
-        title.textContent =
-            "Visual Styling";
+    //     title.textContent =
+    //         "Visual Styling";
 
 
-        const description =
-            document.createElement("p");
+    //     const description =
+    //         document.createElement("p");
 
-        description.textContent =
-            "Select an HTML element and choose styling options.";
+    //     description.textContent =
+    //         "Select an HTML element and choose styling options.";
 
 
-        const selected =
-            document.createElement("div");
+    //     const selected =
+    //         document.createElement("div");
 
-        selected.id =
-            "visualSelectedElement";
+    //     selected.id =
+    //         "visualSelectedElement";
 
-        selected.className =
-            "visual-selected-element";
+    //     selected.className =
+    //         "visual-selected-element";
 
-        selected.textContent =
-            "No element selected";
+    //     selected.textContent =
+    //         "No element selected";
 
 
-        panel.appendChild(
-            title
-        );
+    //     panel.appendChild(
+    //         title
+    //     );
 
-        panel.appendChild(
-            description
-        );
+    //     panel.appendChild(
+    //         description
+    //     );
 
-        panel.appendChild(
-            selected
-        );
+    //     panel.appendChild(
+    //         selected
+    //     );
 
 
-        Object.entries(
-            CSS_OPTIONS
-        ).forEach(
-            function ([category, properties]) {
+    //     Object.entries(
+    //         CSS_OPTIONS
+    //     ).forEach(
+    //         function ([category, properties]) {
 
-                const section =
-                    document.createElement("div");
+    //             const section =
+    //                 document.createElement("div");
 
-                section.className =
-                    "visual-css-category";
+    //             section.className =
+    //                 "visual-css-category";
 
 
-                const heading =
-                    document.createElement("h4");
+    //             const heading =
+    //                 document.createElement("h4");
 
-                heading.textContent =
-                    category;
+    //             heading.textContent =
+    //                 category;
 
 
-                section.appendChild(
-                    heading
-                );
+    //             section.appendChild(
+    //                 heading
+    //             );
 
 
-                Object.entries(
-                    properties
-                ).forEach(
-                    function ([property, values]) {
+    //             Object.entries(
+    //                 properties
+    //             ).forEach(
+    //                 function ([property, values]) {
 
-                        const field =
-                            document.createElement("label");
+    //                     const field =
+    //                         document.createElement("label");
 
-                        field.className =
-                            "visual-css-field";
+    //                     field.className =
+    //                         "visual-css-field";
 
 
-                        const label =
-                            document.createElement("span");
+    //                     const label =
+    //                         document.createElement("span");
 
-                        label.textContent =
-                            cssLabel(property);
+    //                     label.textContent =
+    //                         cssLabel(property);
 
 
-                        const select =
-                            document.createElement("select");
+    //                     const select =
+    //                         document.createElement("select");
 
-                        select.dataset.property =
-                            property;
+    //                     select.dataset.property =
+    //                         property;
 
 
-                        const defaultOption =
-                            document.createElement("option");
+    //                     const defaultOption =
+    //                         document.createElement("option");
 
-                        defaultOption.value =
-                            "";
+    //                     defaultOption.value =
+    //                         "";
 
-                        defaultOption.textContent =
-                            "Choose";
+    //                     defaultOption.textContent =
+    //                         "Choose";
 
 
-                        select.appendChild(
-                            defaultOption
-                        );
+    //                     select.appendChild(
+    //                         defaultOption
+    //                     );
 
 
-                        values.forEach(
-                            function ([value, text]) {
+    //                     values.forEach(
+    //                         function ([value, text]) {
 
-                                const option =
-                                    document.createElement(
-                                        "option"
-                                    );
+    //                             const option =
+    //                                 document.createElement(
+    //                                     "option"
+    //                                 );
 
-                                option.value =
-                                    value;
+    //                             option.value =
+    //                                 value;
 
-                                option.textContent =
-                                    text;
+    //                             option.textContent =
+    //                                 text;
 
 
-                                select.appendChild(
-                                    option
-                                );
+    //                             select.appendChild(
+    //                                 option
+    //                             );
 
-                            }
-                        );
+    //                         }
+    //                     );
 
 
-                        select.addEventListener(
-                            "change",
-                            function () {
+    //                     select.addEventListener(
+    //                         "change",
+    //                         function () {
 
-                                applyCssProperty(
-                                    property,
-                                    this.value
-                                );
+    //                             applyCssProperty(
+    //                                 property,
+    //                                 this.value
+    //                             );
 
-                            }
-                        );
+    //                         }
+    //                     );
 
 
-                        field.appendChild(
-                            label
-                        );
+    //                     field.appendChild(
+    //                         label
+    //                     );
 
-                        field.appendChild(
-                            select
-                        );
+    //                     field.appendChild(
+    //                         select
+    //                     );
 
 
-                        section.appendChild(
-                            field
-                        );
+    //                     section.appendChild(
+    //                         field
+    //                     );
 
-                    }
-                );
+    //                 }
+    //             );
 
 
-                panel.appendChild(
-                    section
-                );
+    //             panel.appendChild(
+    //                 section
+    //             );
 
-            }
-        );
+    //         }
+    //     );
 
 
-        const cssOutput =
-            document.createElement("textarea");
+    //     const cssOutput =
+    //         document.createElement("textarea");
 
-        cssOutput.id =
-            "visualCssOutput";
+    //     cssOutput.id =
+    //         "visualCssOutput";
 
-        cssOutput.className =
-            "visual-css-output";
+    //     cssOutput.className =
+    //         "visual-css-output";
 
-        cssOutput.readOnly =
-            true;
+    //     cssOutput.readOnly =
+    //         true;
 
-        cssOutput.placeholder =
-            "Generated CSS will appear here...";
+    //     cssOutput.placeholder =
+    //         "Generated CSS will appear here...";
 
 
-        panel.appendChild(
-            cssOutput
-        );
+    //     panel.appendChild(
+    //         cssOutput
+    //     );
 
 
-        const downloadButton =
-            document.createElement("button");
+    //     const downloadButton =
+    //         document.createElement("button");
 
-        downloadButton.type =
-            "button";
+    //     downloadButton.type =
+    //         "button";
 
-        downloadButton.className =
-            "visual-download-css-btn";
+    //     downloadButton.className =
+    //         "visual-download-css-btn";
 
-        downloadButton.textContent =
-            "⬇ Download CSS";
+    //     downloadButton.textContent =
+    //         "⬇ Download CSS";
 
 
-        downloadButton.addEventListener(
-            "click",
-            downloadGeneratedCss
-        );
+    //     downloadButton.addEventListener(
+    //         "click",
+    //         downloadGeneratedCss
+    //     );
 
 
-        panel.appendChild(
-            downloadButton
-        );
+    //     panel.appendChild(
+    //         downloadButton
+    //     );
 
-    }
+    // }
 
 
     /* =====================================================
        DEFAULT DESIGN
     ===================================================== */
 
-    function createDefaultHtmlDesign() {
+    // function createDefaultHtmlDesign() {
 
-        const preview =
-            document.querySelector(
-                "#visualHtmlPreview"
-            );
-
-
-        if (!preview) {
-            return;
-        }
+    //     const preview =
+    //         document.querySelector(
+    //             "#visualHtmlPreview"
+    //         );
 
 
-        const card =
-            document.createElement("section");
-
-        card.className =
-            "visual-generated-element";
-
-        card.dataset.nodeId =
-            createNodeId();
-
-        card.innerHTML =
-
-            "<h2 class='visual-generated-element'>" +
-                "My Website" +
-            "</h2>" +
-
-            "<p class='visual-generated-element'>" +
-                "Welcome to my website." +
-            "</p>" +
-
-            "<button class='visual-generated-element'>" +
-                "Get Started" +
-            "</button>";
+    //     if (!preview) {
+    //         return;
+    //     }
 
 
-        preview.appendChild(
-            card
-        );
+    //     const card =
+    //         document.createElement("section");
+
+    //     card.className =
+    //         "visual-generated-element";
+
+    //     card.dataset.nodeId =
+    //         createNodeId();
+
+    //     card.innerHTML =
+
+    //         "<h2 class='visual-generated-element'>" +
+    //             "My Website" +
+    //         "</h2>" +
+
+    //         "<p class='visual-generated-element'>" +
+    //             "Welcome to my website." +
+    //         "</p>" +
+
+    //         "<button class='visual-generated-element'>" +
+    //             "Get Started" +
+    //         "</button>";
 
 
-        attachElementSelection(
-            card
-        );
+    //     preview.appendChild(
+    //         card
+    //     );
 
-    }
+
+    //     attachElementSelection(
+    //         card
+    //     );
+
+    // }
 
 
     /* =====================================================
        ADD HTML ELEMENT
     ===================================================== */
 
-    function addHtmlElement(tag) {
+    // function addHtmlElement(tag) {
 
-        const preview =
-            document.querySelector(
-                "#visualHtmlPreview"
-            );
+    //     const preview =
+    //         document.querySelector(
+    //             "#visualHtmlPreview"
+    //         );
 
 
-        if (!preview) {
-            return;
-        }
+    //     if (!preview) {
+    //         return;
+    //     }
 
 
-        const element =
-            document.createElement(
-                tag
-            );
+    //     const element =
+    //         document.createElement(
+    //             tag
+    //         );
 
 
-        element.dataset.nodeId =
-            createNodeId();
+    //     element.dataset.nodeId =
+    //         createNodeId();
 
 
-        element.className =
-            "visual-generated-element";
+    //     element.className =
+    //         "visual-generated-element";
 
 
-        switch (tag) {
+    //     switch (tag) {
 
-            case "h1":
-            case "h2":
-            case "h3":
-            case "h4":
+    //         case "h1":
+    //         case "h2":
+    //         case "h3":
+    //         case "h4":
 
-                element.textContent =
-                    "Your Heading";
+    //             element.textContent =
+    //                 "Your Heading";
 
-                break;
+    //             break;
 
 
-            case "p":
+    //         case "p":
 
-                element.textContent =
-                    "Your paragraph text goes here.";
+    //             element.textContent =
+    //                 "Your paragraph text goes here.";
 
-                break;
+    //             break;
 
 
-            case "button":
+    //         case "button":
 
-                element.textContent =
-                    "Button";
+    //             element.textContent =
+    //                 "Button";
 
-                break;
+    //             break;
 
 
-            case "a":
+    //         case "a":
 
-                element.href =
-                    "#";
+    //             element.href =
+    //                 "#";
 
-                element.textContent =
-                    "Link";
+    //             element.textContent =
+    //                 "Link";
 
-                break;
+    //             break;
 
 
-            case "img":
+    //         case "img":
 
-                element.alt =
-                    "Image";
+    //             element.alt =
+    //                 "Image";
 
-                element.src =
-                    "https://via.placeholder.com/300";
+    //             element.src =
+    //                 "https://via.placeholder.com/300";
 
-                break;
+    //             break;
 
 
-            case "ul":
+    //         case "ul":
 
-                element.innerHTML =
-                    "<li>Item 1</li>" +
-                    "<li>Item 2</li>" +
-                    "<li>Item 3</li>";
+    //             element.innerHTML =
+    //                 "<li>Item 1</li>" +
+    //                 "<li>Item 2</li>" +
+    //                 "<li>Item 3</li>";
 
-                break;
+    //             break;
 
 
-            case "ol":
+    //         case "ol":
 
-                element.innerHTML =
-                    "<li>Item 1</li>" +
-                    "<li>Item 2</li>" +
-                    "<li>Item 3</li>";
+    //             element.innerHTML =
+    //                 "<li>Item 1</li>" +
+    //                 "<li>Item 2</li>" +
+    //                 "<li>Item 3</li>";
 
-                break;
+    //             break;
 
 
-            case "input":
+    //         case "input":
 
-                element.placeholder =
-                    "Enter value";
+    //             element.placeholder =
+    //                 "Enter value";
 
-                break;
+    //             break;
 
 
-            case "textarea":
+    //         case "textarea":
 
-                element.placeholder =
-                    "Enter text";
+    //             element.placeholder =
+    //                 "Enter text";
 
-                break;
+    //             break;
 
 
-            case "select":
+    //         case "select":
 
-                element.innerHTML =
-                    "<option>Option 1</option>" +
-                    "<option>Option 2</option>";
+    //             element.innerHTML =
+    //                 "<option>Option 1</option>" +
+    //                 "<option>Option 2</option>";
 
-                break;
+    //             break;
 
 
-            case "table":
+    //         case "table":
 
-                element.innerHTML =
-                    "<tr>" +
-                    "<th>Column 1</th>" +
-                    "<th>Column 2</th>" +
-                    "</tr>" +
-                    "<tr>" +
-                    "<td>Value</td>" +
-                    "<td>Value</td>" +
-                    "</tr>";
+    //             element.innerHTML =
+    //                 "<tr>" +
+    //                 "<th>Column 1</th>" +
+    //                 "<th>Column 2</th>" +
+    //                 "</tr>" +
+    //                 "<tr>" +
+    //                 "<td>Value</td>" +
+    //                 "<td>Value</td>" +
+    //                 "</tr>";
 
-                break;
+    //             break;
 
 
-            default:
+    //         default:
 
-                element.textContent =
-                    "New " + tag + " element";
+    //             element.textContent =
+    //                 "New " + tag + " element";
 
-        }
+    //     }
 
 
-        preview.appendChild(
-            element
-        );
+    //     preview.appendChild(
+    //         element
+    //     );
 
 
-        attachElementSelection(
-            element
-        );
+    //     attachElementSelection(
+    //         element
+    //     );
 
 
-        selectElement(
-            element
-        );
+    //     selectElement(
+    //         element
+    //     );
 
-    }
+    // }
 
 
     /* =====================================================
        ELEMENT SELECTION
     ===================================================== */
 
-    function attachElementSelection(element) {
+    // function attachElementSelection(element) {
 
-        element.addEventListener(
-            "click",
-            function (event) {
+    //     element.addEventListener(
+    //         "click",
+    //         function (event) {
 
-                event.preventDefault();
+    //             event.preventDefault();
 
-                event.stopPropagation();
-
-
-                selectElement(
-                    element
-                );
-
-            }
-        );
+    //             event.stopPropagation();
 
 
-        Array.from(
-            element.children
-        ).forEach(
-            attachElementSelection
-        );
+    //             selectElement(
+    //                 element
+    //             );
 
-    }
-
-
-    function selectElement(element) {
-
-        if (
-            selectedElement
-        ) {
-
-            selectedElement.classList.remove(
-                "visual-element-selected"
-            );
-
-        }
+    //         }
+    //     );
 
 
-        selectedElement =
-            element;
+    //     Array.from(
+    //         element.children
+    //     ).forEach(
+    //         attachElementSelection
+    //     );
+
+    // }
 
 
-        element.classList.add(
-            "visual-element-selected"
-        );
+    // function selectElement(element) {
+
+    //     if (
+    //         selectedElement
+    //     ) {
+
+    //         selectedElement.classList.remove(
+    //             "visual-element-selected"
+    //         );
+
+    //     }
 
 
-        const selectedLabel =
-            document.querySelector(
-                "#visualSelectedElement"
-            );
+    //     selectedElement =
+    //         element;
 
 
-        if (selectedLabel) {
-
-            selectedLabel.textContent =
-                "<" +
-                element.tagName.toLowerCase() +
-                "> selected";
-
-        }
+    //     element.classList.add(
+    //         "visual-element-selected"
+    //     );
 
 
-        refreshCssControls();
+    //     const selectedLabel =
+    //         document.querySelector(
+    //             "#visualSelectedElement"
+    //         );
 
-    }
+
+    //     if (selectedLabel) {
+
+    //         selectedLabel.textContent =
+    //             "<" +
+    //             element.tagName.toLowerCase() +
+    //             "> selected";
+
+    //     }
+
+
+    //     refreshCssControls();
+
+    // }
 
     /* ============================================================
  * GET REAL CSS SELECTOR FOR VISUAL HTML ELEMENT
@@ -1339,7 +1508,7 @@ function getRealCssSelector(element) {
 
 
                const selector =
-    getRealCssSelector(node);
+  getRealCssSelector(element);
 
 if (!selector) {
     return;
@@ -1479,66 +1648,6 @@ css.push(
     /* =====================================================
        DOWNLOAD COMPLETE HTML
     ===================================================== */
-    window.getVisualBuilderHtml =
-    function () {
-
-        const preview =
-            document.querySelector(
-                "#visualHtmlPreview"
-            );
-
-
-        if (!preview) {
-            return "";
-        }
-
-
-        const clone =
-            preview.cloneNode(true);
-
-
-        clone
-            .querySelectorAll(
-                "[data-node-id]"
-            )
-            .forEach(
-                function (element) {
-
-                    const nodeId =
-                        element.dataset.nodeId;
-
-
-                    const className =
-                        "generated-" +
-                        nodeId
-                            .replace(
-                                /[^a-zA-Z0-9_-]/g,
-                                "-"
-                            );
-
-
-                    element.classList.add(
-                        className
-                    );
-
-
-                    element.removeAttribute(
-                        "data-node-id"
-                    );
-
-
-                    element.classList.remove(
-                        "visual-generated-element",
-                        "visual-element-selected"
-                    );
-
-                }
-            );
-
-
-        return clone.innerHTML;
-
-    };
 
     window.downloadVisualHtml =
         function () {
@@ -1718,13 +1827,22 @@ css.push(
        PUBLIC INIT
     ===================================================== */
 
-    window.initializeVisualHtmlCssBuilder =
-        initVisualBuilder;
 
 
-    document.addEventListener(
-        "DOMContentLoaded",
-        initVisualBuilder
-    );
 
 })();
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        /*
+         * DO NOT directly access panel/canvas here.
+         *
+         * Just call the initializer.
+         */
+
+        initializeVisualHtmlCssBuilder();
+
+    }
+);
