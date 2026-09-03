@@ -514,6 +514,278 @@ function openPreviewDownloadDialog() {
 //     );
 // }
 
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+       
+
+        const previewButton =
+            document.getElementById(
+                "previewHtmlDesignBtn"
+            );
+
+        if (!previewButton) {
+            return;
+        }
+
+
+        previewButton.addEventListener(
+            "click",
+            previewVisualHtml
+        );
+
+        const downloadButton =
+            document.getElementById(
+                "downloadVisualHtmlBtn"
+            );
+
+        if (downloadButton) {
+
+            downloadButton.addEventListener(
+                "click",
+                function () {
+
+                    if (
+                        typeof window.downloadVisualHtml ===
+                        "function"
+                    ) {
+
+                        window.downloadVisualHtml();
+
+                    }
+
+                }
+            );
+
+        }
+
+    }
+);
+
+
+window.downloadVisualHtml =
+    function () {
+
+        const html =
+            window.getVisualBuilderHtml();
+
+
+        if (!html.trim()) {
+
+            alert(
+                "Create an HTML design first."
+            );
+
+            return;
+
+        }
+
+
+        const css =
+            document.getElementById(
+                "visualCssOutput"
+            )?.value || "";
+
+
+        const completeHtml =
+
+            "<!DOCTYPE html>\n" +
+
+            "<html lang=\"en\">\n" +
+
+            "<head>\n" +
+
+            "    <meta charset=\"UTF-8\">\n" +
+
+            "    <meta name=\"viewport\" " +
+
+            "content=\"width=device-width, initial-scale=1.0\">\n" +
+
+            "    <title>Generated Website</title>\n" +
+
+            "    <style>\n\n" +
+
+            "        * {\n" +
+
+            "            box-sizing: border-box;\n" +
+
+            "        }\n\n" +
+
+            "        body {\n" +
+
+            "            margin: 0;\n" +
+
+            "            padding: 20px;\n" +
+
+            "            font-family: Arial, sans-serif;\n" +
+
+            "        }\n\n" +
+
+            css +
+
+            "\n\n    </style>\n" +
+
+            "</head>\n" +
+
+            "<body>\n\n" +
+
+            html +
+
+            "\n\n</body>\n" +
+
+            "</html>";
+
+
+        const blob =
+            new Blob(
+
+                [completeHtml],
+
+                {
+                    type:
+                        "text/html;charset=utf-8"
+                }
+
+            );
+
+
+        const url =
+            URL.createObjectURL(
+                blob
+            );
+
+
+        const link =
+            document.createElement(
+                "a"
+            );
+
+
+        link.href =
+            url;
+
+
+        link.download =
+            "generated-page.html";
+
+
+        document.body.appendChild(
+            link
+        );
+
+
+        link.click();
+
+
+        link.remove();
+
+
+        URL.revokeObjectURL(
+            url
+        );
+
+    };
+
+function previewVisualHtml() {
+
+    const html =
+        window.getVisualBuilderHtml();
+
+
+    if (!html.trim()) {
+
+        alert(
+            "Create an HTML design first."
+        );
+
+        return;
+
+    }
+
+
+    const css =
+        document.getElementById(
+            "visualCssOutput"
+        )?.value || "";
+
+
+    const previewWindow =
+        window.open(
+            "",
+            "_blank"
+        );
+
+
+    if (!previewWindow) {
+
+        alert(
+            "Popup blocked. Please allow popups."
+        );
+
+        return;
+
+    }
+
+
+    previewWindow.document.open();
+
+
+    previewWindow.document.write(
+
+        "<!DOCTYPE html>" +
+
+        "<html lang='en'>" +
+
+        "<head>" +
+
+        "<meta charset='UTF-8'>" +
+
+        "<meta name='viewport' content='width=device-width, initial-scale=1.0'>" +
+
+        "<title>HTML Preview</title>" +
+
+        "<style>" +
+
+        "body {" +
+
+        "margin:0;" +
+
+        "padding:20px;" +
+
+        "font-family:Arial,sans-serif;" +
+
+        "box-sizing:border-box;" +
+
+        "}" +
+
+        "*" +
+
+        "{" +
+
+        "box-sizing:border-box;" +
+
+        "}" +
+
+        css +
+
+        "</style>" +
+
+        "</head>" +
+
+        "<body>" +
+
+        html +
+
+        "</body>" +
+
+        "</html>"
+
+    );
+
+
+    previewWindow.document.close();
+
+}
 
 /* =========================================================
    CSV ESCAPING
@@ -6007,6 +6279,30 @@ function createHtmlElement(
     container.dataset.elementId =
         elementData.id;
 
+        container.style.resize =
+    "both";
+
+container.style.overflow =
+    "auto";
+
+container.style.minWidth =
+    "100px";
+
+container.style.minHeight =
+    "40px";
+
+    const resizeHint =
+    document.createElement("span");
+
+resizeHint.className =
+    "html-element-resize-hint";
+
+resizeHint.textContent =
+    "↘";
+
+container.appendChild(
+    resizeHint
+);
 
     /*
      * APPLY SAVED STYLES
@@ -6754,7 +7050,8 @@ function createHtmlElementContent(
 }
 
     switch (type) {
-case "heading": {
+case "heading":
+case "h1":{
 
     const heading =
         document.createElement(
@@ -6768,12 +7065,19 @@ case "heading": {
 
     heading.contentEditable =
         true;
-
-
+  
     heading.textContent =
         elementData.content ||
         "My Heading";
 
+    heading.style.width =
+        "100%";
+
+    heading.style.minHeight =
+        "50px";
+
+    heading.style.cursor =
+        "text";
 
     heading.addEventListener(
         "input",
@@ -6848,7 +7152,471 @@ case "paragraph": {
 }
 
             break;
+case "ordered-list":
+    case "ol": {
 
+    const list =
+        document.createElement(
+            "ol"
+        );
+
+
+    const items =
+
+        elementData?.items ||
+
+        [
+
+            "Step 1",
+
+            "Step 2",
+
+            "Step 3"
+
+        ];
+
+
+    items.forEach(
+        function (itemText) {
+
+            const item =
+                document.createElement(
+                    "li"
+                );
+
+
+            item.contentEditable =
+                "true";
+
+
+            item.textContent =
+                itemText;
+
+
+            list.appendChild(
+                item
+            );
+
+        }
+    );
+
+
+    return list;
+
+}
+
+case "unordered-list":
+    case "ul": {
+
+    const list =
+        document.createElement(
+            "ul"
+        );
+
+
+    const items =
+
+        elementData?.items ||
+
+        [
+
+            "List item 1",
+
+            "List item 2",
+
+            "List item 3"
+
+        ];
+
+
+    items.forEach(
+        function (itemText) {
+
+            const item =
+                document.createElement(
+                    "li"
+                );
+
+
+            item.contentEditable =
+                "true";
+
+
+            item.textContent =
+                itemText;
+
+
+            list.appendChild(
+                item
+            );
+
+        }
+    );
+
+
+    return list;
+
+}
+
+case "dropdown": 
+case "select":{
+
+    const wrapper =
+        document.createElement(
+            "div"
+        );
+
+
+    wrapper.className =
+        "html-dropdown-editor";
+
+
+    const select =
+        document.createElement(
+            "select"
+        );
+
+
+    const options =
+
+        elementData?.options ||
+
+        [
+
+            "Option 1",
+
+            "Option 2",
+
+            "Option 3"
+
+        ];
+
+
+    options.forEach(
+        function (optionText) {
+
+            const option =
+                document.createElement(
+                    "option"
+                );
+
+
+            option.textContent =
+                optionText;
+
+
+            select.appendChild(
+                option
+            );
+
+        }
+    );
+
+
+    const editor =
+        document.createElement(
+            "textarea"
+        );
+
+
+    editor.placeholder =
+        "Write options separated by new lines";
+
+
+    editor.value =
+        options.join("\n");
+
+
+    editor.addEventListener(
+        "input",
+        function () {
+
+            const newOptions =
+                this.value
+                    .split("\n")
+                    .map(
+                        function (item) {
+
+                            return item.trim();
+
+                        }
+                    )
+                    .filter(Boolean);
+
+
+            select.innerHTML =
+                "";
+
+
+            newOptions.forEach(
+                function (optionText) {
+
+                    const option =
+                        document.createElement(
+                            "option"
+                        );
+
+
+                    option.textContent =
+                        optionText;
+
+
+                    select.appendChild(
+                        option
+                    );
+
+                }
+            );
+
+
+            if (elementData) {
+
+                elementData.options =
+                    newOptions;
+
+            }
+
+        }
+    );
+
+
+    wrapper.appendChild(
+        select
+    );
+
+
+    wrapper.appendChild(
+        editor
+    );
+
+
+    return wrapper;
+
+}
+  break;
+
+case "checkbox": {
+
+    const wrapper =
+        document.createElement(
+            "label"
+        );
+
+
+    wrapper.className =
+        "html-checkbox-wrapper";
+
+
+    const checkbox =
+        document.createElement(
+            "input"
+        );
+
+
+    checkbox.type =
+        "checkbox";
+
+
+    const text =
+        document.createElement(
+            "span"
+        );
+
+
+    text.contentEditable =
+        "true";
+
+
+    text.textContent =
+        elementData?.content ||
+        "Checkbox option";
+
+
+    wrapper.appendChild(
+        checkbox
+    );
+
+
+    wrapper.appendChild(
+        text
+    );
+
+
+    return wrapper;
+
+}
+  break;
+
+case "radio": {
+
+    const wrapper =
+        document.createElement(
+            "label"
+        );
+
+
+    wrapper.className =
+        "html-radio-wrapper";
+
+
+    const radio =
+        document.createElement(
+            "input"
+        );
+
+
+    radio.type =
+        "radio";
+
+
+    radio.name =
+        elementData?.groupName ||
+        "radio-group-" +
+        Date.now();
+
+
+    const text =
+        document.createElement(
+            "span"
+        );
+
+
+    text.contentEditable =
+        "true";
+
+
+    text.textContent =
+        elementData?.content ||
+        "Radio option";
+
+
+    wrapper.appendChild(
+        radio
+    );
+
+
+    wrapper.appendChild(
+        text
+    );
+
+
+    return wrapper;
+
+}
+  break;
+
+case "link": 
+case "a": {
+
+    const wrapper =
+        document.createElement(
+            "div"
+        );
+
+
+    wrapper.className =
+        "html-link-editor";
+
+
+    const link =
+        document.createElement(
+            "a"
+        );
+
+
+    link.href =
+        "#";
+
+
+    link.target =
+        "_blank";
+
+
+    link.textContent =
+        elementData?.content ||
+        "Click here";
+
+
+    link.contentEditable =
+        "true";
+
+
+    link.className =
+        "html-editable-link";
+
+
+    const urlInput =
+        document.createElement(
+            "input"
+        );
+
+
+    urlInput.type =
+        "url";
+
+
+    urlInput.placeholder =
+        "https://example.com";
+
+
+    urlInput.value =
+        elementData?.url || "";
+
+
+    urlInput.addEventListener(
+        "input",
+        function () {
+
+            const url =
+                this.value.trim();
+
+
+            if (!url) {
+
+                link.href =
+                    "#";
+
+                return;
+
+            }
+
+
+            link.href =
+                url;
+
+        }
+    );
+
+
+    link.addEventListener(
+        "input",
+        function () {
+
+            if (elementData) {
+
+                elementData.content =
+                    link.textContent;
+
+            }
+
+        }
+    );
+
+
+    wrapper.appendChild(
+        link
+    );
+
+
+    wrapper.appendChild(
+        urlInput
+    );
+
+
+    return wrapper;
+
+}
+  break;
 
         case "image":
 
@@ -6904,22 +7672,6 @@ case "paragraph": {
 
             element.textContent =
                 "Click Me";
-
-            break;
-
-
-        case "link":
-
-            element =
-                document.createElement(
-                    "a"
-                );
-
-            element.href =
-                "#";
-
-            element.textContent =
-                "Click Here";
 
             break;
 
@@ -7025,22 +7777,104 @@ case "paragraph": {
 
             break;
 
+case "table": {
 
-        case "table":
+    const wrapper =
+        document.createElement("div");
 
-            element =
-                document.createElement(
-                    "table"
-                );
+    wrapper.className =
+        "html-table-editor";
 
-            element.innerHTML =
-                "<tr><th>Column 1</th><th>Column 2</th></tr>" +
-                "<tr><td>Data</td><td>Data</td></tr>";
+    wrapper.style.overflowX =
+        "auto";
+
+
+    const table =
+        document.createElement("table");
+
+    table.style.width =
+        "100%";
+
+    table.style.borderCollapse =
+        "collapse";
+
+
+    const rows = [
+        ["Column 1", "Column 2"],
+        ["Value 1", "Value 2"],
+        ["Value 3", "Value 4"]
+    ];
+
+
+    rows.forEach(
+        function (rowData, rowIndex) {
+
+            const row =
+                document.createElement("tr");
+
+
+            rowData.forEach(
+                function (cellText) {
+
+                    const cell =
+                        document.createElement(
+
+                            rowIndex === 0
+                                ? "th"
+                                : "td"
+
+                        );
+
+
+                    cell.contentEditable =
+                        "true";
+
+                    cell.textContent =
+                        cellText;
+
+                    cell.style.border =
+                        "1px solid #cbd5e1";
+
+                    cell.style.padding =
+                        "10px";
+
+                    cell.style.cursor =
+                        "text";
+
+                    cell.style.minWidth =
+                        "120px";
+
+
+                    row.appendChild(
+                        cell
+                    );
+
+                }
+            );
+
+
+            table.appendChild(
+                row
+            );
+
+        }
+    );
+
+
+    wrapper.appendChild(
+        table
+    );
+
+
+    return wrapper;
+
+}
 
             break;
 
 
-        case "div":
+      case "container":
+case "div":
 
             element =
                 document.createElement(
@@ -7231,13 +8065,13 @@ function initializeHtmlCssBuilderPanel() {
 
     const panel =
         document.getElementById(
-            "htmlCssBuilderPanel"
+            "htmlElementStylePanel"
         );
 
     if (!panel) {
 
         console.warn(
-            "htmlCssBuilderPanel not found."
+            "htmlElementStylePanel not found."
         );
 
         return;
@@ -7261,6 +8095,12 @@ function initializeHtmlCssBuilderPanel() {
 
     panel.dataset.initialized =
         "true";
+
+
+    console.log(
+        "HTML element style panel initialized."
+    );
+
 
 
     /*
@@ -7327,8 +8167,10 @@ function addHtmlPositionButtons(
             button.type =
                 "button";
 
-            button.className =
-                "html-add-position-btn";
+          button.className =
+                "html-add-position-btn " +
+                "html-add-position-" +
+                position;
 
             button.dataset.position =
                 position;
@@ -7341,16 +8183,18 @@ function addHtmlPositionButtons(
                 position;
 
 
-            button.addEventListener(
+           button.addEventListener(
                 "click",
                 function (event) {
+
+                    event.preventDefault();
 
                     event.stopPropagation();
 
 
-                    openHtmlElementTypeChooser(
-                        position,
-                        container
+                    openHtmlAddElementDialog(
+                        container,
+                        position
                     );
 
                 }
@@ -7364,6 +8208,233 @@ function addHtmlPositionButtons(
         }
     );
 }
+
+function openHtmlAddElementDialog(
+    referenceElement,
+    position
+) {
+
+    closeHtmlAddElementDialog();
+
+
+    const overlay =
+        document.createElement(
+            "div"
+        );
+
+
+    overlay.id =
+        "htmlAddElementOverlay";
+
+
+    overlay.className =
+        "html-add-element-overlay";
+
+
+    const dialog =
+        document.createElement(
+            "div"
+        );
+
+
+    dialog.className =
+        "html-add-element-dialog";
+
+
+    const closeButton =
+        document.createElement(
+            "button"
+        );
+
+
+    closeButton.type =
+        "button";
+
+
+    closeButton.className =
+        "html-add-element-close";
+
+
+    closeButton.innerHTML =
+        "✕";
+
+
+    closeButton.addEventListener(
+        "click",
+        closeHtmlAddElementDialog
+    );
+
+
+    dialog.appendChild(
+        closeButton
+    );
+
+
+    const title =
+        document.createElement(
+            "h3"
+        );
+
+
+    title.textContent =
+        "Add Element";
+
+
+    dialog.appendChild(
+        title
+    );
+
+
+    const types = [
+
+        ["heading", "Heading"],
+
+        ["paragraph", "Paragraph"],
+
+        ["text", "Text"],
+
+        ["image", "Image"],
+
+        ["audio", "Audio"],
+
+        ["video", "Video"],
+
+        ["button", "Button"],
+
+        ["link", "Link"],
+
+        ["unordered-list", "Bullet List"],
+
+        ["ordered-list", "Number List"],
+
+        ["dropdown", "Dropdown"],
+
+        ["checkbox", "Checkbox"],
+
+        ["radio", "Radio"],
+
+        ["table", "Table"]
+
+    ];
+
+
+    const grid =
+        document.createElement(
+            "div"
+        );
+
+
+    grid.className =
+        "html-add-element-grid";
+
+
+    types.forEach(
+        function ([type, label]) {
+
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+
+            button.type =
+                "button";
+
+
+            button.textContent =
+                "+ " + label;
+
+
+            button.addEventListener(
+                "click",
+                function () {
+
+                    const newElement =
+                        createHtmlElement(
+                            type,
+                            null,
+                            null,
+                            position
+                        );
+
+
+                    if (newElement) {
+
+                        insertRelativeToElement(
+                            referenceElement,
+                            newElement,
+                            position
+                        );
+
+                    }
+
+
+                    closeHtmlAddElementDialog();
+
+                }
+            );
+
+
+            grid.appendChild(
+                button
+            );
+
+        }
+    );
+
+
+    dialog.appendChild(
+        grid
+    );
+
+
+    overlay.appendChild(
+        dialog
+    );
+
+
+    document.body.appendChild(
+        overlay
+    );
+
+
+    /*
+     * Clicking blank overlay closes dialog.
+     */
+
+    overlay.addEventListener(
+        "click",
+        function (event) {
+
+            if (
+                event.target === overlay
+            ) {
+
+                closeHtmlAddElementDialog();
+
+            }
+
+        }
+    );
+
+}
+
+function closeHtmlAddElementDialog() {
+
+    const overlay =
+        document.getElementById(
+            "htmlAddElementOverlay"
+        );
+
+
+    if (overlay) {
+
+        overlay.remove();
+
+    }
+
+}
+
 
 function insertHtmlElementAtPosition(
     canvas,

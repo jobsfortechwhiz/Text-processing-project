@@ -284,7 +284,21 @@ window.initializeVisualHtmlCssBuilder =
         ]
     };
 
+ const ANIMATION_OPTIONS = {
 
+    fadeIn: "Fade In",
+
+    slideUp: "Slide Up",
+
+    slideLeft: "Slide Left",
+
+    slideRight: "Slide Right",
+
+    zoomIn: "Zoom In",
+
+    bounce: "Bounce"
+
+};
     /* =====================================================
        CSS PROPERTY OPTIONS
     ===================================================== */
@@ -368,78 +382,149 @@ window.initializeVisualHtmlCssBuilder =
         },
 
 
-        "Size": {
+    "Size": {
 
-            width: [
-                ["auto", "Automatic"],
-                ["100%", "Full Width"],
-                ["50%", "Half Width"],
-                ["75%", "75%"],
-                ["300px", "300px"],
-                ["500px", "500px"]
-            ],
+    width: [
+        ["auto", "Auto"],
+        ["25%", "25%"],
+        ["33.33%", "33%"],
+        ["50%", "50%"],
+        ["66.66%", "66%"],
+        ["75%", "75%"],
+        ["100%", "100%"],
+        ["150px", "150px"],
+        ["250px", "250px"],
+        ["400px", "400px"],
+        ["600px", "600px"]
+    ],
 
-            height: [
-                ["auto", "Automatic"],
-                ["100px", "100px"],
-                ["200px", "200px"],
-                ["300px", "300px"],
-                ["400px", "400px"]
-            ]
-        },
+    height: [
+        ["auto", "Auto"],
+        ["50px", "50px"],
+        ["100px", "100px"],
+        ["150px", "150px"],
+        ["250px", "250px"],
+        ["400px", "400px"],
+        ["600px", "600px"]
+    ],
 
+    minWidth: [
+        ["auto", "Auto"],
+        ["100px", "100px"],
+        ["200px", "200px"],
+        ["300px", "300px"]
+    ],
 
-        "Typography": {
+    maxWidth: [
+        ["none", "None"],
+        ["300px", "300px"],
+        ["500px", "500px"],
+        ["800px", "800px"],
+        ["100%", "100%"]
+    ]
 
-            fontSize: [
-                ["12px", "Small"],
-                ["14px", "Normal"],
-                ["16px", "Medium"],
-                ["18px", "Large"],
-                ["22px", "Heading"],
-                ["28px", "Large Heading"],
-                ["36px", "Hero"]
-            ],
-
-            fontWeight: [
-                ["400", "Normal"],
-                ["500", "Medium"],
-                ["600", "Semi Bold"],
-                ["700", "Bold"],
-                ["800", "Extra Bold"]
-            ],
-
-            textAlign: [
-                ["left", "Left"],
-                ["center", "Center"],
-                ["right", "Right"]
-            ]
-        },
+},
 
 
-        "Colors": {
+     "Typography": {
 
-            color: [
-                ["#111827", "Dark"],
-                ["#334155", "Slate"],
-                ["#2563eb", "Blue"],
-                ["#16a34a", "Green"],
-                ["#dc2626", "Red"],
-                ["#9333ea", "Purple"],
-                ["#ffffff", "White"]
-            ],
+    fontFamily: [
+        ["Arial, sans-serif", "Arial"],
+        ["Helvetica, sans-serif", "Helvetica"],
+        ["Georgia, serif", "Georgia"],
+        ["Times New Roman, serif", "Times New Roman"],
+        ["Courier New, monospace", "Courier New"],
+        ["Verdana, sans-serif", "Verdana"],
+        ["Trebuchet MS, sans-serif", "Trebuchet MS"]
+    ],
 
-            backgroundColor: [
-                ["transparent", "Transparent"],
-                ["#ffffff", "White"],
-                ["#f8fafc", "Light"],
-                ["#eff6ff", "Light Blue"],
-                ["#dbeafe", "Blue"],
-                ["#dcfce7", "Green"],
-                ["#fee2e2", "Red"],
-                ["#fef3c7", "Yellow"]
-            ]
-        },
+    fontSize: [
+        ["10px", "10px"],
+        ["12px", "12px"],
+        ["14px", "14px"],
+        ["16px", "16px"],
+        ["18px", "18px"],
+        ["20px", "20px"],
+        ["24px", "24px"],
+        ["28px", "28px"],
+        ["32px", "32px"],
+        ["40px", "40px"],
+        ["48px", "48px"]
+    ],
+
+    fontWeight: [
+        ["300", "Light"],
+        ["400", "Normal"],
+        ["500", "Medium"],
+        ["600", "Semi Bold"],
+        ["700", "Bold"],
+        ["800", "Extra Bold"]
+    ],
+
+    fontStyle: [
+        ["normal", "Normal"],
+        ["italic", "Italic"],
+        ["oblique", "Oblique"]
+    ],
+
+    textDecoration: [
+        ["none", "None"],
+        ["underline", "Underline"],
+        ["line-through", "Strike Through"]
+    ],
+
+    textAlign: [
+        ["left", "Left"],
+        ["center", "Center"],
+        ["right", "Right"],
+        ["justify", "Justify"]
+    ],
+
+    lineHeight: [
+        ["1", "Compact"],
+        ["1.2", "Normal"],
+        ["1.5", "Comfortable"],
+        ["1.8", "Large"]
+    ],
+
+    letterSpacing: [
+        ["normal", "Normal"],
+        ["1px", "1px"],
+        ["2px", "2px"],
+        ["3px", "3px"]
+    ]
+
+},
+
+
+      "Colors": {
+
+    color: [
+        ["#000000", "Black"],
+        ["#ffffff", "White"],
+        ["#111827", "Dark"],
+        ["#334155", "Slate"],
+        ["#2563eb", "Blue"],
+        ["#16a34a", "Green"],
+        ["#dc2626", "Red"],
+        ["#f59e0b", "Orange"],
+        ["#9333ea", "Purple"],
+        ["#ec4899", "Pink"]
+    ],
+
+    backgroundColor: [
+        ["transparent", "Transparent"],
+        ["#ffffff", "White"],
+        ["#f8fafc", "Light Gray"],
+        ["#111827", "Dark"],
+        ["#2563eb", "Blue"],
+        ["#16a34a", "Green"],
+        ["#dc2626", "Red"],
+        ["#f59e0b", "Orange"],
+        ["#9333ea", "Purple"]
+    ]
+
+},
 
 
         "Borders": {
@@ -486,7 +571,58 @@ window.initializeVisualHtmlCssBuilder =
                 ["0.75", "75%"],
                 ["0.5", "50%"]
             ]
-        }
+        },
+
+        "Animation": {
+
+    transition: [
+
+        ["none", "None"],
+
+        [
+            "all 0.2s ease",
+            "Fast Smooth"
+        ],
+
+        [
+            "all 0.4s ease",
+            "Smooth"
+        ],
+
+        [
+            "all 0.6s ease",
+            "Slow"
+        ]
+
+    ],
+
+    transform: [
+
+        ["none", "Normal"],
+
+        [
+            "scale(1.05)",
+            "Slight Zoom"
+        ],
+
+        [
+            "scale(0.95)",
+            "Slight Shrink"
+        ],
+
+        [
+            "rotate(2deg)",
+            "Rotate Right"
+        ],
+
+        [
+            "rotate(-2deg)",
+            "Rotate Left"
+        ]
+
+    ]
+
+}
     };
 
 
@@ -1615,6 +1751,10 @@ css.push(
 
         if (!canvas) {
 
+            console.warn(
+                "htmlDesignCanvas not found."
+            );
+
             return "";
 
         }
@@ -1630,14 +1770,28 @@ css.push(
          * Remove editor controls.
          */
 
-        clone
+     clone
             .querySelectorAll(
-                ".html-add-position-btn"
+
+                ".html-add-position-btn," +
+
+                ".html-element-resize-hint," +
+
+                ".html-element-controls," +
+
+                ".html-element-action-bar," +
+
+                ".html-builder-control," +
+
+                ".html-design-add-popup," +
+
+                ".html-editor-only"
+
             )
             .forEach(
-                function(button) {
+                function (element) {
 
-                    button.remove();
+                    element.remove();
 
                 }
             );
@@ -1675,9 +1829,31 @@ css.push(
                         "data-html-type"
                     );
 
+                     /*
+                     * Remove editor resize styles.
+                     */
+
+                    element.style.resize =
+                        "";
+
+                    element.style.overflow =
+                        "";
+
                 }
             );
 
+              /*
+         * Remove canvas-specific ID.
+         */
+
+        clone.removeAttribute(
+            "id"
+        );
+
+
+        clone.removeAttribute(
+            "class"
+        );
 
         return clone.innerHTML.trim();
 
@@ -1855,11 +2031,11 @@ ${html}
             height:
                 "Height",
 
-            fontSize:
-                "Text Size",
+                minWidth:
+    "Minimum Width",
 
-            fontWeight:
-                "Text Weight",
+maxWidth:
+    "Maximum Width",
 
             textAlign:
                 "Text Alignment",
@@ -1880,7 +2056,34 @@ ${html}
                 "Shadow",
 
             opacity:
-                "Transparency"
+                "Transparency",
+
+            fontFamily:
+    "Font Family",
+
+fontSize:
+    "Font Size",
+
+fontWeight:
+    "Font Weight",
+
+fontStyle:
+    "Font Style",
+
+textDecoration:
+    "Text Decoration",
+
+lineHeight:
+    "Line Height",
+
+letterSpacing:
+    "Letter Spacing",
+
+    transition:
+    "Transition",
+
+transform:
+    "Transform",
 
         };
 

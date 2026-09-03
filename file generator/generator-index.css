@@ -1090,9 +1090,31 @@ button[id*="Add"]:hover,
 
     width: 100%;
 
-    min-width: 100%;
+  resize: both;
+
+    overflow: auto;
+
+    min-width: 80px;
+
+    min-height: 40px;
 
     box-sizing: border-box;
+
+}
+
+.html-element-resize-hint {
+
+    position: absolute;
+
+    right: 3px;
+
+    bottom: 1px;
+
+    font-size: 14px;
+
+    color: #2563eb;
+
+    pointer-events: none;
 
 }
 
@@ -1114,5 +1136,390 @@ button[id*="Add"]:hover,
     font-size: 28px;
 
     font-weight: 700;
+
+}
+
+.html-builder-bottom-actions {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 18px;
+
+    margin-top: 20px;
+
+    border-top:
+        1px solid #dbe3ef;
+
+}
+
+
+.html-builder-bottom-actions button {
+
+    border: none;
+
+    padding:
+        12px
+        22px;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+}
+
+
+#previewHtmlDesignBtn {
+
+    background:
+        #e2e8f0;
+
+    color:
+        #1e293b;
+
+}
+
+
+#downloadVisualHtmlBtn {
+
+    background:
+        #2563eb;
+
+    color:
+        white;
+
+}
+
+
+.html-builder-bottom-actions button:hover {
+
+    transform:
+        translateY(-1px);
+
+}
+
+.visual-animation-fadeIn {
+
+    animation:
+        visualFadeIn
+        0.5s ease;
+
+}
+
+
+@keyframes visualFadeIn {
+
+    from {
+
+        opacity: 0;
+
+    }
+
+    to {
+
+        opacity: 1;
+
+    }
+
+}
+
+
+.visual-animation-slideUp {
+
+    animation:
+        visualSlideUp
+        0.5s ease;
+
+}
+
+
+@keyframes visualSlideUp {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateY(30px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateY(0);
+
+    }
+
+}
+
+
+.visual-animation-slideLeft {
+
+    animation:
+        visualSlideLeft
+        0.5s ease;
+
+}
+
+
+@keyframes visualSlideLeft {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateX(-30px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateX(0);
+
+    }
+
+}
+
+
+.visual-animation-slideRight {
+
+    animation:
+        visualSlideRight
+        0.5s ease;
+
+}
+
+
+@keyframes visualSlideRight {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateX(30px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateX(0);
+
+    }
+
+}
+
+
+.visual-animation-zoomIn {
+
+    animation:
+        visualZoomIn
+        0.4s ease;
+
+}
+
+
+@keyframes visualZoomIn {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            scale(.8);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            scale(1);
+
+    }
+
+}
+
+
+.visual-animation-bounce {
+
+    animation:
+        visualBounce
+        0.6s ease;
+
+}
+
+
+@keyframes visualBounce {
+
+    0% {
+
+        transform:
+            translateY(0);
+
+    }
+
+    50% {
+
+        transform:
+            translateY(-12px);
+
+    }
+
+    100% {
+
+        transform:
+            translateY(0);
+
+    }
+
+}
+
+.html-design-element {
+
+    max-width: 100%;
+
+    box-sizing: border-box;
+
+}
+
+
+.html-design-element textarea {
+
+    width: 100%;
+
+    min-height: 100px;
+
+    box-sizing: border-box;
+
+}
+
+
+.html-design-element input {
+
+    max-width: 100%;
+
+    box-sizing: border-box;
+
+}
+
+.html-add-element-overlay {
+
+    position: fixed;
+
+    inset: 0;
+
+    background:
+        rgba(15,23,42,.25);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    z-index: 99999;
+
+}
+
+
+.html-add-element-dialog {
+
+    position: relative;
+
+    width: min(650px, 90vw);
+
+    max-height: 80vh;
+
+    overflow-y: auto;
+
+    background: white;
+
+    border-radius: 12px;
+
+    padding: 24px;
+
+    box-shadow:
+        0 20px 50px
+        rgba(0,0,0,.2);
+
+}
+
+
+.html-add-element-close {
+
+    position: absolute;
+
+    right: 12px;
+
+    top: 12px;
+
+    width: 32px;
+
+    height: 32px;
+
+    border: none;
+
+    border-radius: 50%;
+
+    background: #dc2626;
+
+    color: white;
+
+    cursor: pointer;
+
+    font-size: 16px;
+
+}
+
+
+.html-add-element-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(130px, 1fr)
+        );
+
+    gap: 10px;
+
+}
+
+
+.html-add-element-grid button {
+
+    padding: 10px;
+
+    border:
+        1px solid #cbd5e1;
+
+    background:
+        #f8fafc;
+
+    border-radius: 7px;
+
+    cursor: pointer;
 
 }
