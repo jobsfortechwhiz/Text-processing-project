@@ -1397,9 +1397,89 @@ button[id*="Add"]:hover,
 
 .html-design-element {
 
-    max-width: 100%;
+    position: relative;
 
-    box-sizing: border-box;
+    margin: 20px;
+
+}
+
+
+.html-add-position-btn {
+
+    position: absolute;
+
+    width: 20px;
+
+    height: 20px;
+
+    border-radius: 50%;
+
+    border:
+        1px solid #2563eb;
+
+    background:
+        white;
+
+    color:
+        #2563eb;
+
+    cursor: pointer;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    z-index: 20;
+
+}
+
+
+.html-add-position-top {
+
+    top: -10px;
+
+    left: 50%;
+
+    transform:
+        translateX(-50%);
+
+}
+
+
+.html-add-position-bottom {
+
+    bottom: -10px;
+
+    left: 50%;
+
+    transform:
+        translateX(-50%);
+
+}
+
+
+.html-add-position-left {
+
+    left: -10px;
+
+    top: 50%;
+
+    transform:
+        translateY(-50%);
+
+}
+
+
+.html-add-position-right {
+
+    right: -10px;
+
+    top: 50%;
+
+    transform:
+        translateY(-50%);
 
 }
 
@@ -1444,25 +1524,52 @@ button[id*="Add"]:hover,
 
 
 .html-add-element-dialog {
+    position: fixed;
 
-    position: relative;
+    top: 110px;
+    right: 25px;
 
-    width: min(650px, 90vw);
+    width: 300px;
 
-    max-height: 80vh;
+    max-height: 70vh;
 
     overflow-y: auto;
 
-    background: white;
+    background: #ffffff;
+
+    border: 1px solid #cbd5e1;
 
     border-radius: 12px;
 
-    padding: 24px;
+    padding: 18px;
 
     box-shadow:
-        0 20px 50px
-        rgba(0,0,0,.2);
+        0 15px 40px
+        rgba(0,0,0,.18);
 
+    z-index: 99999;
+}
+
+.html-add-dialog-close {
+    position: absolute;
+
+    top: 8px;
+    right: 10px;
+
+    width: 30px;
+    height: 30px;
+
+    border: none;
+
+    border-radius: 50%;
+
+    background: #dc2626;
+
+    color: white;
+
+    font-size: 20px;
+
+    cursor: pointer;
 }
 
 
@@ -1521,5 +1628,176 @@ button[id*="Add"]:hover,
     border-radius: 7px;
 
     cursor: pointer;
+
+}
+
+.html-design-element textarea {
+
+    display: block;
+
+    width: 100%;
+
+    min-width: 250px;
+
+    min-height: 100px;
+
+    padding: 10px;
+
+    resize: vertical;
+
+    box-sizing: border-box;
+
+}
+
+
+.html-design-element input[type="text"],
+
+.html-design-element input[type="url"] {
+
+    width: 100%;
+
+    min-width: 250px;
+
+    padding: 8px;
+
+    box-sizing: border-box;
+
+}
+
+.html-editable-text,
+
+.html-design-element [contenteditable="true"] {
+
+    display: inline-block;
+
+    min-width: 180px;
+
+    min-height: 24px;
+
+    padding: 4px;
+
+    outline: none;
+
+    cursor: text;
+
+}
+
+.html-design-element [contenteditable="true"]:focus {
+
+    outline:
+        1px dashed #2563eb;
+
+    background:
+        #eff6ff;
+
+}
+
+.html-editable-label {
+    display: inline-block;
+    min-width: 120px;
+    padding: 4px 6px;
+    cursor: text;
+}
+
+.html-editable-label:hover {
+    outline: 1px dashed #2563eb;
+}
+
+.html-add-position-btn {
+    position: absolute;
+
+    width: 24px;
+    height: 24px;
+
+    border-radius: 50%;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    opacity: 1;
+
+    visibility: visible;
+
+    z-index: 500;
+}
+
+.html-add-position-top {
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.html-add-position-bottom {
+    bottom: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.html-add-position-left {
+    left: -12px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.html-add-position-right {
+    right: -12px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+#htmlDesignCanvas {
+    display: flex;
+
+    flex-wrap: wrap;
+
+    align-items: flex-start;
+
+    gap: 16px;
+
+    min-height: 500px;
+}
+
+.html-design-element {
+    position: relative;
+
+    flex: 0 0 auto;
+
+    min-width: 100px;
+}
+
+.html-design-element {
+   overflow-wrap: anywhere;
+    word-break: break-word;
+    min-width: 80px;
+    min-height: 40px;
+}
+
+.html-design-element textarea,
+.html-design-element input {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.html-horizontal-row {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    align-items: flex-start;
+
+    gap: 12px;
+
+    width: 100%;
+
+}
+
+.html-horizontal-row > .html-design-element {
+
+    flex: 1 1 200px;
+
+    min-width: 150px;
 
 }

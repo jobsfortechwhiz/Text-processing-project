@@ -23,6 +23,106 @@ downloadHtmlButton.addEventListener(
     }
 );
 
+window.getVisualBuilderHtml =
+function () {
+
+    const canvas =
+        document.querySelector(
+            "#htmlDesignCanvas"
+        );
+
+    if (!canvas) {
+        return "";
+    }
+
+
+    const clone =
+        canvas.cloneNode(true);
+
+
+    /*
+     * Remove editor controls.
+     */
+
+    clone
+        .querySelectorAll(
+            [
+                ".html-add-position-btn",
+                ".html-element-dragging",
+                ".html-element-selected",
+                ".html-element-resize-handle",
+                ".html-element-controls",
+                ".visual-element-selected",
+                ".html-builder-editor-only",
+                ".html-builder-add-dialog"
+            ].join(",")
+        )
+        .forEach(
+            function (element) {
+
+                element.remove();
+
+            }
+        );
+
+
+    /*
+     * Remove editor attributes.
+     */
+
+    clone
+        .querySelectorAll("*")
+        .forEach(
+            function (element) {
+
+                element.removeAttribute(
+                    "contenteditable"
+                );
+
+                element.removeAttribute(
+                    "draggable"
+                );
+
+                element.removeAttribute(
+                    "data-element-id"
+                );
+
+                element.removeAttribute(
+                    "data-html-type"
+                );
+
+                element.removeAttribute(
+                    "data-node-id"
+                );
+
+            }
+        );
+
+
+    /*
+     * Remove editor wrapper classes
+     * but keep actual useful classes.
+     */
+
+    clone
+        .querySelectorAll(
+            ".html-design-element"
+        )
+        .forEach(
+            function (element) {
+
+                element.classList.remove(
+                    "html-design-element"
+                );
+
+            }
+        );
+
+
+    return clone.innerHTML;
+
+};
+
 function initializeVisualHtmlCssBuilder() {
 
     const builder =
@@ -1759,35 +1859,51 @@ css.push(
 
         }
 
+ const clone =
+        canvas.cloneNode(true);
 
-        const clone =
-            canvas.cloneNode(
-                true
-            );
+
+    clone
+        .querySelectorAll(
+            "[contenteditable]"
+        )
+        .forEach(
+            function (element) {
+
+                element.removeAttribute(
+                    "contenteditable"
+                );
+
+            }
+        );
+
+
 
 
         /*
          * Remove editor controls.
          */
 
-     clone
-            .querySelectorAll(
+   clone
+    .querySelectorAll(
 
-                ".html-add-position-btn," +
+        ".html-add-position-btn," +
 
-                ".html-element-resize-hint," +
+        ".html-element-resize-hint," +
 
-                ".html-element-controls," +
+        ".html-element-controls," +
 
-                ".html-element-action-bar," +
+        ".html-element-action-bar," +
 
-                ".html-builder-control," +
+        ".html-builder-control," +
 
-                ".html-design-add-popup," +
+        ".html-table-controls," +
 
-                ".html-editor-only"
+        ".html-add-element-overlay," +
 
-            )
+        ".html-editor-only"
+
+    )
             .forEach(
                 function (element) {
 
@@ -1859,125 +1975,240 @@ css.push(
 
     };
 
+window.previewVisualHtml =
+function () {
 
+    const html =
+        window.getVisualBuilderHtml
+            ? window.getVisualBuilderHtml()
+            : "";
+
+
+    if (!html.trim()) {
+
+        alert(
+            "Create an HTML design first."
+        );
+
+        return;
+
+    }
+
+
+    const css =
+        document.querySelector(
+            "#visualCssOutput"
+        )?.value || "";
+
+
+    const previewWindow =
+        window.open(
+            "",
+            "_blank"
+        );
+
+
+    if (!previewWindow) {
+
+        alert(
+            "Popup blocked. Please allow popups."
+        );
+
+        return;
+
+    }
+
+
+    previewWindow.document.open();
+
+
+    previewWindow.document.write(
+
+        "<!DOCTYPE html>" +
+
+        "<html>" +
+
+        "<head>" +
+
+        "<meta charset='UTF-8'>" +
+
+        "<meta name='viewport' " +
+        "content='width=device-width, initial-scale=1.0'>" +
+
+        "<title>Preview</title>" +
+
+        "<style>" +
+
+        "html,body{" +
+        "margin:0;" +
+        "padding:0;" +
+        "}" +
+
+        "*{" +
+        "box-sizing:border-box;" +
+        "}" +
+
+        "table{" +
+        "border-collapse:collapse;" +
+        "width:100%;" +
+        "}" +
+
+        "th,td{" +
+        "border:1px solid #cbd5e1;" +
+        "padding:8px;" +
+        "}" +
+
+        css +
+
+        "</style>" +
+
+        "</head>" +
+
+        "<body>" +
+
+        html +
+
+        "</body>" +
+
+        "</html>"
+
+    );
+
+
+    previewWindow.document.close();
+
+};
     /* =====================================================
        DOWNLOAD COMPLETE HTML
     ===================================================== */
 
-   window.downloadVisualHtml =
-    function() {
+window.downloadVisualHtml =
+function () {
 
-        const html =
-            window.getVisualBuilderHtml();
-
-
-        if (!html) {
-
-            alert(
-                "Create an HTML design first."
-            );
-
-            return;
-
-        }
+    const html =
+        window.getVisualBuilderHtml
+            ? window.getVisualBuilderHtml()
+            : "";
 
 
-        let css = "";
+    if (!html.trim()) {
+
+        alert(
+            "Create an HTML design first."
+        );
+
+        return;
+
+    }
 
 
-        const cssOutput =
-            document.getElementById(
-                "htmlCssOutput"
-            );
+    const css =
+        window.getVisualBuilderCss
+            ? window.getVisualBuilderCss()
+            : document
+                .querySelector(
+                    "#visualCssOutput"
+                )
+                ?.value || "";
 
 
-        if (cssOutput) {
+    const completeHtml =
 
-            css =
-                cssOutput.value || "";
+        "<!DOCTYPE html>\n" +
 
-        }
+        "<html lang=\"en\">\n" +
 
+        "<head>\n" +
 
-        const completeHtml =
-`<!DOCTYPE html>
-<html lang="en">
+        "<meta charset=\"UTF-8\">\n" +
 
-<head>
+        "<meta name=\"viewport\" " +
+        "content=\"width=device-width, initial-scale=1.0\">\n" +
 
-<meta charset="UTF-8">
+        "<title>Generated Website</title>\n" +
 
-<meta
-name="viewport"
-content="width=device-width, initial-scale=1.0"
->
+        "<style>\n" +
 
-<title>Generated Website</title>
+        "html, body {\n" +
+        "    margin: 0;\n" +
+        "    padding: 0;\n" +
+        "}\n\n" +
 
-<style>
+        "* {\n" +
+        "    box-sizing: border-box;\n" +
+        "}\n\n" +
 
-${css}
+        "table {\n" +
+        "    border-collapse: collapse;\n" +
+        "    width: 100%;\n" +
+        "}\n\n" +
 
-</style>
+        "th, td {\n" +
+        "    border: 1px solid #cbd5e1;\n" +
+        "    padding: 8px;\n" +
+        "}\n\n" +
 
-</head>
+        css +
 
-<body>
+        "\n</style>\n" +
 
-${html}
+        "</head>\n" +
 
-</body>
+        "<body>\n" +
 
-</html>`;
+        html +
 
+        "\n</body>\n" +
 
-        const blob =
-            new Blob(
-                [completeHtml],
-                {
-                    type:
-                        "text/html;charset=utf-8"
-                }
-            );
-
-
-        const url =
-            URL.createObjectURL(
-                blob
-            );
+        "</html>";
 
 
-        const link =
-            document.createElement(
-                "a"
-            );
-
-
-        link.href =
-            url;
-
-
-        link.download =
-            "generated-page.html";
-
-
-        document.body.appendChild(
-            link
+    const blob =
+        new Blob(
+            [completeHtml],
+            {
+                type:
+                    "text/html;charset=utf-8"
+            }
         );
 
 
-        link.click();
-
-
-        link.remove();
-
-
-        URL.revokeObjectURL(
-            url
+    const url =
+        URL.createObjectURL(
+            blob
         );
 
-    };
 
+    const link =
+        document.createElement(
+            "a"
+        );
+
+
+    link.href =
+        url;
+
+
+    link.download =
+        "generated-page.html";
+
+
+    document.body.appendChild(
+        link
+    );
+
+
+    link.click();
+
+
+    link.remove();
+
+
+    URL.revokeObjectURL(
+        url
+    );
+
+};
 
     /* =====================================================
        HELPERS
