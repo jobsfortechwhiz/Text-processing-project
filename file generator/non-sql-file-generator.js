@@ -563,133 +563,10 @@ document.addEventListener(
 );
 
 
-window.downloadVisualHtml =
-    function () {
-
-        const html =
-            window.getVisualBuilderHtml();
-
-
-        if (!html.trim()) {
-
-            alert(
-                "Create an HTML design first."
-            );
-
-            return;
-
-        }
-
-
-        const css =
-            document.getElementById(
-                "visualCssOutput"
-            )?.value || "";
-
-
-        const completeHtml =
-
-            "<!DOCTYPE html>\n" +
-
-            "<html lang=\"en\">\n" +
-
-            "<head>\n" +
-
-            "    <meta charset=\"UTF-8\">\n" +
-
-            "    <meta name=\"viewport\" " +
-
-            "content=\"width=device-width, initial-scale=1.0\">\n" +
-
-            "    <title>Generated Website</title>\n" +
-
-            "    <style>\n\n" +
-
-            "        * {\n" +
-
-            "            box-sizing: border-box;\n" +
-
-            "        }\n\n" +
-
-            "        body {\n" +
-
-            "            margin: 0;\n" +
-
-            "            padding: 20px;\n" +
-
-            "            font-family: Arial, sans-serif;\n" +
-
-            "        }\n\n" +
-
-            css +
-
-            "\n\n    </style>\n" +
-
-            "</head>\n" +
-
-            "<body>\n\n" +
-
-            html +
-
-            "\n\n</body>\n" +
-
-            "</html>";
-
-
-        const blob =
-            new Blob(
-
-                [completeHtml],
-
-                {
-                    type:
-                        "text/html;charset=utf-8"
-                }
-
-            );
-
-
-        const url =
-            URL.createObjectURL(
-                blob
-            );
-
-
-        const link =
-            document.createElement(
-                "a"
-            );
-
-
-        link.href =
-            url;
-
-
-        link.download =
-            "generated-page.html";
-
-
-        document.body.appendChild(
-            link
-        );
-
-
-        link.click();
-
-
-        link.remove();
-
-
-        URL.revokeObjectURL(
-            url
-        );
-
-    };
-
-function previewVisualHtml() {
+function downloadVisualHtml() {
 
     const html =
-        window.getVisualBuilderHtml();
+        getVisualBuilderHtml();
 
 
     if (!html.trim()) {
@@ -703,10 +580,301 @@ function previewVisualHtml() {
     }
 
 
-    const css =
+    const finalHtml =
+        `
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>Generated Page</title>
+
+<style>
+
+* {
+
+    box-sizing: border-box;
+
+}
+
+body {
+
+    margin: 0;
+    padding: 30px;
+
+    font-family:
+        Arial,
+        sans-serif;
+
+}
+
+.html-horizontal-row {
+
+    display: flex;
+
+    gap: 15px;
+
+    flex-wrap: wrap;
+
+    align-items: flex-start;
+
+}
+
+.html-horizontal-row > * {
+
+    flex: 1 1 200px;
+
+}
+
+table {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+}
+
+th,
+td {
+
+    border:
+        1px solid #cbd5e1;
+
+    padding: 10px;
+
+}
+
+img {
+
+    max-width: 100%;
+
+    height: auto;
+
+}
+
+video {
+
+    max-width: 100%;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+${html}
+
+</body>
+
+</html>
+`;
+
+
+    const blob =
+        new Blob(
+
+            [finalHtml],
+
+            {
+                type:
+                    "text/html"
+            }
+
+        );
+
+
+    const url =
+        URL.createObjectURL(
+            blob
+        );
+
+
+    const anchor =
+        document.createElement(
+            "a"
+        );
+
+
+    anchor.href =
+        url;
+
+
+    anchor.download =
+        "generated-page.html";
+
+
+    document.body.appendChild(
+        anchor
+    );
+
+
+    anchor.click();
+
+
+    anchor.remove();
+
+
+    URL.revokeObjectURL(
+        url
+    );
+
+}
+
+function getVisualBuilderHtml() {
+
+    const originalCanvas =
         document.getElementById(
-            "visualCssOutput"
-        )?.value || "";
+            "htmlDesignCanvas"
+        );
+
+
+    if (!originalCanvas) {
+
+        return "";
+
+    }
+
+
+    /*
+     * Clone canvas.
+     * Never modify actual editor.
+     */
+
+    const clone =
+        originalCanvas.cloneNode(true);
+
+
+    /*
+     * Remove editor-only elements.
+     */
+
+    clone
+        .querySelectorAll(
+            [
+                ".html-add-position-btn",
+                ".html-element-resize-handle",
+                ".html-element-controls",
+                ".html-element-drag-handle",
+                ".html-builder-control",
+                ".html-editor-only",
+                ".html-list-controls",
+                ".html-option-controls",
+                ".html-media-controls",
+                ".html-link-editor",
+                ".html-element-selected",
+                ".html-element-dragging",
+                ".html-add-element-menu",
+                ".html-add-element-backdrop"
+            ].join(",")
+        )
+        .forEach(
+            function (element) {
+
+                element.remove();
+
+            }
+        );
+
+
+    /*
+     * Remove all editor data attributes.
+     */
+
+    clone
+        .querySelectorAll("*")
+        .forEach(
+            function (element) {
+
+                [
+                    "draggable",
+                    "data-element-id",
+                    "data-html-type",
+                    "data-element-type"
+                ]
+                .forEach(
+                    function (attribute) {
+
+                        element.removeAttribute(
+                            attribute
+                        );
+
+                    }
+                );
+
+
+                element.classList.remove(
+                    "html-design-element",
+                    "html-element-selected",
+                    "html-element-dragging"
+                );
+
+            }
+        );
+
+
+    /*
+     * Remove contenteditable.
+     */
+
+    clone
+        .querySelectorAll(
+            "[contenteditable]"
+        )
+        .forEach(
+            function (element) {
+
+                element.removeAttribute(
+                    "contenteditable"
+                );
+
+            }
+        );
+
+
+    /*
+     * Remove builder-only inputs.
+     */
+
+    clone
+        .querySelectorAll(
+            ".html-editor-input"
+        )
+        .forEach(
+            function (element) {
+
+                element.remove();
+
+            }
+        );
+
+
+    return clone.innerHTML;
+
+}
+
+function previewVisualHtml() {
+
+    const html =
+        getVisualBuilderHtml();
+
+
+    if (!html.trim()) {
+
+        alert(
+            "Create an HTML design first."
+        );
+
+        return;
+
+    }
 
 
     const previewWindow =
@@ -719,7 +887,7 @@ function previewVisualHtml() {
     if (!previewWindow) {
 
         alert(
-            "Popup blocked. Please allow popups."
+            "Popup blocked by browser."
         );
 
         return;
@@ -731,55 +899,97 @@ function previewVisualHtml() {
 
 
     previewWindow.document.write(
+        `
+<!DOCTYPE html>
+<html>
+<head>
 
-        "<!DOCTYPE html>" +
+<meta charset="UTF-8">
 
-        "<html lang='en'>" +
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
 
-        "<head>" +
+<title>Preview</title>
 
-        "<meta charset='UTF-8'>" +
+<style>
 
-        "<meta name='viewport' content='width=device-width, initial-scale=1.0'>" +
+body {
 
-        "<title>HTML Preview</title>" +
+    margin: 0;
+    padding: 30px;
 
-        "<style>" +
+    font-family:
+        Arial,
+        sans-serif;
 
-        "body {" +
+}
 
-        "margin:0;" +
+.html-horizontal-row {
 
-        "padding:20px;" +
+    display: flex;
 
-        "font-family:Arial,sans-serif;" +
+    gap: 15px;
 
-        "box-sizing:border-box;" +
+    flex-wrap: wrap;
 
-        "}" +
+    align-items: flex-start;
 
-        "*" +
+}
 
-        "{" +
+.html-horizontal-row > * {
 
-        "box-sizing:border-box;" +
+    flex: 1 1 200px;
 
-        "}" +
+}
 
-        css +
+table {
 
-        "</style>" +
+    width: 100%;
 
-        "</head>" +
+    border-collapse: collapse;
 
-        "<body>" +
+}
 
-        html +
+th,
+td {
 
-        "</body>" +
+    border:
+        1px solid #cbd5e1;
 
-        "</html>"
+    padding: 10px;
 
+}
+
+.html-header-element {
+
+    padding: 20px;
+
+    border-radius: 12px;
+
+}
+
+.html-footer-element {
+
+    padding: 20px;
+
+    border-radius: 12px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+${html}
+
+</body>
+
+</html>
+`
     );
 
 
@@ -6661,93 +6871,121 @@ function selectHtmlElement(
 
 }
 
-
 function insertRelativeToElement(
-    targetElement,
+    referenceElement,
     newElement,
-    position = "bottom"
+    position
 ) {
 
     if (
-        !targetElement ||
+        !referenceElement ||
         !newElement
     ) {
-        return false;
+        return;
     }
 
 
-    const parent =
-        targetElement.parentElement;
+    /*
+     * TOP
+     */
 
-    if (!parent) {
-        return false;
+    if (
+        position === "top"
+    ) {
+
+        referenceElement.before(
+            newElement
+        );
+
+        return;
+
     }
 
 
-    switch (position) {
+    /*
+     * BOTTOM
+     */
 
-        case "top":
+    if (
+        position === "bottom"
+    ) {
 
-            parent.insertBefore(
-                newElement,
-                targetElement
-            );
+        referenceElement.after(
+            newElement
+        );
 
-            break;
+        return;
+
+    }
 
 
-        case "bottom":
+    /*
+     * LEFT / RIGHT
+     */
 
-            if (targetElement.nextSibling) {
+    if (
+        position === "left" ||
+        position === "right"
+    ) {
 
-                parent.insertBefore(
-                    newElement,
-                    targetElement.nextSibling
+        let row =
+            referenceElement.parentElement;
+
+
+        /*
+         * Already inside a horizontal row?
+         */
+
+        if (
+            !row ||
+            !row.classList.contains(
+                "html-horizontal-row"
+            )
+        ) {
+
+            row =
+                document.createElement(
+                    "div"
                 );
 
-            } else {
 
-                parent.appendChild(
-                    newElement
-                );
-
-            }
-
-            break;
+            row.className =
+                "html-horizontal-row";
 
 
-        case "left":
-
-            createHorizontalWrapper(
-                targetElement,
-                newElement,
-                "left"
+            referenceElement.replaceWith(
+                row
             );
 
-            break;
 
-
-        case "right":
-
-            createHorizontalWrapper(
-                targetElement,
-                newElement,
-                "right"
+            row.appendChild(
+                referenceElement
             );
 
-            break;
+        }
 
 
-        default:
+        if (
+            position === "left"
+        ) {
 
-            parent.appendChild(
+            row.insertBefore(
+                newElement,
+                referenceElement
+            );
+
+        } else {
+
+            referenceElement.after(
                 newElement
             );
 
+        }
+
+
+        return;
+
     }
-
-
-    return true;
 
 }
 
@@ -7465,142 +7703,188 @@ case "paragraph": {
 }
 
             break;
-case "ordered-list":
- case "ol":
 
-    const olWrapper =
+
+//             case "ordered-list":
+//  case "ol":
+
+//     const olWrapper =
+//         document.createElement("div");
+
+
+//     const ol =
+//         document.createElement("ol");
+
+
+//     [
+//         "Item 1",
+//         "Item 2",
+//         "Item 3"
+//     ].forEach(
+//         function (text) {
+
+//             const li =
+//                 document.createElement("li");
+
+//             li.contentEditable =
+//                 "true";
+
+//             li.textContent =
+//                 text;
+
+
+//             ol.appendChild(li);
+
+//         }
+//     );
+
+
+//     const olControls =
+//         createListControls(
+//             ol,
+//             true
+//         );
+
+
+//     olWrapper.appendChild(ol);
+//     olWrapper.appendChild(olControls);
+
+
+//     return olWrapper;
+
+// case "unordered-list":
+// case "ul":
+
+//     const ulWrapper =
+//         document.createElement("div");
+
+
+//     const ul =
+//         document.createElement("ul");
+
+
+//     [
+//         "Item 1",
+//         "Item 2",
+//         "Item 3"
+//     ].forEach(
+//         function (text) {
+
+//             const li =
+//                 document.createElement("li");
+
+//             li.contentEditable =
+//                 "true";
+
+//             li.textContent =
+//                 text;
+
+
+//             ul.appendChild(li);
+
+//         }
+//     );
+
+
+//     const ulControls =
+//         createListControls(
+//             ul,
+//             false
+//         );
+
+
+//     ulWrapper.appendChild(ul);
+//     ulWrapper.appendChild(ulControls);
+
+
+//     return ulWrapper;
+
+case "ul":
+case "unordered-list": {
+
+    const wrapper =
         document.createElement("div");
 
-
-    const ol =
-        document.createElement("ol");
-
-
-    [
-        "Item 1",
-        "Item 2",
-        "Item 3"
-    ].forEach(
-        function (text) {
-
-            const li =
-                document.createElement("li");
-
-            li.contentEditable =
-                "true";
-
-            li.textContent =
-                text;
+    wrapper.className =
+        "html-list-wrapper";
 
 
-            ol.appendChild(li);
-
-        }
-    );
-
-
-    const olControls =
-        createListControls(
-            ol,
-            true
+    const items =
+        ensureElementArray(
+            elementData,
+            "items",
+            [
+                "List item 1",
+                "List item 2",
+                "List item 3"
+            ]
         );
 
 
-    olWrapper.appendChild(ol);
-    olWrapper.appendChild(olControls);
-
-
-    return olWrapper;
-
-case "unordered-list":
-case "ul":
-
-    const ulWrapper =
-        document.createElement("div");
-
-
-    const ul =
+    const list =
         document.createElement("ul");
 
-
-    [
-        "Item 1",
-        "Item 2",
-        "Item 3"
-    ].forEach(
-        function (text) {
-
-            const li =
-                document.createElement("li");
-
-            li.contentEditable =
-                "true";
-
-            li.textContent =
-                text;
+    list.className =
+        "html-editable-list";
 
 
-            ul.appendChild(li);
+    function renderList() {
 
-        }
-    );
+        list.innerHTML = "";
 
 
-    const ulControls =
-        createListControls(
-            ul,
-            false
+        items.forEach(
+            function (item, index) {
+
+                const li =
+                    document.createElement("li");
+
+
+                const text =
+                    document.createElement("span");
+
+
+                text.contentEditable =
+                    "true";
+
+
+                text.textContent =
+                    item;
+
+
+                text.className =
+                    "html-list-item-text";
+
+
+                text.addEventListener(
+                    "input",
+                    function () {
+
+                        items[index] =
+                            text.textContent;
+
+                    }
+                );
+
+
+                li.appendChild(text);
+
+                list.appendChild(li);
+
+            }
         );
 
-
-    ulWrapper.appendChild(ul);
-    ulWrapper.appendChild(ulControls);
+    }
 
 
-    return ulWrapper;
-
-case "dropdown": 
-case "select":
-
-    const selectWrapper =
-        document.createElement("div");
-
-
-    const select =
-        document.createElement("select");
-
-
-    const option1 =
-        new Option(
-            "Option 1",
-            "option1"
-        );
-
-    const option2 =
-        new Option(
-            "Option 2",
-            "option2"
-        );
-
-    const option3 =
-        new Option(
-            "Option 3",
-            "option3"
-        );
-
-
-    select.append(
-        option1,
-        option2,
-        option3
-    );
+    renderList();
 
 
     const controls =
         document.createElement("div");
 
     controls.className =
-        "html-builder-editor-only";
+        "html-list-controls";
 
 
     const addButton =
@@ -7610,25 +7894,373 @@ case "select":
         "button";
 
     addButton.textContent =
-        "+ Add Option";
+        "+ Add Item";
+
+
+    addButton.addEventListener(
+        "click",
+        function (event) {
+
+            event.stopPropagation();
+
+            items.push(
+                "New item"
+            );
+
+            renderList();
+
+        }
+    );
+
+
+    const removeButton =
+        document.createElement("button");
+
+    removeButton.type =
+        "button";
+
+    removeButton.textContent =
+        "− Remove Last";
+
+
+    removeButton.addEventListener(
+        "click",
+        function (event) {
+
+            event.stopPropagation();
+
+
+            if (
+                items.length > 0
+            ) {
+
+                items.pop();
+
+                renderList();
+
+            }
+
+        }
+    );
+
+
+    controls.appendChild(addButton);
+
+    controls.appendChild(removeButton);
+
+
+    wrapper.appendChild(list);
+
+    wrapper.appendChild(controls);
+
+
+    return wrapper;
+
+}
+
+case "ol":
+case "ordered-list": {
+
+    const wrapper =
+        document.createElement("div");
+
+    wrapper.className =
+        "html-list-wrapper";
+
+
+    const items =
+        ensureElementArray(
+            elementData,
+            "items",
+            [
+                "Step 1",
+                "Step 2",
+                "Step 3"
+            ]
+        );
+
+
+    const list =
+        document.createElement("ol");
+
+    list.className =
+        "html-editable-list";
+
+
+    function renderList() {
+
+        list.innerHTML = "";
+
+
+        items.forEach(
+            function (item, index) {
+
+                const li =
+                    document.createElement("li");
+
+
+                const text =
+                    document.createElement("span");
+
+
+                text.contentEditable =
+                    "true";
+
+
+                text.textContent =
+                    item;
+
+
+                text.className =
+                    "html-list-item-text";
+
+
+                text.addEventListener(
+                    "input",
+                    function () {
+
+                        items[index] =
+                            text.textContent;
+
+                    }
+                );
+
+
+                li.appendChild(text);
+
+                list.appendChild(li);
+
+            }
+        );
+
+    }
+
+
+    renderList();
+
+
+    const controls =
+        document.createElement("div");
+
+    controls.className =
+        "html-list-controls";
+
+
+    const addButton =
+        document.createElement("button");
+
+    addButton.type =
+        "button";
+
+    addButton.textContent =
+        "+ Add Item";
+
+
+    addButton.addEventListener(
+        "click",
+        function (event) {
+
+            event.stopPropagation();
+
+            items.push(
+                "New step"
+            );
+
+            renderList();
+
+        }
+    );
+
+
+    const removeButton =
+        document.createElement("button");
+
+    removeButton.type =
+        "button";
+
+    removeButton.textContent =
+        "− Remove Last";
+
+
+    removeButton.addEventListener(
+        "click",
+        function (event) {
+
+            event.stopPropagation();
+
+
+            if (
+                items.length > 0
+            ) {
+
+                items.pop();
+
+                renderList();
+
+            }
+
+        }
+    );
+
+
+    controls.appendChild(addButton);
+
+    controls.appendChild(removeButton);
+
+
+    wrapper.appendChild(list);
+
+    wrapper.appendChild(controls);
+
+
+    return wrapper;
+
+}
+
+case "select":
+case "dropdown":  {
+
+    const wrapper =
+        document.createElement("div");
+
+    wrapper.className =
+        "html-dropdown-wrapper";
+
+
+    const options =
+        ensureElementArray(
+            elementData,
+            "options",
+            [
+                "Option 1",
+                "Option 2",
+                "Option 3"
+            ]
+        );
+
+
+    const select =
+        document.createElement("select");
+
+    select.className =
+        "html-dropdown";
+
+
+    function renderOptions() {
+
+        select.innerHTML = "";
+
+
+        options.forEach(
+            function (option) {
+
+                const optionElement =
+                    document.createElement(
+                        "option"
+                    );
+
+                optionElement.textContent =
+                    option;
+
+                optionElement.value =
+                    option;
+
+
+                select.appendChild(
+                    optionElement
+                );
+
+            }
+        );
+
+    }
+
+
+    renderOptions();
+
+
+    /*
+     * Editable options editor.
+     */
+
+    const editor =
+        document.createElement("div");
+
+    editor.className =
+        "html-editor-only html-dropdown-options-editor";
+
+
+    function renderOptionEditor() {
+
+        editor.innerHTML = "";
+
+
+        options.forEach(
+            function (option, index) {
+
+                const input =
+                    document.createElement(
+                        "input"
+                    );
+
+                input.type =
+                    "text";
+
+                input.value =
+                    option;
+
+
+                input.addEventListener(
+                    "input",
+                    function () {
+
+                        options[index] =
+                            input.value;
+
+                        renderOptions();
+
+                    }
+                );
+
+
+                editor.appendChild(input);
+
+            }
+        );
+
+    }
+
+
+    renderOptionEditor();
+
+
+    const controls =
+        document.createElement("div");
+
+    controls.className =
+        "html-editor-only";
+
+
+    const addButton =
+        document.createElement("button");
+
+    addButton.type =
+        "button";
+
+    addButton.textContent =
+        "+ Option";
 
 
     addButton.onclick =
         function () {
 
-            const option =
-                new Option(
-                    "New Option",
-                    "new"
-                );
-
-            option.selected =
-                true;
-
-
-            select.add(
-                option
+            options.push(
+                "New Option"
             );
+
+            renderOptions();
+
+            renderOptionEditor();
 
         };
 
@@ -7640,104 +8272,239 @@ case "select":
         "button";
 
     removeButton.textContent =
-        "− Remove Option";
+        "− Option";
 
 
     removeButton.onclick =
         function () {
 
             if (
-                select.options.length > 1
+                options.length > 1
             ) {
 
-                select.remove(
-                    select.selectedIndex
-                );
+                options.pop();
+
+                renderOptions();
+
+                renderOptionEditor();
 
             }
 
         };
 
 
-    controls.appendChild(
-        addButton
-    );
+    controls.appendChild(addButton);
 
-    controls.appendChild(
-        removeButton
-    );
+    controls.appendChild(removeButton);
 
 
-    selectWrapper.appendChild(
-        select
-    );
+    wrapper.appendChild(select);
 
-    selectWrapper.appendChild(
-        controls
-    );
+    wrapper.appendChild(editor);
+
+    wrapper.appendChild(controls);
 
 
-    return selectWrapper;
+    return wrapper;
+
+}
   break;
 
 case "checkbox": {
 
     const wrapper =
-        document.createElement("label");
+        document.createElement(
+            "div"
+        );
 
 
-    wrapper.style.display =
-        "flex";
+    wrapper.className =
+        "html-checkbox-group";
 
 
-    wrapper.style.alignItems =
-        "center";
+    const items =
+        Array.isArray(
+            elementData.options
+        )
+            ? elementData.options
+            : [
+                "Option 1",
+                "Option 2"
+            ];
 
 
-    wrapper.style.gap =
-        "8px";
+    items.forEach(
+        function (
+            text,
+            index
+        ) {
+
+            const label =
+                document.createElement(
+                    "label"
+                );
 
 
-    const checkbox =
-        document.createElement("input");
+            label.className =
+                "html-checkbox-item";
 
 
-    checkbox.type =
-        "checkbox";
+            const input =
+                document.createElement(
+                    "input"
+                );
 
 
-    const text =
-        document.createElement("span");
+            input.type =
+                "checkbox";
 
 
-    text.contentEditable =
-        "true";
+            const textNode =
+                document.createElement(
+                    "span"
+                );
 
 
-    text.textContent =
-        content ||
-        "Checkbox option";
+            textNode.textContent =
+                text;
 
 
-    text.style.minWidth =
-        "150px";
+            textNode.contentEditable =
+                "true";
 
 
-    text.style.padding =
-        "4px";
+            textNode.addEventListener(
+                "input",
+                function () {
+
+                    elementData.options[index] =
+                        this.textContent;
+
+                }
+            );
 
 
-    text.style.cursor =
-        "text";
+            label.appendChild(
+                input
+            );
 
 
-    wrapper.appendChild(
-        checkbox
+            label.appendChild(
+                textNode
+            );
+
+
+            wrapper.appendChild(
+                label
+            );
+
+        }
+    );
+
+
+    const controls =
+        document.createElement(
+            "div"
+        );
+
+
+    controls.className =
+        "html-editor-only";
+
+
+    const plus =
+        document.createElement(
+            "button"
+        );
+
+
+    plus.textContent =
+        "+";
+
+
+    plus.type =
+        "button";
+
+
+    plus.addEventListener(
+        "click",
+        function () {
+
+            elementData.options =
+                elementData.options ||
+                items;
+
+
+            elementData.options.push(
+                "New Option"
+            );
+
+
+            /*
+             * Rebuild element.
+             */
+
+            const updated =
+                createHtmlElementContent(
+                    "checkbox",
+                    elementData
+                );
+
+
+            wrapper.replaceWith(
+                updated
+            );
+
+        }
+    );
+
+
+    const minus =
+        document.createElement(
+            "button"
+        );
+
+
+    minus.textContent =
+        "−";
+
+
+    minus.type =
+        "button";
+
+
+    minus.addEventListener(
+        "click",
+        function () {
+
+            if (
+                elementData.options.length <= 1
+            ) {
+                return;
+            }
+
+
+            elementData.options.pop();
+
+
+            wrapper.lastElementChild.remove();
+
+        }
+    );
+
+
+    controls.appendChild(
+        plus
+    );
+
+
+    controls.appendChild(
+        minus
     );
 
 
     wrapper.appendChild(
-        text
+        controls
     );
 
 
@@ -7749,67 +8516,181 @@ case "checkbox": {
 case "radio": {
 
     const wrapper =
-        document.createElement("label");
+        document.createElement("div");
+
+    wrapper.className =
+        "html-radio-wrapper";
 
 
-    wrapper.style.display =
-        "flex";
+    const options =
+        ensureElementArray(
+            elementData,
+            "options",
+            [
+                "Yes",
+                "No"
+            ]
+        );
 
 
-    wrapper.style.alignItems =
-        "center";
+    const radioGroup =
+        document.createElement("div");
+
+    radioGroup.className =
+        "html-radio-group";
 
 
-    wrapper.style.gap =
-        "8px";
+    const radioName =
+        "radio-" +
+        elementData.id;
 
 
-    const radio =
-        document.createElement("input");
+    function renderRadio() {
+
+        radioGroup.innerHTML = "";
 
 
-    radio.type =
-        "radio";
+        options.forEach(
+            function (option, index) {
+
+                const label =
+                    document.createElement("label");
+
+                label.className =
+                    "html-radio-option";
 
 
-    radio.name =
-        "visual-radio-" +
-        Date.now();
+                const input =
+                    document.createElement("input");
+
+                input.type =
+                    "radio";
+
+                input.name =
+                    radioName;
 
 
-    const text =
-        document.createElement("span");
+                if (index === 0) {
+
+                    input.checked =
+                        true;
+
+                }
 
 
-    text.contentEditable =
-        "true";
+                const text =
+                    document.createElement("span");
+
+                text.contentEditable =
+                    "true";
+
+                text.textContent =
+                    option;
+
+                text.className =
+                    "html-radio-label-text";
 
 
-    text.textContent =
-        content ||
-        "Radio option";
+                text.addEventListener(
+                    "input",
+                    function () {
+
+                        options[index] =
+                            text.textContent;
+
+                    }
+                );
 
 
-    text.style.minWidth =
-        "150px";
+                label.appendChild(input);
+
+                label.appendChild(text);
 
 
-    text.style.padding =
-        "4px";
+                radioGroup.appendChild(label);
+
+            }
+        );
+
+    }
 
 
-    text.style.cursor =
-        "text";
+    renderRadio();
 
 
-    wrapper.appendChild(
-        radio
+    const controls =
+        document.createElement("div");
+
+    controls.className =
+        "html-editor-only html-radio-controls";
+
+
+    const addButton =
+        document.createElement("button");
+
+    addButton.type =
+        "button";
+
+    addButton.textContent =
+        "+";
+
+
+    addButton.addEventListener(
+        "click",
+        function (event) {
+
+            event.stopPropagation();
+
+            options.push(
+                "Option " +
+                (options.length + 1)
+            );
+
+            renderRadio();
+
+        }
     );
 
 
-    wrapper.appendChild(
-        text
+    const removeButton =
+        document.createElement("button");
+
+    removeButton.type =
+        "button";
+
+    removeButton.textContent =
+        "−";
+
+
+    removeButton.addEventListener(
+        "click",
+        function (event) {
+
+            event.stopPropagation();
+
+
+            if (
+                options.length > 1
+            ) {
+
+                options.pop();
+
+                renderRadio();
+
+            }
+
+        }
     );
+
+
+    controls.appendChild(addButton);
+
+    controls.appendChild(removeButton);
+
+
+    wrapper.appendChild(radioGroup);
+
+    wrapper.appendChild(controls);
 
 
     return wrapper;
@@ -7817,82 +8698,96 @@ case "radio": {
 }
   break;
 
-case "link":
-    case "a":
+        case "a":
+case "link": {
 
-    const linkWrapper =
-        document.createElement("div");
+    const wrapper =
+        document.createElement(
+            "div"
+        );
 
 
-    linkWrapper.className =
+    wrapper.className =
         "html-link-wrapper";
 
 
     const link =
-        document.createElement("a");
+        document.createElement(
+            "a"
+        );
+
 
     link.href =
-        "https://example.com";
+        elementData.href ||
+        "#";
+
+
+    link.textContent =
+        elementData.content ||
+        "Visit Link";
+
 
     link.target =
         "_blank";
 
-    link.textContent =
-        "Visit Link";
 
     link.contentEditable =
         "true";
 
 
+    wrapper.appendChild(
+        link
+    );
+
+
     const urlInput =
-        document.createElement("input");
+        document.createElement(
+            "input"
+        );
+
 
     urlInput.type =
         "url";
 
-    urlInput.value =
-        "https://example.com";
 
     urlInput.placeholder =
-        "Enter URL";
+        "https://example.com";
+
+
+    urlInput.value =
+        elementData.href ||
+        "";
+
 
     urlInput.className =
-        "html-builder-editor-only";
+        "html-editor-only html-link-editor";
 
 
     urlInput.addEventListener(
         "input",
         function () {
 
-            let value =
-                this.value.trim();
-
-
-            if (!value) {
-
-                value = "#";
-
-            }
+            elementData.href =
+                this.value;
 
 
             link.href =
-                value;
+                this.value || "#";
 
         }
     );
 
 
-    linkWrapper.appendChild(
-        link
-    );
-
-
-    linkWrapper.appendChild(
+    wrapper.appendChild(
         urlInput
     );
 
 
-    return linkWrapper;
+    return wrapper;
+
+}
+
+
   break;
 
      case "image":
@@ -7924,7 +8819,7 @@ case "link":
         "image/*";
 
     imageFile.className =
-        "html-builder-editor-only";
+        "html-editor-only html-media-controls";
 
 
     imageFile.addEventListener(
@@ -8027,7 +8922,7 @@ case "link":
         "video/*";
 
     videoFile.className =
-        "html-builder-editor-only";
+        "html-editor-only html-video-controls";
 
 
     videoFile.addEventListener(
@@ -8042,8 +8937,19 @@ case "link":
             }
 
 
-            video.src =
-                URL.createObjectURL(file);
+              readMediaFileAsDataUrl(
+            file,
+            function (dataUrl) {
+
+                video.src =
+                    dataUrl;
+
+
+                video.dataset.exportSrc =
+                    dataUrl;
+
+            }
+        );
 
         }
     );
@@ -8106,7 +9012,7 @@ case "link":
         "audio/*";
 
     audioFile.className =
-        "html-builder-editor-only";
+      "html-editor-only";
 
 
     audioFile.addEventListener(
@@ -8121,8 +9027,20 @@ case "link":
             }
 
 
-            audio.src =
-                URL.createObjectURL(file);
+             readMediaFileAsDataUrl(
+            file,
+            function (dataUrl) {
+
+                video.src =
+                    dataUrl;
+
+
+                video.dataset.exportSrc =
+                    dataUrl;
+
+            }
+        );
+
 
         }
     );
@@ -8211,28 +9129,28 @@ case "link":
         }
     );
 
-buttons.forEach(
-    function (button) {
+// button.forEach(
+//     function (button) {
 
-        const action =
-            button.dataset.action;
+//         const action =
+//             button.dataset.action;
 
 
-        if (action === "alert") {
+//         if (action === "alert") {
 
-            button.onclick =
-                function () {
+//             button.onclick =
+//                 function () {
 
-                    alert(
-                        button.innerText
-                    );
+//                     alert(
+//                         button.innerText
+//                     );
 
-                };
+//                 };
 
-        }
+//         }
 
-    }
-);
+//     }
+// );
     return button;
 
 }
@@ -8814,11 +9732,425 @@ case "table": {
             break;
 
 
-      case "container":
-case "section":
+case "header": {
+
+    const header =
+        document.createElement("header");
+
+    header.className =
+        "html-site-header";
+
+
+    const brand =
+        document.createElement("div");
+
+    brand.className =
+        "html-header-brand";
+
+
+    const title =
+        document.createElement("div");
+
+    title.className =
+        "html-header-title";
+
+    title.contentEditable =
+        "true";
+
+    title.textContent =
+        "Website Title";
+
+
+    const subtitle =
+        document.createElement("div");
+
+    subtitle.className =
+        "html-header-subtitle";
+
+    subtitle.contentEditable =
+        "true";
+
+    subtitle.textContent =
+        "Your website subtitle";
+
+
+    brand.appendChild(title);
+
+    brand.appendChild(subtitle);
+
+
+    const nav =
+        document.createElement("nav");
+
+    nav.className =
+        "html-header-nav";
+
+
+    const navItems =
+        ensureElementArray(
+            elementData,
+            "navItems",
+            [
+                "Home",
+                "About",
+                "Contact"
+            ]
+        );
+
+
+    function renderNav() {
+
+        nav.innerHTML = "";
+
+
+        navItems.forEach(
+            function (item, index) {
+
+                const link =
+                    document.createElement("a");
+
+                link.href = "#";
+
+                link.textContent =
+                    item;
+
+                link.contentEditable =
+                    "true";
+
+
+                link.addEventListener(
+                    "input",
+                    function () {
+
+                        navItems[index] =
+                            link.textContent;
+
+                    }
+                );
+
+
+                nav.appendChild(link);
+
+            }
+        );
+
+    }
+
+
+    renderNav();
+
+
+    const contentArea =
+        document.createElement("div");
+
+    contentArea.className =
+        "html-container-content";
+
+    enableContainerDrop(
+        contentArea
+    );
+
+
+    header.appendChild(brand);
+
+    header.appendChild(nav);
+
+    header.appendChild(contentArea);
+
+
+    return header;
+
+}
+
+case "footer": {
+
+    const footer =
+        document.createElement(
+            "footer"
+        );
+
+
+    footer.className =
+        "html-footer-element";
+
+
+    const text =
+        document.createElement(
+            "div"
+        );
+
+
+    text.className =
+        "html-footer-text";
+
+
+    text.contentEditable =
+        "true";
+
+
+    text.textContent =
+        "© 2026 My Website";
+
+
+    const nav =
+        document.createElement(
+            "div"
+        );
+
+
+    nav.className =
+        "html-footer-navigation";
+
+
+    [
+        "Privacy",
+        "Terms",
+        "Contact"
+    ]
+    .forEach(
+        function (name) {
+
+            const link =
+                document.createElement(
+                    "a"
+                );
+
+
+            link.href =
+                "#";
+
+
+            link.textContent =
+                name;
+
+
+            link.contentEditable =
+                "true";
+
+
+            nav.appendChild(
+                link
+            );
+
+        }
+    );
+
+
+    const dropArea =
+        document.createElement(
+            "div"
+        );
+
+
+    dropArea.className =
+        "html-footer-extra-area";
+
+
+    dropArea.textContent =
+        "Drop footer content here";
+
+
+    footer.appendChild(text);
+    footer.appendChild(nav);
+    footer.appendChild(dropArea);
+
+
+    enableHtmlContainerDrop(
+        footer,
+        dropArea
+    );
+
+
+    return footer;
+
+}
+
+case "section": {
+
+    const section =
+        document.createElement(
+            "section"
+        );
+
+    section.className =
+        "html-layout-container html-section";
+
+
+    const header =
+        document.createElement(
+            "div"
+        );
+
+    header.className =
+        "html-container-label";
+
+    header.textContent =
+        "SECTION";
+
+
+    const contentArea =
+        document.createElement(
+            "div"
+        );
+
+    contentArea.className =
+        "html-container-content";
+
+
+    contentArea.dataset.container =
+        "true";
+
+
+    enableContainerDrop(
+        contentArea
+    );
+
+
+    section.appendChild(header);
+
+    section.appendChild(contentArea);
+
+
+    return section;
+
+}
+
 case "div":
-case "header":
-case "footer":
+case "container": {
+
+    const container =
+        document.createElement(
+            "div"
+        );
+
+    container.className =
+        "html-layout-container";
+
+
+    const label =
+        document.createElement(
+            "div"
+        );
+
+    label.className =
+        "html-container-label";
+
+    label.textContent =
+        "CONTAINER";
+
+
+    const contentArea =
+        document.createElement(
+            "div"
+        );
+
+    contentArea.className =
+        "html-container-content";
+
+    contentArea.dataset.container =
+        "true";
+
+
+    enableContainerDrop(
+        contentArea
+    );
+
+
+    container.appendChild(label);
+
+    container.appendChild(contentArea);
+
+
+    return container;
+
+}
+// case "div":
+// case "container": {
+
+//     const container =
+//         document.createElement(
+//             type === "section"
+//                 ? "section"
+//                 : "div"
+//         );
+
+
+//     container.className =
+//         "html-layout-container";
+
+
+//     if (type === "section") {
+
+//         container.classList.add(
+//             "html-section-container"
+//         );
+
+//     }
+
+
+//     if (type === "container") {
+
+//         container.classList.add(
+//             "html-content-container"
+//         );
+
+//     }
+
+
+//     const title =
+//         document.createElement(
+//             "div"
+//         );
+
+
+//     title.className =
+//         "html-container-title";
+
+
+//     title.contentEditable =
+//         "true";
+
+
+//     title.textContent =
+//         type === "section"
+//             ? "New Section"
+//             : "Container";
+
+
+//     container.appendChild(
+//         title
+//     );
+
+
+//     const dropArea =
+//         document.createElement(
+//             "div"
+//         );
+
+
+//     dropArea.className =
+//         "html-container-drop-area";
+
+
+//     dropArea.textContent =
+//         "Drop or add elements here";
+
+
+//     container.appendChild(
+//         dropArea
+//     );
+
+
+//     enableHtmlContainerDrop(
+//         container,
+//         dropArea
+//     );
+
+
+//     return container;
+
+// }
+
 case "main":
 case "article":
 case "aside":
@@ -8909,6 +10241,380 @@ case "nav": {
 );
 
     return element;
+}
+
+function cleanVisualBuilderExport(
+    clone
+) {
+
+    /*
+     * Remove builder-only controls.
+     */
+
+    clone.querySelectorAll(
+
+        ".html-editor-only," +
+
+        ".html-add-position-btn," +
+
+        ".html-resize-handle," +
+
+        ".html-element-controls," +
+
+        ".html-list-controls," +
+
+        ".html-radio-controls," +
+
+        ".html-checkbox-controls," +
+
+        ".html-container-label"
+
+    ).forEach(
+        function (element) {
+
+            element.remove();
+
+        }
+    );
+
+
+    /*
+     * Remove editing.
+     */
+
+    clone.querySelectorAll(
+        "[contenteditable]"
+    ).forEach(
+        function (element) {
+
+            element.removeAttribute(
+                "contenteditable"
+            );
+
+        }
+    );
+
+
+    /*
+     * Remove builder data.
+     */
+
+    clone.querySelectorAll("*")
+        .forEach(
+            function (element) {
+
+                element.removeAttribute(
+                    "draggable"
+                );
+
+                element.removeAttribute(
+                    "data-element-id"
+                );
+
+                element.removeAttribute(
+                    "data-html-type"
+                );
+
+            }
+        );
+
+
+    return clone;
+
+}
+
+function enableContainerDrop(
+    container
+) {
+
+    container.addEventListener(
+        "dragover",
+        function (event) {
+
+            event.preventDefault();
+
+            event.stopPropagation();
+
+            container.classList.add(
+                "html-container-drag-over"
+            );
+
+        }
+    );
+
+
+    container.addEventListener(
+        "dragleave",
+        function () {
+
+            container.classList.remove(
+                "html-container-drag-over"
+            );
+
+        }
+    );
+
+
+    container.addEventListener(
+        "drop",
+        function (event) {
+
+            event.preventDefault();
+
+            event.stopPropagation();
+
+
+            container.classList.remove(
+                "html-container-drag-over"
+            );
+
+
+            const elementId =
+                event.dataTransfer.getData(
+                    "text/html-builder-id"
+                );
+
+
+            const element =
+                document.getElementById(
+                    elementId
+                );
+
+
+            if (!element) {
+                return;
+            }
+
+
+            container.appendChild(
+                element
+            );
+
+        }
+    );
+
+}
+function createListControls(
+    list,
+    type
+) {
+
+    const controls =
+        document.createElement("div");
+
+    controls.className =
+        "html-list-controls";
+
+
+    const addButton =
+        document.createElement("button");
+
+    addButton.type =
+        "button";
+
+    addButton.textContent =
+        "+ Add Item";
+
+
+    addButton.addEventListener(
+        "click",
+        function () {
+
+            const item =
+                document.createElement("li");
+
+            item.contentEditable =
+                "true";
+
+            item.textContent =
+                "New item";
+
+
+            list.appendChild(item);
+
+        }
+    );
+
+
+    const removeButton =
+        document.createElement("button");
+
+    removeButton.type =
+        "button";
+
+    removeButton.textContent =
+        "− Remove Last";
+
+
+    removeButton.addEventListener(
+        "click",
+        function () {
+
+            if (
+                list.children.length > 1
+            ) {
+
+                list.lastElementChild.remove();
+
+            }
+
+        }
+    );
+
+
+    controls.appendChild(addButton);
+
+    controls.appendChild(removeButton);
+
+
+    return controls;
+
+}
+
+function ensureElementContentObject(elementData) {
+
+    if (!elementData) {
+        return {};
+    }
+
+    if (
+        !elementData.content ||
+        typeof elementData.content !== "object" ||
+        Array.isArray(elementData.content)
+    ) {
+
+        elementData.content = {};
+
+    }
+
+    return elementData.content;
+
+}
+
+
+function ensureElementArray(
+    elementData,
+    property,
+    defaultItems = []
+) {
+
+    const content =
+        ensureElementContentObject(
+            elementData
+        );
+
+
+    if (
+        !Array.isArray(
+            content[property]
+        )
+    ) {
+
+        content[property] =
+            [...defaultItems];
+
+    }
+
+
+    return content[property];
+
+}
+
+function enableHtmlContainerDrop(
+    container,
+    dropArea
+) {
+
+    dropArea.addEventListener(
+        "dragover",
+        function (event) {
+
+            event.preventDefault();
+
+
+            dropArea.classList.add(
+                "html-container-drag-over"
+            );
+
+        }
+    );
+
+
+    dropArea.addEventListener(
+        "dragleave",
+        function () {
+
+            dropArea.classList.remove(
+                "html-container-drag-over"
+            );
+
+        }
+    );
+
+
+    dropArea.addEventListener(
+        "drop",
+        function (event) {
+
+            event.preventDefault();
+
+
+            dropArea.classList.remove(
+                "html-container-drag-over"
+            );
+
+
+            const id =
+                event.dataTransfer.getData(
+                    "text/html-builder-id"
+                );
+
+
+            const element =
+                document.getElementById(
+                    id
+                );
+
+
+            if (element) {
+
+                dropArea.appendChild(
+                    element
+                );
+
+            }
+
+        }
+    );
+
+}
+
+function readMediaFileAsDataUrl(
+    file,
+    callback
+) {
+
+    if (!file) {
+        return;
+    }
+
+
+    const reader =
+        new FileReader();
+
+
+    reader.onload =
+        function (event) {
+
+            callback(
+                event.target.result
+            );
+
+        };
+
+
+    reader.readAsDataURL(file);
+
 }
 
 function createListControls(
@@ -9476,56 +11182,258 @@ function outsideDialogHandler(
 
 function insertHtmlElementAtPosition(
     canvas,
-    container,
-    position
+    newElement,
+    position = "bottom",
+    referenceElement = null
 ) {
 
-    const elements =
-        Array.from(
-            canvas.children
-        )
-            .filter(
-                element =>
-                    element.classList.contains(
-                        "html-design-element"
-                    )
-            );
+    if (!canvas || !newElement) {
+        return;
+    }
 
+
+    /*
+     * -----------------------------------------------------
+     * NORMALIZE POSITION
+     * -----------------------------------------------------
+     */
+
+    position =
+        String(position || "bottom")
+            .trim()
+            .toLowerCase();
+
+
+    /*
+     * -----------------------------------------------------
+     * IF NO REFERENCE ELEMENT
+     * ADD TO CANVAS
+     * -----------------------------------------------------
+     */
 
     if (
-        elements.length === 0
+        !referenceElement ||
+        !referenceElement.parentNode
     ) {
 
         canvas.appendChild(
-            container
+            newElement
         );
 
         return;
     }
 
 
-    const reference =
-        elements[
-            elements.length - 1
-        ];
+    /*
+     * -----------------------------------------------------
+     * TOP
+     * -----------------------------------------------------
+     */
 
+    if (position === "top") {
 
-    if (
-        position === "top" ||
-        position === "left"
-    ) {
-
-        reference.before(
-            container
+        referenceElement.before(
+            newElement
         );
 
-    } else {
+        return;
+    }
 
-        reference.after(
-            container
+
+    /*
+     * -----------------------------------------------------
+     * BOTTOM
+     * -----------------------------------------------------
+     */
+
+    if (position === "bottom") {
+
+        referenceElement.after(
+            newElement
+        );
+
+        return;
+    }
+
+
+    /*
+     * -----------------------------------------------------
+     * LEFT
+     * -----------------------------------------------------
+     */
+
+    if (position === "left") {
+
+        insertElementHorizontally(
+            referenceElement,
+            newElement,
+            "left"
+        );
+
+        return;
+    }
+
+
+    /*
+     * -----------------------------------------------------
+     * RIGHT
+     * -----------------------------------------------------
+     */
+
+    if (position === "right") {
+
+        insertElementHorizontally(
+            referenceElement,
+            newElement,
+            "right"
+        );
+
+        return;
+    }
+
+
+    /*
+     * -----------------------------------------------------
+     * DEFAULT
+     * -----------------------------------------------------
+     */
+
+    canvas.appendChild(
+        newElement
+    );
+
+}
+
+function insertElementHorizontally(
+    referenceElement,
+    newElement,
+    direction = "right"
+) {
+
+    if (
+        !referenceElement ||
+        !newElement
+    ) {
+        return;
+    }
+
+
+    const parent =
+        referenceElement.parentElement;
+
+
+    if (!parent) {
+
+        referenceElement.after(
+            newElement
+        );
+
+        return;
+    }
+
+
+    /*
+     * Check whether element is already
+     * inside a horizontal row.
+     */
+
+    let row =
+        referenceElement.closest(
+            ".html-horizontal-row"
+        );
+
+
+    /*
+     * CREATE ROW IF NEEDED
+     */
+
+    if (!row) {
+
+        row =
+            document.createElement(
+                "div"
+            );
+
+
+        row.className =
+            "html-horizontal-row";
+
+
+        row.style.display =
+            "flex";
+
+
+        row.style.flexDirection =
+            "row";
+
+
+        row.style.alignItems =
+            "flex-start";
+
+
+        row.style.gap =
+            "12px";
+
+
+        row.style.width =
+            "100%";
+
+
+        row.style.flexWrap =
+            "wrap";
+
+
+        parent.insertBefore(
+            row,
+            referenceElement
+        );
+
+
+        row.appendChild(
+            referenceElement
         );
 
     }
+
+
+    /*
+     * INSERT LEFT
+     */
+
+    if (direction === "left") {
+
+        row.insertBefore(
+            newElement,
+            referenceElement
+        );
+
+    }
+
+
+    /*
+     * INSERT RIGHT
+     */
+
+    else {
+
+        referenceElement.after(
+            newElement
+        );
+
+    }
+
+
+    /*
+     * FLEX SETTINGS
+     */
+
+    newElement.style.flex =
+        "1 1 auto";
+
+
+    newElement.style.minWidth =
+        "120px";
+
 }
 
 function openHtmlElementTypeChooser(
@@ -9608,49 +11516,119 @@ function openHtmlElementTypeChooser(
             button.textContent =
                 label;
 
+button.addEventListener(
+    "click",
+    function () {
 
-            button.addEventListener(
-                "click",
-                function () {
+        /*
+         * Create the selected HTML element.
+         *
+         * Arguments:
+         *
+         * 1. type
+         * 2. content
+         * 3. elementData
+         * 4. initial position
+         */
 
-                    const newElement =
-                        createHtmlElement(
-                            value
-                        );
+        const newElement =
+            createHtmlElement(
 
+                value,
 
-                    if (!newElement) {
-                        return;
-                    }
+                null,
 
+                null,
 
-                    if (
-                        position === "top" ||
-                        position === "left"
-                    ) {
+                "bottom"
 
-                        referenceElement.before(
-                            newElement
-                        );
-
-                    } else {
-
-                        referenceElement.after(
-                            newElement
-                        );
-
-                    }
-
-
-                    menu.remove();
-
-                }
             );
 
 
-            menu.appendChild(
-                button
-            );
+        if (!newElement) {
+
+            return;
+
+        }
+
+
+        /*
+         * Insert relative to
+         * the currently selected/reference element.
+         */
+
+        switch (position) {
+
+
+            case "top":
+
+                referenceElement.before(
+                    newElement
+                );
+
+                break;
+
+
+            case "bottom":
+
+                referenceElement.after(
+                    newElement
+                );
+
+                break;
+
+
+            case "left":
+
+                referenceElement.before(
+                    newElement
+                );
+
+                break;
+
+
+            case "right":
+
+                referenceElement.after(
+                    newElement
+                );
+
+                break;
+
+
+            default:
+
+                referenceElement.after(
+                    newElement
+                );
+
+                break;
+
+        }
+
+
+        /*
+         * Select newly added element.
+         */
+
+        selectHtmlElement(
+            newElement
+        );
+
+
+        /*
+         * Close add-element menu.
+         */
+
+        menu.remove();
+
+    }
+);
+
+
+menu.appendChild(
+    button
+);
 
         }
     );
@@ -9774,26 +11752,28 @@ function addHtmlBuilderElement(type) {
      */
 
 
-    const newElement =
+  const newElement =
 
-        createHtmlElement(
+    createHtmlElement(
 
-            type,
+        type,
 
-            "bottom",
+        null,
 
-            elementData
+        elementData,
 
-        );
+        "bottom"
+
+    );
 
 
-    if (newElement) {
+if (newElement) {
 
-        selectHtmlElement(
-            newElement
-        );
+    selectHtmlElement(
+        newElement
+    );
 
-    }
+}
 
 }
 

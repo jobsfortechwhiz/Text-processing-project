@@ -38,7 +38,9 @@ function () {
 
     const clone =
         canvas.cloneNode(true);
-
+cleanVisualBuilderExport(
+    clone
+);
 
     /*
      * Remove editor controls.
@@ -65,6 +67,19 @@ function () {
             }
         );
 
+        clone.querySelectorAll("a").forEach(
+    function (link) {
+
+        if (
+            !link.getAttribute("href")
+        ) {
+
+            link.href = "#";
+
+        }
+
+    }
+);
 
     /*
      * Remove editor attributes.
@@ -725,7 +740,395 @@ window.initializeVisualHtmlCssBuilder =
 }
     };
 
+function openHtmlAddElementDialog(
 
+    targetElement = null,
+
+    position = "bottom"
+
+) {
+
+    /*
+     * Remove old dialog if already open.
+     */
+
+    const existingBackdrop =
+        document.querySelector(
+            ".html-add-element-backdrop"
+        );
+
+    if (existingBackdrop) {
+
+        existingBackdrop.remove();
+
+    }
+
+
+    /*
+     * BACKDROP
+     */
+
+    const backdrop =
+        document.createElement(
+            "div"
+        );
+
+
+    backdrop.className =
+        "html-add-element-backdrop";
+
+
+    /*
+     * DIALOG
+     */
+
+    const dialog =
+        document.createElement(
+            "div"
+        );
+
+
+    dialog.className =
+        "html-add-element-dialog";
+
+
+    /*
+     * HEADER
+     */
+
+    const header =
+        document.createElement(
+            "div"
+        );
+
+
+    header.className =
+        "html-add-element-dialog-header";
+
+
+    const title =
+        document.createElement(
+            "h3"
+        );
+
+
+    title.textContent =
+        "Add HTML Element";
+
+
+    const closeButton =
+        document.createElement(
+            "button"
+        );
+
+
+    closeButton.type =
+        "button";
+
+
+    closeButton.className =
+      "html-add-dialog-close";
+
+
+    closeButton.textContent =
+        "✕";
+
+
+    header.appendChild(
+        title
+    );
+
+
+    header.appendChild(
+        closeButton
+    );
+
+
+    dialog.appendChild(
+        header
+    );
+
+
+    /*
+     * ELEMENT LIST
+     */
+
+    const elementList =
+        document.createElement(
+            "div"
+        );
+
+
+    elementList.className =
+        "html-add-element-list";
+
+
+    const elements = [
+
+        {
+            type: "section",
+            label: "Section"
+        },
+
+        {
+            type: "div",
+            label: "Container"
+        },
+
+        {
+            type: "header",
+            label: "Header"
+        },
+
+        {
+            type: "footer",
+            label: "Footer"
+        },
+
+        {
+            type: "main",
+            label: "Main"
+        },
+
+        {
+            type: "article",
+            label: "Article"
+        },
+
+        {
+            type: "aside",
+            label: "Aside"
+        },
+
+        {
+            type: "nav",
+            label: "Navigation"
+        },
+
+
+        {
+            type: "h1",
+            label: "Heading 1"
+        },
+
+        {
+            type: "h2",
+            label: "Heading 2"
+        },
+
+        {
+            type: "h3",
+            label: "Heading 3"
+        },
+
+        {
+            type: "h4",
+            label: "Heading 4"
+        },
+
+        {
+            type: "paragraph",
+            label: "Paragraph"
+        },
+
+        {
+            type: "text",
+            label: "Text"
+        },
+
+
+        {
+            type: "link",
+            label: "Link"
+        },
+
+        {
+            type: "button",
+            label: "Button"
+        },
+
+
+        {
+            type: "unordered-list",
+            label: "Bullet List"
+        },
+
+        {
+            type: "ordered-list",
+            label: "Number List"
+        },
+
+
+        {
+            type: "image",
+            label: "Image"
+        },
+
+        {
+            type: "audio",
+            label: "Audio"
+        },
+
+        {
+            type: "video",
+            label: "Video"
+        },
+
+
+        {
+            type: "form",
+            label: "Form"
+        },
+
+        {
+            type: "input",
+            label: "Input"
+        },
+
+        {
+            type: "textarea",
+            label: "Text Area"
+        },
+
+        {
+            type: "select",
+            label: "Dropdown"
+        },
+
+        {
+            type: "checkbox",
+            label: "Checkbox"
+        },
+
+        {
+            type: "radio",
+            label: "Radio Button"
+        },
+
+
+        {
+            type: "table",
+            label: "Table"
+        }
+
+    ];
+
+
+    elements.forEach(
+        function (item) {
+
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+
+            button.type =
+                "button";
+
+
+            button.className =
+                "html-add-element-option";
+
+
+            button.textContent =
+                item.label;
+
+
+            button.dataset.htmlAdd =
+                item.type;
+
+
+            button.addEventListener(
+                "click",
+                function () {
+
+                    const newElement =
+                        createHtmlElement(
+
+                            item.type,
+
+                            null,
+
+                            null,
+
+                            "bottom"
+
+                        );
+
+
+                    if (newElement) {
+
+                        selectHtmlElement(
+                            newElement
+                        );
+
+                    }
+
+
+                    backdrop.remove();
+
+                }
+            );
+
+
+            elementList.appendChild(
+                button
+            );
+
+        }
+    );
+
+
+    dialog.appendChild(
+        elementList
+    );
+
+
+    backdrop.appendChild(
+        dialog
+    );
+
+
+    document.body.appendChild(
+        backdrop
+    );
+
+
+    /*
+     * CLOSE BUTTON
+     */
+
+    closeButton.addEventListener(
+        "click",
+        function () {
+
+            backdrop.remove();
+
+        }
+    );
+
+
+    /*
+     * CLICK OUTSIDE DIALOG
+     */
+
+    backdrop.addEventListener(
+        "click",
+        function (event) {
+
+            if (
+                event.target === backdrop
+            ) {
+
+                backdrop.remove();
+
+            }
+
+        }
+    );
+
+}
     /* =====================================================
        INIT
     ===================================================== */
@@ -1861,7 +2264,9 @@ css.push(
 
  const clone =
         canvas.cloneNode(true);
-
+cleanVisualBuilderExport(
+    clone
+);
 
     clone
         .querySelectorAll(
