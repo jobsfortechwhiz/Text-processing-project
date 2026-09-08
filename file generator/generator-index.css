@@ -2145,6 +2145,7 @@ button[id*="Add"]:hover,
 
 .html-design-element {
    overflow-wrap: anywhere;
+     overflow: visible !important;
     word-break: break-word;
     min-width: 80px;
     min-height: 40px;
@@ -2890,10 +2891,15 @@ button[id*="Add"]:hover,
 .html-design-element {
     position: relative;
     box-sizing: border-box;
-    overflow: visible;
+    overflow: visible !important;
       flex: 0 0 auto;
 }
 
+.html-design-element.html-element-selected {
+
+    overflow: visible !important;
+
+}
 .html-design-element.html-full-width {
 
     flex-basis: 100%;

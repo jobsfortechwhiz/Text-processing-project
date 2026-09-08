@@ -1150,6 +1150,86 @@ window.initializeVisualHtmlCssBuilder =
         return textElement;
 
     }
+   /*
+     * Image.
+     */
+
+    const image =
+        element.querySelector(
+            "img"
+        );
+
+
+    if (image) {
+
+        return image;
+
+    }
+
+
+    /*
+     * Video.
+     */
+ const video =
+        element.querySelector(
+            "video"
+        );
+
+
+    if (video) {
+
+        return video;
+
+    }
+
+
+    /*
+     * Audio.
+     */
+     const audio =
+        element.querySelector(
+            "audio"
+        );
+
+
+    if (audio) {
+
+        return audio;
+
+    }
+
+
+    /*
+     * Button.
+     */
+
+    const button =
+        element.querySelector(
+            "button"
+        );
+
+          if (button) {
+
+        return button;
+
+    }
+
+
+    /*
+     * Link.
+     */
+
+    const link =
+        element.querySelector(
+            "a"
+        );
+
+
+    if (link) {
+
+        return link;
+
+    }
 
 
     /*
@@ -1159,7 +1239,445 @@ window.initializeVisualHtmlCssBuilder =
     return element;
 
 }
-    
+
+function restartVisualAnimation(
+    target,
+    animation
+) {
+
+    if (
+        !target ||
+        !animation
+    ) {
+
+        return;
+
+    }
+
+
+    injectVisualHtmlBuilderAnimationStyles();
+
+
+    let animationValue =
+        "";
+
+
+    switch (animation) {
+
+        case "fade-in":
+
+            animationValue =
+                "htmlFadeIn 2s ease-in-out infinite";
+
+            break;
+
+
+        case "slide-left":
+
+            animationValue =
+                "htmlSlideLeft 2s ease-in-out infinite";
+
+            break;
+
+
+        case "slide-right":
+
+            animationValue =
+                "htmlSlideRight 2s ease-in-out infinite";
+
+            break;
+
+
+        case "slide-up":
+
+            animationValue =
+                "htmlSlideUp 2s ease-in-out infinite";
+
+            break;
+
+
+        case "slide-down":
+
+            animationValue =
+                "htmlSlideDown 2s ease-in-out infinite";
+
+            break;
+
+
+        case "zoom-in":
+
+            animationValue =
+                "htmlZoomIn 2s ease-in-out infinite";
+
+            break;
+
+
+        case "pulse":
+
+            animationValue =
+                "htmlPulse 2s ease-in-out infinite";
+
+            break;
+
+
+        case "bounce":
+
+            animationValue =
+                "htmlBounce 2s ease-in-out infinite";
+
+            break;
+
+
+        default:
+
+            return;
+
+    }
+
+
+    /*
+     * Completely stop old animation.
+     */
+
+    target.style.animation =
+        "none";
+
+
+    /*
+     * Force browser layout recalculation.
+     */
+
+    void target.offsetHeight;
+
+
+    /*
+     * Start from initial visual state.
+     */
+
+    if (
+        animation === "fade-in"
+    ) {
+
+        target.style.opacity =
+            "0";
+
+    }
+
+
+    if (
+        animation === "zoom-in"
+    ) {
+
+        target.style.opacity =
+            "0";
+
+        target.style.transform =
+            "scale(0.2)";
+
+    }
+
+
+    if (
+        animation === "slide-left"
+    ) {
+
+        target.style.opacity =
+            "0";
+
+        target.style.transform =
+            "translateX(-100px)";
+
+    }
+
+
+    if (
+        animation === "slide-right"
+    ) {
+
+        target.style.opacity =
+            "0";
+
+        target.style.transform =
+            "translateX(100px)";
+
+    }
+
+
+    if (
+        animation === "slide-up"
+    ) {
+
+        target.style.opacity =
+            "0";
+
+        target.style.transform =
+            "translateY(80px)";
+
+    }
+
+
+    if (
+        animation === "slide-down"
+    ) {
+
+        target.style.opacity =
+            "0";
+
+        target.style.transform =
+            "translateY(-80px)";
+
+    }
+
+
+    /*
+     * Force layout again.
+     */
+
+    void target.offsetHeight;
+
+
+    /*
+     * Apply animation.
+     */
+
+    target.style.animation =
+        animationValue;
+
+
+    console.log(
+        "Animation started:",
+        animation
+    );
+
+
+    console.log(
+        "Animation value:",
+        animationValue
+    );
+
+
+    console.log(
+        "Computed animation name:",
+        window.getComputedStyle(
+            target
+        ).animationName
+    );
+
+
+    target.addEventListener(
+        "animationend",
+        function handleAnimationEnd() {
+
+            target.style.opacity =
+                "";
+
+            target.style.transform =
+                "";
+
+            target.removeEventListener(
+                "animationend",
+                handleAnimationEnd
+            );
+
+        }
+    );
+
+}
+
+ 
+// function restartVisualAnimation(
+//     target,
+//     animation
+// ) {
+
+//     if (
+//         !target ||
+//         !animation
+//     ) {
+
+//         return;
+
+//     }
+
+
+//     /*
+//      * Stop any existing animation.
+//      */
+
+//     target.style.animation =
+//         "none";
+
+
+//     /*
+//      * Remove animation class temporarily.
+//      */
+
+//     target.classList.remove(
+
+//         "fade-in",
+//         "slide-left",
+//         "slide-right",
+//         "slide-up",
+//         "slide-down",
+//         "zoom-in",
+//         "pulse",
+//         "bounce"
+
+//     );
+
+
+//     /*
+//      * Force browser reflow.
+//      */
+
+//     void target.offsetWidth;
+
+
+//     /*
+//      * Add class again.
+//      */
+
+//     target.classList.add(
+//         animation
+//     );
+
+
+//     /*
+//      * Reset animation property.
+//      */
+
+//     target.style.animation =
+//         "none";
+
+//         const originalParentOverflow =
+//     target.parentElement
+//         ? target.parentElement.style.overflow
+//         : "";
+
+
+//     if (
+//     target.parentElement
+// ) {
+
+//     target.parentElement.style.overflow =
+//         "visible";
+
+// }
+
+//     /*
+//      * Give browser one rendering cycle.
+//      */
+
+//     requestAnimationFrame(
+//         function () {
+
+//             requestAnimationFrame(
+//                 function () {
+
+//                     let animationValue =
+//                         "";
+
+
+//                     switch (animation) {
+
+//                         case "fade-in":
+
+//                             animationValue =
+//                                 "htmlFadeIn 1.5s ease forwards";
+
+//                             break;
+
+
+//                         case "slide-left":
+
+//                             animationValue =
+//                                 "htmlSlideLeft 1.2s ease forwards";
+
+//                             break;
+
+
+//                         case "slide-right":
+
+//                             animationValue =
+//                                 "htmlSlideRight 1.2s ease forwards";
+
+//                             break;
+
+
+//                         case "slide-up":
+
+//                             animationValue =
+//                                 "htmlSlideUp 1.2s ease forwards";
+
+//                             break;
+
+
+//                         case "slide-down":
+
+//                             animationValue =
+//                                 "htmlSlideDown 1.2s ease forwards";
+
+//                             break;
+
+
+//                         case "zoom-in":
+
+//                             animationValue =
+//                                 "htmlZoomIn 1.2s ease forwards";
+
+//                             break;
+
+
+//                         case "pulse":
+
+//                             animationValue =
+//                                 "htmlPulse 1.5s ease-in-out";
+
+//                             break;
+
+
+//                         case "bounce":
+
+//                             animationValue =
+//                                 "htmlBounce 1.5s ease";
+
+//                             break;
+
+//                     }
+
+
+//                     target.style.animation =
+//                         animationValue;
+
+
+//                     console.log(
+//                         "Animation started:",
+//                         animation,
+//                         target.style.animation
+//                     );
+
+//                 }
+//             );
+
+//         }
+//     );
+
+//     setTimeout(
+//     function () {
+
+//         if (
+//             target.parentElement
+//         ) {
+
+//             target.parentElement.style.overflow =
+//                 originalParentOverflow;
+
+//         }
+
+//     },
+//     1600
+// );
+// }
 // let panel = null;
 // document.addEventListener(
 //     "DOMContentLoaded",
@@ -1231,7 +1749,7 @@ window.initializeVisualHtmlCssBuilder =
 (function () {
 
     "use strict";
-
+    
 
     let selectedElement = null;
 
@@ -4113,6 +4631,184 @@ document
    APPLY HTML BUILDER ANIMATION
 ========================================================= */
 
+// document
+//     .getElementById(
+//         "htmlElementAnimation"
+//     )
+//     ?.addEventListener(
+//         "change",
+//         function () {
+
+//             console.log(
+//                 "Animation control changed"
+//             );
+
+
+//             const selectedElement =
+//                 getSelectedElementOrWarn();
+
+
+//             if (!selectedElement) {
+
+//                 return;
+
+//             }
+
+
+//             const target =
+//                 getVisualElementContentTarget(
+//                     selectedElement
+//                 );
+
+
+//             if (!target) {
+
+//                 console.warn(
+//                     "Animation target not found"
+//                 );
+
+//                 return;
+
+//             }
+
+
+//             console.log(
+//                 "Current selected element:",
+//                 selectedElement
+//             );
+
+
+//             const animation =
+//                 this.value;
+
+
+//             const animationClasses =
+//                 [
+
+//                     "fade-in",
+//                     "slide-left",
+//                     "slide-right",
+//                     "slide-up",
+//                     "slide-down",
+//                     "zoom-in",
+//                     "pulse",
+//                     "bounce"
+
+//                 ];
+
+
+//             /*
+//              * Remove previous animation.
+//              */
+
+//             animationClasses.forEach(
+//                 function (className) {
+
+//                     target.classList.remove(
+//                         className
+//                     );
+
+//                 }
+//             );
+
+
+//             target.style.animation =
+//                 "";
+
+
+//             target.dataset.animation =
+//                 "";
+
+
+//             /*
+//              * No animation selected.
+//              */
+
+//             if (!animation) {
+
+//                 if (
+//                     typeof window.updateGeneratedCss ===
+//                     "function"
+//                 ) {
+
+//                     window.updateGeneratedCss();
+
+//                 }
+
+
+//                 if (
+//                     typeof window.refreshGeneratedHtmlCss ===
+//                     "function"
+//                 ) {
+
+//                     window.refreshGeneratedHtmlCss();
+
+//                 }
+
+
+//                 return;
+
+//             }
+
+
+//             /*
+//              * Add selected animation class.
+//              */
+
+//             target.classList.add(
+//                 animation
+//             );
+
+
+//             target.dataset.animation =
+//                 animation;
+
+
+//             /*
+//              * Force animation replay.
+//              */
+// injectVisualHtmlBuilderAnimationStyles();
+//             restartVisualAnimation(
+//                 target,
+//                 animation
+//             );
+
+// console.log(
+//     "Computed animation:",
+//     window.getComputedStyle(
+//         target
+//     ).animationName
+// );
+//             console.log(
+//                 "Animation applied:",
+//                 animation,
+//                 target
+//             );
+
+
+//             if (
+//                 typeof window.updateGeneratedCss ===
+//                 "function"
+//             ) {
+
+//                 window.updateGeneratedCss();
+
+//             }
+
+
+//             if (
+//                 typeof window.refreshGeneratedHtmlCss ===
+//                 "function"
+//             ) {
+
+//                 window.refreshGeneratedHtmlCss();
+
+//             }
+
+//         }
+//     );
+
+
 document
     .getElementById(
         "htmlElementAnimation"
@@ -4121,23 +4817,44 @@ document
         "change",
         function () {
 
+            console.log(
+                "Animation control changed"
+            );
+
+
             const selectedElement =
                 getSelectedElementOrWarn();
-            const target =
-    getVisualElementContentTarget(
-        selectedElement
-    );
 
-            if (!target) {
+
+            if (!selectedElement) {
 
                 return;
 
             }
 
-             restartHtmlElementAnimation(
-             target,
-                this.value
+
+            const target =
+                getVisualElementContentTarget(
+                    selectedElement
+                );
+
+
+            if (!target) {
+
+                console.warn(
+                    "Animation target not found"
+                );
+
+                return;
+
+            }
+
+
+            console.log(
+                "Current selected element:",
+                selectedElement
             );
+
 
             const animation =
                 this.value;
@@ -4145,6 +4862,7 @@ document
 
             const animationClasses =
                 [
+
                     "fade-in",
                     "slide-left",
                     "slide-right",
@@ -4153,13 +4871,18 @@ document
                     "zoom-in",
                     "pulse",
                     "bounce"
+
                 ];
 
+
+            /*
+             * Remove old classes.
+             */
 
             animationClasses.forEach(
                 function (className) {
 
-                   target.classList.remove(
+                    target.classList.remove(
                         className
                     );
 
@@ -4167,13 +4890,51 @@ document
             );
 
 
-           target.dataset.animation =
+            /*
+             * Stop previous animation.
+             */
+
+            target.style.animation =
                 "";
 
 
+            target.style.opacity =
+                "";
+
+
+            target.style.transform =
+                "";
+
+
+            /*
+             * No animation.
+             */
+
             if (!animation) {
 
-                window.updateGeneratedCss();
+                target.dataset.animation =
+                    "";
+
+
+                if (
+                    typeof window.updateGeneratedCss ===
+                    "function"
+                ) {
+
+                    window.updateGeneratedCss();
+
+                }
+
+
+                if (
+                    typeof window.refreshGeneratedHtmlCss ===
+                    "function"
+                ) {
+
+                    window.refreshGeneratedHtmlCss();
+
+                }
+
 
                 return;
 
@@ -4181,29 +4942,38 @@ document
 
 
             /*
-             * Force animation restart.
+             * Store animation.
              */
 
-            void target.offsetWidth;
+            target.dataset.animation =
+                animation;
 
 
-            target.classList.add(
+            /*
+             * Make sure animation CSS exists.
+             */
+
+            injectVisualHtmlBuilderAnimationStyles();
+
+
+            /*
+             * Start animation.
+             */
+
+            restartVisualAnimation(
+                target,
                 animation
             );
-
-
-           target.dataset.animation =
-                animation;
 
 
             console.log(
                 "Animation applied:",
                 animation,
-               target
+                target
             );
 
 
-           if (
+            if (
                 typeof window.updateGeneratedCss ===
                 "function"
             ) {
@@ -4212,7 +4982,8 @@ document
 
             }
 
-             if (
+
+            if (
                 typeof window.refreshGeneratedHtmlCss ===
                 "function"
             ) {
@@ -4220,7 +4991,6 @@ document
                 window.refreshGeneratedHtmlCss();
 
             }
-
 
         }
     );
@@ -5369,255 +6139,6 @@ document
     }
 );
 
-// document
-//     .getElementById(
-//         "htmlTextColor"
-//     )
-//     ?.addEventListener(
-//         "input",
-//         function () {
-
-//             const selectedElement =
-//                 getSelectedElementOrWarn();
-
-
-//             if (!selectedElement) {
-//                 return;
-//             }
-
-
-//             const target =
-//                 getVisualElementContentTarget(
-//                     selectedElement
-//                 );
-
-
-//             if (!target) {
-//                 return;
-//             }
-
-
-//             target.style.color =
-//                 this.value;
-
-
-//             /*
-//              * Store for export.
-//              */
-
-//             target.dataset.textColor =
-//                 this.value;
-
-
-//             console.log(
-//                 "Text color applied:",
-//                 this.value,
-//                 target
-//             );
-
-
-//             if (
-//                 typeof window.updateGeneratedCss ===
-//                 "function"
-//             ) {
-
-//                 window.updateGeneratedCss();
-
-//             }
-
-
-//             if (
-//                 typeof window.refreshGeneratedHtmlCss ===
-//                 "function"
-//             ) {
-
-//                 window.refreshGeneratedHtmlCss();
-
-//             }
-
-//         }
-//     );
-
-//   document
-//     .getElementById(
-//         "htmlBackgroundColor"
-//     )
-//     ?.addEventListener(
-//         "input",
-//         function () {
-
-//             const element =
-//                 getSelectedElementOrWarn();
-            
-//                 const target =
-//     getVisualElementContentTarget(
-//         element
-//     );
-
-//             if (!target) {
-
-//                 return;
-
-//             }
-
-
-//             target.style.backgroundColor =
-//                 this.value;
-
-//                target.dataset.backgroundColor =
-//                 this.value;
-
-
-//             console.log(
-//                 "Background applied:",
-//                 this.value,
-//                 target
-//             );
-//             window.updateGeneratedCss();
-
-//               if (
-//                 typeof window.refreshGeneratedHtmlCss ===
-//                 "function"
-//             ) {
-
-//                 window.refreshGeneratedHtmlCss();
-
-//             }
-//         }
-//     );
-
-// document
-//     .getElementById(
-//         "htmlFontSize"
-//     )
-//     ?.addEventListener(
-//         "change",
-//         function () {
-
-//             const element =
-//                 getSelectedElementOrWarn();
-
-//              const target =
-//     getVisualElementContentTarget(
-//         element
-//     );
-//             if (!target) {
-//                 return;
-//             }
-
-
-//             if (
-//                 this.value
-//             ) {
-
-//                 target.style.fontSize =
-//                     this.value;
-
-//             } else {
-
-//                 target.style.removeProperty(
-//                     "font-size"
-//                 );
-
-//             }
-
-//              target.dataset.fontSize =
-//                 this.value;
-
-
-//             console.log(
-//                 "Font size applied:",
-//                 this.value,
-//                 target
-//             );
-
-
-//             if (
-//                 typeof window.updateGeneratedCss ===
-//                 "function"
-//             ) {
-
-//                 window.updateGeneratedCss();
-
-//             }
-
-//               if (
-//                 typeof window.refreshGeneratedHtmlCss ===
-//                 "function"
-//             ) {
-
-//                 window.refreshGeneratedHtmlCss();
-
-//             }
-//         }
-//     );
-
-// document
-//     .getElementById(
-//         "htmlFontFamily"
-//     )
-//     ?.addEventListener(
-//         "change",
-//         function () {
-
-//             const element =
-//                 getSelectedElementOrWarn();
-            
-//                 const target =
-//     getVisualElementContentTarget(
-//        element
-//     );
-
-//             if (!target) {
-//                 return;
-//             }
-
-
-//             if (
-//                 this.value
-//             ) {
-
-//                 target.style.fontFamily =
-//                     this.value;
-
-//             } else {
-
-//                 target.style.removeProperty(
-//                     "font-family"
-//                 );
-
-//             }
-
-//  target.dataset.fontFamily =
-//                 this.value;
-
-
-//             console.log(
-//                 "Font family applied:",
-//                 this.value,
-//                 target
-//             );
-
-//             if (
-//                 typeof window.updateGeneratedCss ===
-//                 "function"
-//             ) {
-
-//                 window.updateGeneratedCss();
-
-//             }
-
-//               if (
-//                 typeof window.refreshGeneratedHtmlCss ===
-//                 "function"
-//             ) {
-
-//                 window.refreshGeneratedHtmlCss();
-
-//             }
-
-//         }
-//     );
 
 document.addEventListener(
     "input",
@@ -5637,29 +6158,37 @@ document.addEventListener(
         }
 
 
-      
-         const color =
-    event.target.value;
+        const value =
+            event.target.value;
 
-            /*
-             * FIRST:
-             * Try applying color only
-             * to highlighted text.
-             */
 
-            /*
+        let styleProperty;
+
+
+        if (
+            controlId === "htmlTextColor"
+        ) {
+
+            styleProperty =
+                "color";
+
+        } else {
+
+            styleProperty =
+                "backgroundColor";
+
+        }
+
+
+        /*
          * FIRST:
-         * Try applying style only
-         * to highlighted text.
+         * Apply to selected text.
          */
 
         const selectedTextStyled =
             applyStyleToSelectedText(
-                controlId === "htmlTextColor"
-                    ? "color"
-                    : "backgroundColor",
-
-                color
+                styleProperty,
+                value
             );
 
 
@@ -5668,8 +6197,9 @@ document.addEventListener(
         ) {
 
             console.log(
-                "Color applied to selected text:",
-                color
+                "Selected text style applied:",
+                styleProperty,
+                value
             );
 
 
@@ -5697,13 +6227,13 @@ document.addEventListener(
 
         }
 
- /*
-             * SECOND:
-             * No text selected.
-             * Apply to whole element.
-             */
 
-              const selectedElement =
+        /*
+         * SECOND:
+         * Apply to complete selected element.
+         */
+
+        const selectedElement =
             window.getSelectedBuilderElement();
 
 
@@ -5717,6 +6247,7 @@ document.addEventListener(
 
         }
 
+
         const target =
             getVisualElementContentTarget(
                 selectedElement
@@ -5726,7 +6257,7 @@ document.addEventListener(
         if (!target) {
 
             console.warn(
-                "No visual content target."
+                "No content target."
             );
 
             return;
@@ -5735,7 +6266,7 @@ document.addEventListener(
 
 
         /*
-         * TEXT COLOR
+         * Apply text color.
          */
 
         if (
@@ -5743,24 +6274,17 @@ document.addEventListener(
         ) {
 
             target.style.color =
-                event.target.value;
+                value;
 
 
             target.dataset.textColor =
-                event.target.value;
-
-
-            console.log(
-                "Text color applied:",
-                event.target.value,
-                target
-            );
+                value;
 
         }
 
 
         /*
-         * BACKGROUND COLOR
+         * Apply background color.
          */
 
         if (
@@ -5768,18 +6292,11 @@ document.addEventListener(
         ) {
 
             target.style.backgroundColor =
-                event.target.value;
+                value;
 
 
             target.dataset.backgroundColor =
-                event.target.value;
-
-
-            console.log(
-                "Background color applied:",
-                event.target.value,
-                target
-            );
+                value;
 
         }
 
@@ -7216,289 +7733,524 @@ function injectVisualHtmlBuilderStyles() {
     );
 
 }
+
 function injectVisualHtmlBuilderAnimationStyles() {
 
-    if (
+    let style =
         document.getElementById(
-            "htmlElementAnimation"
-        )
-    ) {
-        return;
-    }
-
-
-    const style =
-        document.createElement(
-            "style"
+            "visual-html-builder-animation-styles"
         );
 
 
-    style.id =
-        "htmlElementAnimation";
+    if (!style) {
+
+        style =
+            document.createElement(
+                "style"
+            );
+
+
+        style.id =
+            "visual-html-builder-animation-styles";
+
+
+        document.head.appendChild(
+            style
+        );
+
+    }
 
 
     style.textContent = `
 
-/* =========================================
-   FADE IN
-========================================= */
+        @keyframes htmlFadeIn {
 
-.fade-in {
-    animation:
-        htmlFadeIn
-        0.7s ease forwards;
-}
+            0% {
+                opacity: 0;
+            }
 
-@keyframes htmlFadeIn {
+            100% {
+                opacity: 1;
+            }
 
-    from {
-        opacity: 0;
-    }
+        }
 
-    to {
-        opacity: 1;
-    }
 
-}
+        @keyframes htmlSlideLeft {
 
+            0% {
+                opacity: 0;
+                transform: translateX(-100px);
+            }
 
-/* =========================================
-   SLIDE LEFT
-========================================= */
+            100% {
+                opacity: 1;
+                transform: translateX(0);
+            }
 
-.slide-left {
-    animation:
-        htmlSlideLeft
-        0.7s ease forwards;
-}
+        }
 
-@keyframes htmlSlideLeft {
 
-    from {
+        @keyframes htmlSlideRight {
 
-        opacity: 0;
+            0% {
+                opacity: 0;
+                transform: translateX(100px);
+            }
 
-        transform:
-            translateX(-60px);
+            100% {
+                opacity: 1;
+                transform: translateX(0);
+            }
 
-    }
+        }
 
-    to {
 
-        opacity: 1;
+        @keyframes htmlSlideUp {
 
-        transform:
-            translateX(0);
+            0% {
+                opacity: 0;
+                transform: translateY(80px);
+            }
 
-    }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
 
-}
+        }
 
 
-/* =========================================
-   SLIDE RIGHT
-========================================= */
+        @keyframes htmlSlideDown {
 
-.slide-right {
-    animation:
-        htmlSlideRight
-        0.7s ease forwards;
-}
+            0% {
+                opacity: 0;
+                transform: translateY(-80px);
+            }
 
-@keyframes htmlSlideRight {
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
 
-    from {
+        }
 
-        opacity: 0;
 
-        transform:
-            translateX(60px);
+        @keyframes htmlZoomIn {
 
-    }
+            0% {
+                opacity: 0;
+                transform: scale(0.2);
+            }
 
-    to {
+            60% {
+                opacity: 1;
+                transform: scale(1.15);
+            }
 
-        opacity: 1;
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
 
-        transform:
-            translateX(0);
+        }
 
-    }
 
-}
+        @keyframes htmlPulse {
 
+            0% {
+                transform: scale(1);
+            }
 
-/* =========================================
-   SLIDE UP
-========================================= */
+            50% {
+                transform: scale(1.12);
+            }
 
-.slide-up {
-    animation:
-        htmlSlideUp
-        0.7s ease forwards;
-}
+            100% {
+                transform: scale(1);
+            }
 
-@keyframes htmlSlideUp {
+        }
 
-    from {
 
-        opacity: 0;
+        @keyframes htmlBounce {
 
-        transform:
-            translateY(50px);
+            0% {
+                transform: translateY(0);
+            }
 
-    }
+            20% {
+                transform: translateY(-40px);
+            }
 
-    to {
+            40% {
+                transform: translateY(0);
+            }
 
-        opacity: 1;
+            60% {
+                transform: translateY(-20px);
+            }
 
-        transform:
-            translateY(0);
+            80% {
+                transform: translateY(0);
+            }
 
-    }
+            100% {
+                transform: translateY(0);
+            }
 
-}
+        }
 
+    `;
 
-/* =========================================
-   SLIDE DOWN
-========================================= */
 
-.slide-down {
-    animation:
-        htmlSlideDown
-        0.7s ease forwards;
-}
-
-@keyframes htmlSlideDown {
-
-    from {
-
-        opacity: 0;
-
-        transform:
-            translateY(-50px);
-
-    }
-
-    to {
-
-        opacity: 1;
-
-        transform:
-            translateY(0);
-
-    }
-
-}
-
-
-/* =========================================
-   ZOOM IN
-========================================= */
-
-.zoom-in {
-    animation:
-        htmlZoomIn
-        0.6s ease forwards;
-}
-
-@keyframes htmlZoomIn {
-
-    from {
-
-        opacity: 0;
-
-        transform:
-            scale(0.6);
-
-    }
-
-    to {
-
-        opacity: 1;
-
-        transform:
-            scale(1);
-
-    }
-
-}
-
-
-/* =========================================
-   PULSE
-========================================= */
-
-.pulse {
-    animation:
-        htmlPulse
-        1.5s ease-in-out infinite;
-}
-
-@keyframes htmlPulse {
-
-    0% {
-        transform:
-            scale(1);
-    }
-
-    50% {
-        transform:
-            scale(1.05);
-    }
-
-    100% {
-        transform:
-            scale(1);
-    }
-
-}
-
-
-/* =========================================
-   BOUNCE
-========================================= */
-
-.bounce {
-    animation:
-        htmlBounce
-        1s ease infinite;
-}
-
-@keyframes htmlBounce {
-
-    0%,
-    100% {
-
-        transform:
-            translateY(0);
-
-    }
-
-    50% {
-
-        transform:
-            translateY(-15px);
-
-    }
-
-}
-
-`;
-
-
-    document.head.appendChild(
+    console.log(
+        "Animation stylesheet injected:",
         style
     );
 
 
     console.log(
-        "Visual builder animation CSS loaded."
+        "Animation CSS content:",
+        style.textContent
     );
 
 }
+
+// function injectVisualHtmlBuilderAnimationStyles() {
+
+//     let style =
+//         document.getElementById(
+//             "visual-html-builder-animation-styles"
+//         );
+
+
+//     if (style) {
+
+//         return;
+
+//     }
+
+
+//     style =
+//         document.createElement(
+//             "style"
+//         );
+
+
+//     style.id =
+//         "visual-html-builder-animation-styles";
+
+
+//     style.textContent = `
+
+//         @keyframes htmlFadeIn {
+
+//             0% {
+
+//                 opacity: 0;
+
+//             }
+
+//             100% {
+
+//                 opacity: 1;
+
+//             }
+
+//         }
+
+
+//         @keyframes htmlSlideLeft {
+
+//             0% {
+
+//                 opacity: 0;
+
+//                 transform:
+//                     translateX(-100px);
+
+//             }
+
+//             100% {
+
+//                 opacity: 1;
+
+//                 transform:
+//                     translateX(0);
+
+//             }
+
+//         }
+
+
+//         @keyframes htmlSlideRight {
+
+//             0% {
+
+//                 opacity: 0;
+
+//                 transform:
+//                     translateX(100px);
+
+//             }
+
+//             100% {
+
+//                 opacity: 1;
+
+//                 transform:
+//                     translateX(0);
+
+//             }
+
+//         }
+
+
+//         @keyframes htmlSlideUp {
+
+//             0% {
+
+//                 opacity: 0;
+
+//                 transform:
+//                     translateY(80px);
+
+//             }
+
+//             100% {
+
+//                 opacity: 1;
+
+//                 transform:
+//                     translateY(0);
+
+//             }
+
+//         }
+
+
+//         @keyframes htmlSlideDown {
+
+//             0% {
+
+//                 opacity: 0;
+
+//                 transform:
+//                     translateY(-80px);
+
+//             }
+
+//             100% {
+
+//                 opacity: 1;
+
+//                 transform:
+//                     translateY(0);
+
+//             }
+
+//         }
+
+
+//         @keyframes htmlZoomIn {
+
+//             0% {
+
+//                 opacity: 0;
+
+//                 transform:
+//                     scale(0.3);
+
+//             }
+
+//             70% {
+
+//                 opacity: 1;
+
+//                 transform:
+//                     scale(1.08);
+
+//             }
+
+//             100% {
+
+//                 opacity: 1;
+
+//                 transform:
+//                     scale(1);
+
+//             }
+
+//         }
+
+
+//         @keyframes htmlPulse {
+
+//             0% {
+
+//                 transform:
+//                     scale(1);
+
+//             }
+
+//             50% {
+
+//                 transform:
+//                     scale(1.12);
+
+//             }
+
+//             100% {
+
+//                 transform:
+//                     scale(1);
+
+//             }
+
+//         }
+
+
+//         @keyframes htmlBounce {
+
+//             0% {
+
+//                 transform:
+//                     translateY(0);
+
+//             }
+
+//             20% {
+
+//                 transform:
+//                     translateY(-35px);
+
+//             }
+
+//             40% {
+
+//                 transform:
+//                     translateY(0);
+
+//             }
+
+//             60% {
+
+//                 transform:
+//                     translateY(-18px);
+
+//             }
+
+//             80% {
+
+//                 transform:
+//                     translateY(0);
+
+//             }
+
+//             100% {
+
+//                 transform:
+//                     translateY(0);
+
+//             }
+
+//         }
+
+
+//         .fade-in {
+
+//             animation:
+//                 htmlFadeIn
+//                 1.5s
+//                 ease
+//                 forwards;
+
+//         }
+
+
+//         .slide-left {
+
+//             animation:
+//                 htmlSlideLeft
+//                 1.2s
+//                 ease
+//                 forwards;
+
+//         }
+
+
+//         .slide-right {
+
+//             animation:
+//                 htmlSlideRight
+//                 1.2s
+//                 ease
+//                 forwards;
+
+//         }
+
+
+//         .slide-up {
+
+//             animation:
+//                 htmlSlideUp
+//                 1.2s
+//                 ease
+//                 forwards;
+
+//         }
+
+
+//         .slide-down {
+
+//             animation:
+//                 htmlSlideDown
+//                 1.2s
+//                 ease
+//                 forwards;
+
+//         }
+
+
+//         .zoom-in {
+
+//             animation:
+//                 htmlZoomIn
+//                 1.2s
+//                 ease
+//                 forwards;
+
+//         }
+
+
+//         .pulse {
+
+//             animation:
+//                 htmlPulse
+//                 1.5s
+//                 ease-in-out;
+
+//         }
+
+
+//         .bounce {
+
+//             animation:
+//                 htmlBounce
+//                 1.5s
+//                 ease;
+
+//         }
+
+//     `;
+
+
+//     document.head.appendChild(
+//         style
+//     );
+
+// }
 // function injectVisualHtmlBuilderAnimationStyles() {
 
 //     // if (
