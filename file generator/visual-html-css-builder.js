@@ -23,123 +23,957 @@ downloadHtmlButton.addEventListener(
     }
 );
 
-window.getVisualBuilderHtml =
-function () {
+/* =========================================================
+   GLOBAL SELECTED HTML BUILDER ELEMENT
+========================================================= */
+window.selectedHtmlElement = null;
 
-    const canvas =
-        document.querySelector(
-            "#htmlDesignCanvas"
+
+window.setSelectedBuilderElement =
+function (element) {
+
+    document
+        .querySelectorAll(
+            ".html-element-selected"
+        )
+        .forEach(
+            function (item) {
+
+                item.classList.remove(
+                    "html-element-selected"
+                );
+
+            }
         );
 
-    if (!canvas) {
-        return "";
+
+    window.selectedHtmlElement =
+        element;
+
+
+    if (element) {
+
+        element.classList.add(
+            "html-element-selected"
+        );
+
     }
 
 
-    const clone =
-        canvas.cloneNode(true);
-cleanVisualBuilderExport(
-    clone
-);
-
-    /*
-     * Remove editor controls.
-     */
-
-    clone
-        .querySelectorAll(
-            [
-                ".html-add-position-btn",
-                ".html-element-dragging",
-                ".html-element-selected",
-                ".html-element-resize-handle",
-                ".html-element-controls",
-                ".visual-element-selected",
-                ".html-builder-editor-only",
-                ".html-builder-add-dialog"
-            ].join(",")
-        )
-        .forEach(
-            function (element) {
-
-                element.remove();
-
-            }
-        );
-
-        clone.querySelectorAll("a").forEach(
-    function (link) {
-
-        if (
-            !link.getAttribute("href")
-        ) {
-
-            link.href = "#";
-
-        }
-
-    }
-);
-
-    /*
-     * Remove editor attributes.
-     */
-
-    clone
-        .querySelectorAll("*")
-        .forEach(
-            function (element) {
-
-                element.removeAttribute(
-                    "contenteditable"
-                );
-
-                element.removeAttribute(
-                    "draggable"
-                );
-
-                element.removeAttribute(
-                    "data-element-id"
-                );
-
-                element.removeAttribute(
-                    "data-html-type"
-                );
-
-                element.removeAttribute(
-                    "data-node-id"
-                );
-
-            }
-        );
-
-
-    /*
-     * Remove editor wrapper classes
-     * but keep actual useful classes.
-     */
-
-    clone
-        .querySelectorAll(
-            ".html-design-element"
-        )
-        .forEach(
-            function (element) {
-
-                element.classList.remove(
-                    "html-design-element"
-                );
-
-            }
-        );
-
-
-    return clone.innerHTML;
+    console.log(
+        "SELECTED HTML ELEMENT:",
+        element
+    );
 
 };
 
+
+window.getSelectedBuilderElement =
+function () {
+
+    return window.selectedHtmlElement;
+
+};
+
+
+function getSelectedElementOrWarn() {
+
+    const element =
+        window.getSelectedBuilderElement();
+
+
+    if (!element) {
+
+        alert(
+            "Please select an element first."
+        );
+
+        return null;
+
+    }
+
+
+    return element;
+
+}
+
+function getSelectedTextRange() {
+
+    const selection =
+        window.getSelection();
+
+
+    /*
+     * Active selection.
+     */
+
+    if (
+        selection &&
+        selection.rangeCount > 0 &&
+        !selection.isCollapsed
+    ) {
+
+        return selection.getRangeAt(
+            0
+        );
+
+    }
+
+
+    /*
+     * Saved selection.
+     */
+
+    if (
+        window.savedHtmlTextRange
+    ) {
+
+        return window.savedHtmlTextRange.cloneRange();
+
+    }
+
+
+    return null;
+
+}
+window.savedHtmlTextRange =
+    null;
+
+    document.addEventListener(
+    "selectionchange",
+    function () {
+
+        const selection =
+            window.getSelection();
+
+
+        if (
+            !selection ||
+            selection.rangeCount === 0 ||
+            selection.isCollapsed
+        ) {
+
+            return;
+
+        }
+
+
+        const range =
+            selection.getRangeAt(
+                0
+            );
+
+
+        const selectedNode =
+            range.commonAncestorContainer;
+
+
+        const element =
+            selectedNode.nodeType ===
+            Node.ELEMENT_NODE
+
+                ? selectedNode
+
+                : selectedNode.parentElement;
+
+
+        if (
+            !element
+        ) {
+
+            return;
+
+        }
+
+
+        if (
+            !element.closest(
+                "#htmlDesignCanvas"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        window.savedHtmlTextRange =
+            range.cloneRange();
+
+
+        console.log(
+            "Text selection saved:",
+            selection.toString()
+        );
+
+    }
+);
+function applyStyleToSelectedText(
+    property,
+    value
+) {
+
+    const range =
+        getSelectedTextRange();
+
+
+    if (!range) {
+        return false;
+    }
+
+
+    const selectedText =
+        range.toString();
+
+
+    if (
+        !selectedText.trim()
+    ) {
+        return false;
+    }
+
+
+    const span =
+        document.createElement(
+            "span"
+        );
+
+
+    span.style.setProperty(
+        property,
+        value
+    );
+
+
+    try {
+
+        range.surroundContents(
+            span
+        );
+
+    } catch (error) {
+
+        /*
+         * Selection may contain multiple
+         * nested elements.
+         */
+
+        const fragment =
+            range.extractContents();
+
+
+        span.appendChild(
+            fragment
+        );
+
+
+        range.insertNode(
+            span
+        );
+
+    }
+
+
+    /*
+     * Clear browser selection.
+     */
+
+    window
+        .getSelection()
+        .removeAllRanges();
+
+
+    console.log(
+        "Selected text styled:",
+        property,
+        value
+    );
+
+
+    return true;
+
+}
+/* =========================================================
+   APPLY STYLE TO SELECTED BUILDER ELEMENT
+========================================================= */
+
+window.applyStyleToSelectedElement =
+function (
+    property,
+    value
+) {
+
+    const element =
+        window.getActiveHtmlBuilderElement();
+
+
+    if (!element) {
+
+        console.warn(
+            "Cannot apply style. No element selected."
+        );
+
+        return false;
+
+    }
+
+
+    element.style.setProperty(
+        property,
+        value
+    );
+
+
+    /*
+     * Save state if elementData exists.
+     */
+
+    const elementId =
+        element.dataset.elementId;
+
+
+    if (
+        elementId &&
+        window.htmlBuilderElements &&
+        window.htmlBuilderElements[elementId]
+    ) {
+
+        const data =
+            window.htmlBuilderElements[elementId];
+
+
+        if (!data.styles) {
+
+            data.styles = {};
+
+        }
+
+
+        data.styles[property] =
+            value;
+
+    }
+
+
+    /*
+     * Refresh generated CSS.
+     */
+
+    if (
+        typeof window.updateGeneratedCss ===
+        "function"
+    ) {
+
+        window.updateGeneratedCss();
+
+    }
+
+
+    console.log(
+        "Applied style:",
+        property,
+        value,
+        element
+    );
+
+
+    return true;
+
+};
+
+document.addEventListener(
+    "click",
+    function (event) {
+
+        /*
+         * Click inside selected builder element.
+         */
+
+        if (
+            event.target.closest(
+                ".html-design-element"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        /*
+         * Click builder toolbar.
+         */
+
+        if (
+            event.target.closest(
+                ".html-builder-toolbar"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        /*
+         * Click style panel.
+         */
+
+        if (
+            event.target.closest(
+                "#htmlElementStylePanel"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        /*
+         * Click formatting toolbar.
+         */
+
+        if (
+            event.target.closest(
+                ".html-text-format-toolbar"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        /*
+         * Click alignment toolbar.
+         */
+
+        if (
+            event.target.closest(
+                ".html-alignment-toolbar"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        /*
+         * Click animation controls.
+         */
+
+        if (
+            event.target.closest(
+                ".html-animation-panel"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        /*
+         * Click spacing controls.
+         */
+
+        if (
+            event.target.closest(
+                ".html-builder-style-controls"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        /*
+         * Click control row.
+         */
+
+        if (
+            event.target.closest(
+                ".html-builder-control-row"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        /*
+         * Only here clear selection.
+         */
+
+        document
+            .querySelectorAll(
+                ".html-element-selected"
+            )
+            .forEach(
+                function (element) {
+
+                    element.classList.remove(
+                        "html-element-selected"
+                    );
+
+                }
+            );
+
+
+        window.selectedHtmlElement =
+            null;
+
+    }
+);
+
+window.getVisualBuilderHtml =
+function () {
+
+const canvas =
+    document.querySelector(
+        "#htmlDesignCanvas"
+    );
+
+
+if (!canvas) {
+
+    console.warn(
+        "htmlDesignCanvas not found."
+    );
+
+    return "";
+
+}
+
+
+/*
+ * Clone the design.
+ * Never modify the real builder canvas.
+ */
+
+let clone =
+    canvas.cloneNode(true);
+
+
+/*
+ * ---------------------------------------------------------
+ * CLEAN VISUAL BUILDER EXPORT
+ * ---------------------------------------------------------
+ */
+
+if (
+    typeof cleanVisualBuilderExport ===
+    "function"
+) {
+
+    const cleanedResult =
+        cleanVisualBuilderExport(
+            clone
+        );
+
+
+    /*
+     * Support both possibilities:
+     *
+     * 1. Function modifies clone directly
+     * 2. Function returns a new cleaned clone
+     */
+
+    if (cleanedResult) {
+
+        clone =
+            cleanedResult;
+
+    }
+
+}
+
+
+/*
+ * ---------------------------------------------------------
+ * CLEAN HTML FOR EXPORT
+ * ---------------------------------------------------------
+ */
+
+if (
+    typeof cleanHtmlForExport ===
+    "function"
+) {
+
+    const cleanedResult =
+        cleanHtmlForExport(
+            clone
+        );
+
+
+    if (cleanedResult) {
+
+        clone =
+            cleanedResult;
+
+    }
+
+}
+
+
+/*
+ * ---------------------------------------------------------
+ * REMOVE EDITOR CONTROLS
+ * ---------------------------------------------------------
+ */
+
+clone
+    .querySelectorAll(
+        [
+
+            ".html-element-dragging",
+
+            ".html-element-selected",
+
+            ".html-element-resize-handle",
+
+            ".html-element-controls",
+
+            ".visual-element-selected",
+
+            ".html-builder-editor-only",
+
+            ".html-builder-add-dialog",
+
+            ".html-editor-control",
+
+            ".html-add-position-btn",
+
+            ".html-option-controls",
+
+            ".html-builder-only",
+
+            ".html-add-element-dialog",
+
+            ".html-add-element-backdrop",
+
+            ".html-position-menu",
+
+            ".html-position-controls",
+
+            ".html-clone-btn",
+
+            ".html-delete-btn",
+
+            ".html-resize-handle",
+
+            ".html-element-toolbar"
+
+        ].join(",")
+    )
+    .forEach(
+        function (element) {
+
+            element.remove();
+
+        }
+    );
+
+
+/*
+ * ---------------------------------------------------------
+ * REMOVE EMPTY EDITOR INPUTS
+ *
+ * These are editor-only controls for:
+ * image URL
+ * video URL
+ * link URL
+ * media upload
+ * etc.
+ * ---------------------------------------------------------
+ */
+
+clone
+    .querySelectorAll(
+        [
+
+            ".html-image-url-input",
+
+            ".html-video-url-input",
+
+            ".html-link-url-input",
+
+            ".html-media-file-input",
+
+            ".html-editor-input",
+
+            ".html-editor-text-input",
+
+            ".html-option-add-controls"
+
+        ].join(",")
+    )
+    .forEach(
+        function (element) {
+
+            element.remove();
+
+        }
+    );
+
+
+/*
+ * ---------------------------------------------------------
+ * FIX LINKS
+ * ---------------------------------------------------------
+ */
+
+clone
+    .querySelectorAll("a")
+    .forEach(
+        function (link) {
+
+            const href =
+                link.getAttribute(
+                    "href"
+                );
+
+
+            if (
+                !href ||
+                href === ""
+            ) {
+
+                link.setAttribute(
+                    "href",
+                    "#"
+                );
+
+            }
+
+
+            /*
+             * Remove editor-only attributes.
+             */
+
+            link.removeAttribute(
+                "contenteditable"
+            );
+
+        }
+    );
+
+
+/*
+ * ---------------------------------------------------------
+ * FIX IMAGES
+ * ---------------------------------------------------------
+ */
+
+clone
+    .querySelectorAll("img")
+    .forEach(
+        function (image) {
+
+            const exportSrc =
+                image.dataset.exportSrc;
+
+
+            if (
+                exportSrc
+            ) {
+
+                image.src =
+                    exportSrc;
+
+            }
+
+
+            /*
+             * Remove editor-only dataset.
+             */
+
+            image.removeAttribute(
+                "data-export-src"
+            );
+
+        }
+    );
+
+
+/*
+ * ---------------------------------------------------------
+ * FIX VIDEOS
+ * ---------------------------------------------------------
+ */
+
+clone
+    .querySelectorAll("video")
+    .forEach(
+        function (video) {
+
+            const exportSrc =
+                video.dataset.exportSrc;
+
+
+            if (
+                exportSrc
+            ) {
+
+                video.src =
+                    exportSrc;
+
+            }
+
+
+            video.removeAttribute(
+                "data-export-src"
+            );
+
+
+            /*
+             * Add controls to exported video.
+             */
+
+            video.setAttribute(
+                "controls",
+                ""
+            );
+
+        }
+    );
+
+
+/*
+ * ---------------------------------------------------------
+ * REMOVE EDITOR ATTRIBUTES
+ * ---------------------------------------------------------
+ */
+
+clone
+    .querySelectorAll("*")
+    .forEach(
+        function (element) {
+
+            element.removeAttribute(
+                "contenteditable"
+            );
+
+
+            element.removeAttribute(
+                "draggable"
+            );
+
+
+            element.removeAttribute(
+                "data-element-id"
+            );
+
+
+            element.removeAttribute(
+                "data-html-type"
+            );
+
+
+            element.removeAttribute(
+                "data-node-id"
+            );
+
+
+            element.removeAttribute(
+                "data-export-src"
+            );
+
+
+            element.removeAttribute(
+                "data-builder-type"
+            );
+
+
+            element.removeAttribute(
+                "data-builder-id"
+            );
+
+        }
+    );
+
+
+/*
+ * ---------------------------------------------------------
+ * REMOVE EDITOR WRAPPER CLASSES
+ *
+ * Keep actual HTML/CSS classes.
+ * ---------------------------------------------------------
+ */
+
+clone
+    .querySelectorAll(
+        ".html-design-element"
+    )
+    .forEach(
+        function (element) {
+
+            element.classList.remove(
+                "html-design-element"
+            );
+
+        }
+    );
+
+
+/*
+ * Remove selected state classes.
+ */
+
+clone
+    .querySelectorAll(
+        ".selected"
+    )
+    .forEach(
+        function (element) {
+
+            element.classList.remove(
+                "selected"
+            );
+
+        }
+    );
+
+
+/*
+ * ---------------------------------------------------------
+ * REMOVE EMPTY EDITOR PLACEHOLDER ELEMENTS
+ * ---------------------------------------------------------
+ */
+
+clone
+    .querySelectorAll(
+        "[data-editor-only='true']"
+    )
+    .forEach(
+        function (element) {
+
+            element.remove();
+
+        }
+    );
+
+
+/*
+ * ---------------------------------------------------------
+ * RETURN FINAL HTML
+ * ---------------------------------------------------------
+ */
+
+return clone.innerHTML;
+
+
+};
+
+
 function initializeVisualHtmlCssBuilder() {
 
+    injectVisualHtmlBuilderStyles();
+    injectVisualHtmlBuilderAnimationStyles();
     const builder =
         document.getElementById(
             "visualHtmlCssBuilder"
@@ -245,6 +1079,86 @@ function initializeVisualHtmlCssBuilder() {
 
 window.initializeVisualHtmlCssBuilder =
     initializeVisualHtmlCssBuilder;
+
+    function getVisualElementContentTarget(
+    element
+) {
+
+    if (!element) {
+        return null;
+    }
+
+ /*
+     * If the selected element itself
+     * is directly editable.
+     */
+
+    if (
+        element.matches(
+            ".html-editable-content"
+        )
+    ) {
+
+        return  element;
+
+    }
+
+    /*
+     * Paragraph, text, heading etc.
+     */
+
+    const editableContent =
+        element.querySelector(
+            ".html-editable-content"
+        );
+
+
+    if (editableContent) {
+
+        return editableContent;
+
+    }
+    /*
+     * Prefer actual editable content.
+     */
+
+    const editable =
+        element.querySelector(
+            "[contenteditable='true']"
+        );
+
+
+    if (editable) {
+
+        return editable;
+
+    }
+
+
+    /*
+     * Common text elements.
+     */
+
+    const textElement =
+        element.querySelector(
+            "h1, h2, h3, h4, h5, h6, p, span, blockquote, a, button, label, li"
+        );
+
+
+    if (textElement) {
+
+        return textElement;
+
+    }
+
+
+    /*
+     * Fallback.
+     */
+
+    return element;
+
+}
     
 // let panel = null;
 // document.addEventListener(
@@ -314,7 +1228,6 @@ window.initializeVisualHtmlCssBuilder =
 //     }
 // );
 
-  
 (function () {
 
     "use strict";
@@ -419,7 +1332,55 @@ window.initializeVisualHtmlCssBuilder =
     ===================================================== */
 
     const CSS_OPTIONS = {
+        "Text Formatting": {
 
+    fontFamily: [
+
+        ["Arial, sans-serif", "Arial"],
+
+        ["Georgia, serif", "Georgia"],
+
+        ["Verdana, sans-serif", "Verdana"],
+
+        ["Tahoma, sans-serif", "Tahoma"],
+
+        ["Times New Roman, serif", "Times New Roman"],
+
+        ["Courier New, monospace", "Courier New"]
+
+    ],
+
+    fontStyle: [
+
+        ["normal", "Normal"],
+
+        ["italic", "Italic"]
+
+    ],
+
+    textDecoration: [
+
+        ["none", "None"],
+
+        ["underline", "Underline"],
+
+        ["line-through", "Strike Through"]
+
+    ],
+
+    lineHeight: [
+
+        ["1", "Compact"],
+
+        ["1.2", "Normal"],
+
+        ["1.5", "Comfortable"],
+
+        ["1.8", "Large"]
+
+    ]
+
+},
         "Layout": {
 
             display: [
@@ -1062,7 +2023,10 @@ function openHtmlAddElementDialog(
                         selectHtmlElement(
                             newElement
                         );
-
+                        
+                         window.populateSelectedElementStyleControls(
+    newElement
+);
                     }
 
 
@@ -2172,7 +3136,8 @@ css.push(
             css.join("\n\n");
 
     }
-
+window.updateGeneratedCss =
+    updateGeneratedCss;
 
     /* =====================================================
        DOWNLOAD CSS
@@ -2243,142 +3208,445 @@ css.push(
        EXPORT HTML
     ===================================================== */
 
- window.getVisualBuilderHtml =
-    function() {
+// window.getVisualBuilderHtml =
+// function () {
 
-        const canvas =
-            document.getElementById(
-                "htmlDesignCanvas"
-            );
-
-
-        if (!canvas) {
-
-            console.warn(
-                "htmlDesignCanvas not found."
-            );
-
-            return "";
-
-        }
-
- const clone =
-        canvas.cloneNode(true);
-cleanVisualBuilderExport(
-    clone
-);
-
-    clone
-        .querySelectorAll(
-            "[contenteditable]"
-        )
-        .forEach(
-            function (element) {
-
-                element.removeAttribute(
-                    "contenteditable"
-                );
-
-            }
-        );
+// const canvas =
+//     document.querySelector(
+//         "#htmlDesignCanvas"
+//     );
 
 
+// if (!canvas) {
+
+//     console.warn(
+//         "htmlDesignCanvas not found."
+//     );
+
+//     return "";
+
+// }
 
 
-        /*
-         * Remove editor controls.
-         */
+// /*
+//  * Clone the design.
+//  * Never modify the real builder canvas.
+//  */
 
-   clone
-    .querySelectorAll(
-
-        ".html-add-position-btn," +
-
-        ".html-element-resize-hint," +
-
-        ".html-element-controls," +
-
-        ".html-element-action-bar," +
-
-        ".html-builder-control," +
-
-        ".html-table-controls," +
-
-        ".html-add-element-overlay," +
-
-        ".html-editor-only"
-
-    )
-            .forEach(
-                function (element) {
-
-                    element.remove();
-
-                }
-            );
+// let clone =
+//     canvas.cloneNode(true);
 
 
-        /*
-         * Remove editor classes and attributes.
-         */
+// /*
+//  * ---------------------------------------------------------
+//  * CLEAN VISUAL BUILDER EXPORT
+//  * ---------------------------------------------------------
+//  */
 
-        clone
-            .querySelectorAll(
-                ".html-design-element"
-            )
-            .forEach(
-                function(element) {
+// if (
+//     typeof cleanVisualBuilderExport ===
+//     "function"
+// ) {
 
-                    element.classList.remove(
-                        "html-design-element",
-                        "html-element-dragging",
-                        "html-element-selected"
-                    );
-
-
-                    element.removeAttribute(
-                        "draggable"
-                    );
+//     const cleanedResult =
+//         cleanVisualBuilderExport(
+//             clone
+//         );
 
 
-                    element.removeAttribute(
-                        "data-element-id"
-                    );
+//     /*
+//      * Support both possibilities:
+//      *
+//      * 1. Function modifies clone directly
+//      * 2. Function returns a new cleaned clone
+//      */
+
+//     if (cleanedResult) {
+
+//         clone =
+//             cleanedResult;
+
+//     }
+
+// }
 
 
-                    element.removeAttribute(
-                        "data-html-type"
-                    );
+// /*
+//  * ---------------------------------------------------------
+//  * CLEAN HTML FOR EXPORT
+//  * ---------------------------------------------------------
+//  */
 
-                     /*
-                     * Remove editor resize styles.
-                     */
+// if (
+//     typeof cleanHtmlForExport ===
+//     "function"
+// ) {
 
-                    element.style.resize =
-                        "";
-
-                    element.style.overflow =
-                        "";
-
-                }
-            );
-
-              /*
-         * Remove canvas-specific ID.
-         */
-
-        clone.removeAttribute(
-            "id"
-        );
+//     const cleanedResult =
+//         cleanHtmlForExport(
+//             clone
+//         );
 
 
-        clone.removeAttribute(
-            "class"
-        );
+//     if (cleanedResult) {
 
-        return clone.innerHTML.trim();
+//         clone =
+//             cleanedResult;
 
-    };
+//     }
+
+// }
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * REMOVE EDITOR CONTROLS
+//  * ---------------------------------------------------------
+//  */
+
+// clone
+//     .querySelectorAll(
+//         [
+
+//             ".html-element-dragging",
+
+//             ".html-element-selected",
+
+//             ".html-element-resize-handle",
+
+//             ".html-element-controls",
+
+//             ".visual-element-selected",
+
+//             ".html-builder-editor-only",
+
+//             ".html-builder-add-dialog",
+
+//             ".html-editor-control",
+
+//             ".html-add-position-btn",
+
+//             ".html-option-controls",
+
+//             ".html-builder-only",
+
+//             ".html-add-element-dialog",
+
+//             ".html-add-element-backdrop",
+
+//             ".html-position-menu",
+
+//             ".html-position-controls",
+
+//             ".html-clone-btn",
+
+//             ".html-delete-btn",
+
+//             ".html-resize-handle",
+
+//             ".html-element-toolbar"
+
+//         ].join(",")
+//     )
+//     .forEach(
+//         function (element) {
+
+//             element.remove();
+
+//         }
+//     );
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * REMOVE EMPTY EDITOR INPUTS
+//  *
+//  * These are editor-only controls for:
+//  * image URL
+//  * video URL
+//  * link URL
+//  * media upload
+//  * etc.
+//  * ---------------------------------------------------------
+//  */
+
+// clone
+//     .querySelectorAll(
+//         [
+
+//             ".html-image-url-input",
+
+//             ".html-video-url-input",
+
+//             ".html-link-url-input",
+
+//             ".html-media-file-input",
+
+//             ".html-editor-input",
+
+//             ".html-editor-text-input",
+
+//             ".html-option-add-controls"
+
+//         ].join(",")
+//     )
+//     .forEach(
+//         function (element) {
+
+//             element.remove();
+
+//         }
+//     );
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * FIX LINKS
+//  * ---------------------------------------------------------
+//  */
+
+// clone
+//     .querySelectorAll("a")
+//     .forEach(
+//         function (link) {
+
+//             const href =
+//                 link.getAttribute(
+//                     "href"
+//                 );
+
+
+//             if (
+//                 !href ||
+//                 href === ""
+//             ) {
+
+//                 link.setAttribute(
+//                     "href",
+//                     "#"
+//                 );
+
+//             }
+
+
+//             /*
+//              * Remove editor-only attributes.
+//              */
+
+//             link.removeAttribute(
+//                 "contenteditable"
+//             );
+
+//         }
+//     );
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * FIX IMAGES
+//  * ---------------------------------------------------------
+//  */
+
+// clone
+//     .querySelectorAll("img")
+//     .forEach(
+//         function (image) {
+
+//             const exportSrc =
+//                 image.dataset.exportSrc;
+
+
+//             if (
+//                 exportSrc
+//             ) {
+
+//                 image.src =
+//                     exportSrc;
+
+//             }
+
+
+//             /*
+//              * Remove editor-only dataset.
+//              */
+
+//             image.removeAttribute(
+//                 "data-export-src"
+//             );
+
+//         }
+//     );
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * FIX VIDEOS
+//  * ---------------------------------------------------------
+//  */
+
+// clone
+//     .querySelectorAll("video")
+//     .forEach(
+//         function (video) {
+
+//             const exportSrc =
+//                 video.dataset.exportSrc;
+
+
+//             if (
+//                 exportSrc
+//             ) {
+
+//                 video.src =
+//                     exportSrc;
+
+//             }
+
+
+//             video.removeAttribute(
+//                 "data-export-src"
+//             );
+
+
+//             /*
+//              * Add controls to exported video.
+//              */
+
+//             video.setAttribute(
+//                 "controls",
+//                 ""
+//             );
+
+//         }
+//     );
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * REMOVE EDITOR ATTRIBUTES
+//  * ---------------------------------------------------------
+//  */
+
+// clone
+//     .querySelectorAll("*")
+//     .forEach(
+//         function (element) {
+
+//             element.removeAttribute(
+//                 "contenteditable"
+//             );
+
+
+//             element.removeAttribute(
+//                 "draggable"
+//             );
+
+
+//             element.removeAttribute(
+//                 "data-element-id"
+//             );
+
+
+//             element.removeAttribute(
+//                 "data-html-type"
+//             );
+
+
+//             element.removeAttribute(
+//                 "data-node-id"
+//             );
+
+
+//             element.removeAttribute(
+//                 "data-export-src"
+//             );
+
+
+//             element.removeAttribute(
+//                 "data-builder-type"
+//             );
+
+
+//             element.removeAttribute(
+//                 "data-builder-id"
+//             );
+
+//         }
+//     );
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * REMOVE EDITOR WRAPPER CLASSES
+//  *
+//  * Keep actual HTML/CSS classes.
+//  * ---------------------------------------------------------
+//  */
+
+// clone
+//     .querySelectorAll(
+//         ".html-design-element"
+//     )
+//     .forEach(
+//         function (element) {
+
+//             element.classList.remove(
+//                 "html-design-element"
+//             );
+
+//         }
+//     );
+
+
+// /*
+//  * Remove selected state classes.
+//  */
+
+// clone
+//     .querySelectorAll(
+//         ".selected"
+//     )
+//     .forEach(
+//         function (element) {
+
+//             element.classList.remove(
+//                 "selected"
+//             );
+
+//         }
+//     );
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * REMOVE EMPTY EDITOR PLACEHOLDER ELEMENTS
+//  * ---------------------------------------------------------
+//  */
+
+// clone
+//     .querySelectorAll(
+//         "[data-editor-only='true']"
+//     )
+//     .forEach(
+//         function (element) {
+
+//             element.remove();
+
+//         }
+//     );
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * RETURN FINAL HTML
+//  * ---------------------------------------------------------
+//  */
+
+// return clone.innerHTML;
+
+
+// };
+
 
 window.previewVisualHtml =
 function () {
@@ -2755,3 +4023,3852 @@ document.addEventListener(
 
     }
 );
+
+document
+    .getElementById(
+        "htmlLayoutDirection"
+    )
+    ?.addEventListener(
+        "change",
+        function () {
+
+            const selectedElement =
+                window.getSelectedBuilderElement();
+
+
+            if (!selectedElement) {
+
+                return;
+
+            }
+
+
+            const value =
+                this.value;
+
+
+            if (
+                value === "column"
+            ) {
+
+                selectedElement.style.display =
+                    "flex";
+
+                selectedElement.style.flexDirection =
+                    "column";
+
+            }
+
+
+            if (
+                value === "row"
+            ) {
+
+                selectedElement.style.display =
+                    "flex";
+
+                selectedElement.style.flexDirection =
+                    "row";
+
+                selectedElement.style.flexWrap =
+                    "nowrap";
+
+            }
+
+
+            if (
+                value === "row-wrap"
+            ) {
+
+                selectedElement.style.display =
+                    "flex";
+
+                selectedElement.style.flexDirection =
+                    "row";
+
+                selectedElement.style.flexWrap =
+                    "wrap";
+
+            }
+
+
+            if (
+                value === "grid"
+            ) {
+
+                selectedElement.style.display =
+                    "grid";
+
+                selectedElement.style.gridTemplateColumns =
+                    "repeat(2, minmax(0, 1fr))";
+
+            }
+
+
+            window.refreshGeneratedHtmlCss();
+
+        }
+    );
+/* =========================================================
+   APPLY HTML BUILDER ANIMATION
+========================================================= */
+
+document
+    .getElementById(
+        "htmlElementAnimation"
+    )
+    ?.addEventListener(
+        "change",
+        function () {
+
+            const selectedElement =
+                getSelectedElementOrWarn();
+            const target =
+    getVisualElementContentTarget(
+        selectedElement
+    );
+
+            if (!target) {
+
+                return;
+
+            }
+
+             restartHtmlElementAnimation(
+             target,
+                this.value
+            );
+
+            const animation =
+                this.value;
+
+
+            const animationClasses =
+                [
+                    "fade-in",
+                    "slide-left",
+                    "slide-right",
+                    "slide-up",
+                    "slide-down",
+                    "zoom-in",
+                    "pulse",
+                    "bounce"
+                ];
+
+
+            animationClasses.forEach(
+                function (className) {
+
+                   target.classList.remove(
+                        className
+                    );
+
+                }
+            );
+
+
+           target.dataset.animation =
+                "";
+
+
+            if (!animation) {
+
+                window.updateGeneratedCss();
+
+                return;
+
+            }
+
+
+            /*
+             * Force animation restart.
+             */
+
+            void target.offsetWidth;
+
+
+            target.classList.add(
+                animation
+            );
+
+
+           target.dataset.animation =
+                animation;
+
+
+            console.log(
+                "Animation applied:",
+                animation,
+               target
+            );
+
+
+           if (
+                typeof window.updateGeneratedCss ===
+                "function"
+            ) {
+
+                window.updateGeneratedCss();
+
+            }
+
+             if (
+                typeof window.refreshGeneratedHtmlCss ===
+                "function"
+            ) {
+
+                window.refreshGeneratedHtmlCss();
+
+            }
+
+
+        }
+    );
+
+    function restartHtmlElementAnimation(
+    element,
+    animation
+) {
+
+    if (!element) {
+        return;
+    }
+
+
+    const animationClasses =
+        [
+            "fade-in",
+            "slide-left",
+            "slide-right",
+            "slide-up",
+            "slide-down",
+            "zoom-in",
+            "pulse",
+            "bounce"
+        ];
+
+
+    animationClasses.forEach(
+        function (className) {
+
+            element.classList.remove(
+                className
+            );
+
+        }
+    );
+
+
+    /*
+     * Force browser reflow.
+     */
+
+    void element.offsetWidth;
+
+
+    if (animation) {
+
+        element.classList.add(
+            animation
+        );
+
+        element.dataset.animation =
+            animation;
+
+    }
+
+}
+
+function applySpacingAndBorderStyle() {
+
+    const selectedElement =
+        window.getSelectedBuilderElement();
+
+
+    if (!selectedElement) {
+
+        return;
+
+    }
+
+
+    const marginTop =
+        document.getElementById(
+            "htmlMarginTop"
+        );
+
+
+    const marginRight =
+        document.getElementById(
+            "htmlMarginRight"
+        );
+
+
+    const marginBottom =
+        document.getElementById(
+            "htmlMarginBottom"
+        );
+
+
+    const marginLeft =
+        document.getElementById(
+            "htmlMarginLeft"
+        );
+
+
+    const paddingTop =
+        document.getElementById(
+            "htmlPaddingTop"
+        );
+
+
+    const paddingRight =
+        document.getElementById(
+            "htmlPaddingRight"
+        );
+
+
+    const paddingBottom =
+        document.getElementById(
+            "htmlPaddingBottom"
+        );
+
+
+    const paddingLeft =
+        document.getElementById(
+            "htmlPaddingLeft"
+        );
+
+
+    const borderWidth =
+        document.getElementById(
+            "htmlBorderWidth"
+        );
+
+
+    const borderStyle =
+        document.getElementById(
+            "htmlBorderStyle"
+        );
+
+
+    const borderColor =
+        document.getElementById(
+            "htmlBorderColor"
+        );
+
+
+    const borderRadius =
+        document.getElementById(
+            "htmlBorderRadius"
+        );
+
+
+    const elementGap =
+        document.getElementById(
+            "htmlElementGap"
+        );
+
+
+    if (marginTop) {
+
+        selectedElement.style.marginTop =
+            `${marginTop.value || 0}px`;
+
+    }
+
+
+    if (marginRight) {
+
+        selectedElement.style.marginRight =
+            `${marginRight.value || 0}px`;
+
+    }
+
+
+    if (marginBottom) {
+
+        selectedElement.style.marginBottom =
+            `${marginBottom.value || 0}px`;
+
+    }
+
+
+    if (marginLeft) {
+
+        selectedElement.style.marginLeft =
+            `${marginLeft.value || 0}px`;
+
+    }
+
+
+    if (paddingTop) {
+
+        selectedElement.style.paddingTop =
+            `${paddingTop.value || 0}px`;
+
+    }
+
+
+    if (paddingRight) {
+
+        selectedElement.style.paddingRight =
+            `${paddingRight.value || 0}px`;
+
+    }
+
+
+    if (paddingBottom) {
+
+        selectedElement.style.paddingBottom =
+            `${paddingBottom.value || 0}px`;
+
+    }
+
+
+    if (paddingLeft) {
+
+        selectedElement.style.paddingLeft =
+            `${paddingLeft.value || 0}px`;
+
+    }
+
+
+    if (borderWidth) {
+
+        selectedElement.style.borderWidth =
+            `${borderWidth.value || 0}px`;
+
+    }
+
+
+    if (borderStyle) {
+
+        selectedElement.style.borderStyle =
+            borderStyle.value;
+
+    }
+
+
+    if (borderColor) {
+
+        selectedElement.style.borderColor =
+            borderColor.value;
+
+    }
+
+
+    if (borderRadius) {
+
+        selectedElement.style.borderRadius =
+            `${borderRadius.value || 0}px`;
+
+    }
+
+
+    /*
+     * Gap works only for flex/grid containers.
+     */
+
+    if (
+        elementGap &&
+        (
+            selectedElement.style.display === "flex" ||
+            selectedElement.style.display === "grid"
+        )
+    ) {
+
+        selectedElement.style.gap =
+            `${elementGap.value || 0}px`;
+
+    }
+
+
+    window.refreshGeneratedHtmlCss();
+
+}
+
+[
+    "htmlMarginTop",
+    "htmlMarginRight",
+    "htmlMarginBottom",
+    "htmlMarginLeft",
+
+    "htmlPaddingTop",
+    "htmlPaddingRight",
+    "htmlPaddingBottom",
+    "htmlPaddingLeft",
+
+    "htmlBorderWidth",
+    "htmlBorderStyle",
+    "htmlBorderColor",
+    "htmlBorderRadius",
+
+    "htmlElementGap"
+]
+.forEach(
+    function (controlId) {
+
+        const control =
+            document.getElementById(
+                controlId
+            );
+
+
+        if (!control) {
+
+            return;
+
+        }
+
+
+        control.addEventListener(
+            "input",
+            applySpacingAndBorderStyle
+        );
+
+
+        control.addEventListener(
+            "change",
+            applySpacingAndBorderStyle
+        );
+
+    }
+);
+
+document
+    .getElementById(
+        "htmlBorderStyle"
+    )
+    ?.addEventListener(
+        "change",
+        applySelectedElementBorder
+    );
+
+
+document
+    .getElementById(
+        "htmlBorderWidth"
+    )
+    ?.addEventListener(
+        "input",
+        applySelectedElementBorder
+    );
+
+
+document
+    .getElementById(
+        "htmlBorderColor"
+    )
+    ?.addEventListener(
+        "input",
+        applySelectedElementBorder
+    );
+function applySelectedElementSpacing() {
+
+    const element =
+        window.selectedHtmlElement;
+
+
+    if (!element) {
+
+        return;
+
+    }
+
+
+    const marginTop =
+        document.getElementById(
+            "htmlMarginTop"
+        )?.value || 0;
+
+
+    const marginRight =
+        document.getElementById(
+            "htmlMarginRight"
+        )?.value || 0;
+
+
+    const marginBottom =
+        document.getElementById(
+            "htmlMarginBottom"
+        )?.value || 0;
+
+
+    const marginLeft =
+        document.getElementById(
+            "htmlMarginLeft"
+        )?.value || 0;
+
+
+    element.style.marginTop =
+        marginTop + "px";
+
+
+    element.style.marginRight =
+        marginRight + "px";
+
+
+    element.style.marginBottom =
+        marginBottom + "px";
+
+
+    element.style.marginLeft =
+        marginLeft + "px";
+
+
+    if (
+        typeof window.updateGeneratedCss ===
+        "function"
+    ) {
+
+        window.updateGeneratedCss();
+
+    }
+
+}
+
+[
+    "htmlMarginTop",
+    "htmlMarginRight",
+    "htmlMarginBottom",
+    "htmlMarginLeft"
+]
+.forEach(
+    function (id) {
+
+        document
+            .getElementById(id)
+            ?.addEventListener(
+                "input",
+                applySelectedElementSpacing
+            );
+
+    }
+);
+
+function applySelectedElementPadding() {
+
+    const element =
+        getSelectedElementOrWarn();
+
+        const target =
+    getVisualElementContentTarget(
+       element
+    );
+
+    if (!element) {
+
+        return;
+
+    }
+
+
+    const top =
+        document.getElementById(
+            "htmlPaddingTop"
+        )?.value;
+
+
+    const right =
+        document.getElementById(
+            "htmlPaddingRight"
+        )?.value;
+
+
+    const bottom =
+        document.getElementById(
+            "htmlPaddingBottom"
+        )?.value;
+
+
+    const left =
+        document.getElementById(
+            "htmlPaddingLeft"
+        )?.value;
+
+
+    if (top !== "") {
+
+        element.style.paddingTop =
+            top + "px";
+
+    }
+
+
+    if (right !== "") {
+
+        element.style.paddingRight =
+            right + "px";
+
+    }
+
+
+    if (bottom !== "") {
+
+        element.style.paddingBottom =
+            bottom + "px";
+
+    }
+
+
+    if (left !== "") {
+
+        element.style.paddingLeft =
+            left + "px";
+
+    }
+
+
+    window.updateGeneratedCss();
+
+}
+
+[
+    "htmlPaddingTop",
+    "htmlPaddingRight",
+    "htmlPaddingBottom",
+    "htmlPaddingLeft"
+]
+.forEach(
+    function (id) {
+
+        document
+            .getElementById(id)
+            ?.addEventListener(
+                "input",
+                applySelectedElementPadding
+            );
+
+    }
+);
+
+function applySelectedElementCommonMargin() {
+
+    const value =
+        document.getElementById(
+            "htmlCommonMargin"
+        )?.value;
+
+
+    if (
+        value === undefined ||
+        value === null ||
+        value === ""
+    ) {
+
+        return;
+
+    }
+
+
+    window.applyStyleToSelectedElement(
+        "margin",
+        value + "px"
+    );
+
+}
+
+
+function applySelectedElementBorder() {
+
+    const element =
+        getSelectedElementOrWarn();
+
+    const target =
+    getVisualElementContentTarget(
+        element
+    );
+    if (!element) {
+        return;
+    }
+
+
+    const style =
+        document.getElementById(
+            "htmlBorderStyle"
+        )?.value || "solid";
+
+
+    const width =
+        document.getElementById(
+            "htmlBorderWidth"
+        )?.value || "0";
+
+
+    const color =
+        document.getElementById(
+            "htmlBorderColor"
+        )?.value || "#000000";
+
+
+    if (
+        width === "0" ||
+        style === "none"
+    ) {
+
+        element.style.border =
+            "none";
+
+    } else {
+
+        element.style.border =
+            width +
+            "px " +
+            style +
+            " " +
+            color;
+
+    }
+
+
+    if (
+        typeof window.updateGeneratedCss ===
+        "function"
+    ) {
+
+        window.updateGeneratedCss();
+
+    }
+
+}
+
+[
+    "htmlBorderWidth",
+    "htmlBorderRadius",
+    "htmlBorderStyle",
+    "htmlBorderColor"
+]
+.forEach(
+    function (id) {
+
+        const control =
+            document.getElementById(id);
+
+
+        if (!control) {
+
+            return;
+
+        }
+
+
+        control.addEventListener(
+            "input",
+            applySelectedElementBorder
+        );
+
+
+        control.addEventListener(
+            "change",
+            applySelectedElementBorder
+        );
+
+    }
+);
+
+document
+    .getElementById(
+        "htmlBorderRadius"
+    )
+    ?.addEventListener(
+        "input",
+        function () {
+
+            window.applyStyleToSelectedElement(
+                "border-radius",
+                this.value + "px"
+            );
+
+        }
+    );
+
+    
+    document
+    .getElementById(
+        "htmlElementGap"
+    )
+    ?.addEventListener(
+        "input",
+        function () {
+
+            const element =
+                window.getSelectedBuilderElement();
+
+
+            if (!element) {
+
+                return;
+
+            }
+
+
+            const computedDisplay =
+                window.getComputedStyle(
+                    element
+                ).display;
+
+
+            if (
+                computedDisplay !== "flex" &&
+                computedDisplay !== "grid"
+            ) {
+
+                /*
+                 * Automatically make it flex
+                 * if it is a layout container.
+                 */
+
+                if (
+                    [
+                        "section",
+                        "container",
+                        "div",
+                        "header",
+                        "footer"
+                    ].includes(
+                        element.dataset.htmlType
+                    )
+                ) {
+
+                    element.style.display =
+                        "flex";
+
+
+                    element.style.flexWrap =
+                        "wrap";
+
+                } else {
+
+                    console.warn(
+                        "Gap works on flex/grid containers."
+                    );
+
+                    return;
+
+                }
+
+            }
+
+
+            element.style.gap =
+                this.value + "px";
+
+
+            if (
+                typeof window.updateGeneratedCss ===
+                "function"
+            ) {
+
+                window.updateGeneratedCss();
+
+            }
+
+        }
+    );
+
+//     document.addEventListener(
+//     "change",
+//     function (event) {
+
+//         if (
+//             event.target.id !==
+//             "htmlElementAnimation"
+//         ) {
+
+//             return;
+
+//         }
+
+
+//         const selectedElement =
+//             window.selectedHtmlElement;
+
+
+//         if (!selectedElement) {
+
+//             return;
+
+//         }
+
+
+//         const animation =
+//             event.target.value;
+
+
+//         /*
+//          * Remove previous animation classes.
+//          */
+
+//         selectedElement.classList.remove(
+
+//             "html-animation-fade",
+//             "html-animation-slide-up",
+//             "html-animation-slide-left",
+//             "html-animation-slide-right",
+//             "html-animation-zoom",
+//             "html-animation-pulse",
+//             "html-animation-bounce",
+//             "html-animation-shake"
+
+//         );
+
+
+//         if (animation) {
+
+//             selectedElement.classList.add(
+
+//                 "html-animation-" +
+//                 animation
+
+//             );
+
+//         }
+
+
+//         updateGeneratedCss();
+
+//     }
+// );
+
+
+window.populateSelectedElementStyleControls =
+function (element) {
+
+    if (!element) {
+
+        return;
+
+    }
+
+
+    window.selectedHtmlElement =
+        element;
+
+
+    const computedStyle =
+        window.getComputedStyle(
+            element
+        );
+
+
+    const setValue =
+        function (
+            id,
+            value
+        ) {
+
+            const control =
+                document.getElementById(
+                    id
+                );
+
+
+            if (control) {
+
+                control.value =
+                    value;
+
+            }
+
+        };
+
+
+    setValue(
+        "htmlMarginTop",
+        parseInt(computedStyle.marginTop) || 0
+    );
+
+
+    setValue(
+        "htmlMarginRight",
+        parseInt(computedStyle.marginRight) || 0
+    );
+
+
+    setValue(
+        "htmlMarginBottom",
+        parseInt(computedStyle.marginBottom) || 0
+    );
+
+
+    setValue(
+        "htmlMarginLeft",
+        parseInt(computedStyle.marginLeft) || 0
+    );
+
+
+    setValue(
+        "htmlPaddingTop",
+        parseInt(computedStyle.paddingTop) || 0
+    );
+
+
+    setValue(
+        "htmlPaddingRight",
+        parseInt(computedStyle.paddingRight) || 0
+    );
+
+
+    setValue(
+        "htmlPaddingBottom",
+        parseInt(computedStyle.paddingBottom) || 0
+    );
+
+
+    setValue(
+        "htmlPaddingLeft",
+        parseInt(computedStyle.paddingLeft) || 0
+    );
+
+
+    setValue(
+        "htmlBorderWidth",
+        parseInt(computedStyle.borderTopWidth) || 0
+    );
+
+
+    setValue(
+        "htmlBorderStyle",
+        computedStyle.borderStyle || "solid"
+    );
+
+
+    setValue(
+        "htmlBorderColor",
+        element.style.borderColor ||
+        "#000000"
+    );
+
+
+    setValue(
+        "htmlBorderRadius",
+        parseInt(computedStyle.borderRadius) || 0
+    );
+
+
+    const animationSelect =
+        document.getElementById(
+            "htmlElementAnimation"
+        );
+
+
+    if (animationSelect) {
+
+        animationSelect.value =
+            element.dataset.animation || "";
+
+    }
+
+};
+
+window.refreshGeneratedHtmlCss =
+function () {
+
+    if (
+        typeof window.updateGeneratedCss ===
+        "function"
+    ) {
+
+        window.updateGeneratedCss();
+
+    }
+
+};
+
+// function getCurrentSelectedHtmlElement() {
+
+//     return (
+//         window.selectedHtmlElement ||
+//         null
+//     );
+
+// }
+
+
+function refreshGeneratedCss() {
+
+    if (
+        typeof window.updateGeneratedCss ===
+        "function"
+    ) {
+
+        window.updateGeneratedCss();
+
+        return;
+
+    }
+
+
+    if (
+        typeof updateGeneratedCss ===
+        "function"
+    ) {
+
+        updateGeneratedCss();
+
+    }
+
+}
+
+
+function applySelectedElementCommonPadding() {
+
+    const element =
+        getSelectedElementOrWarn();
+
+     const target =
+    getVisualElementContentTarget(
+      element
+    );
+    if (!element) {
+        return;
+    }
+
+
+    const input =
+        document.getElementById(
+            "htmlElementPadding"
+        );
+
+
+    if (!input) {
+        return;
+    }
+
+
+    const value =
+        parseInt(
+            input.value,
+            10
+        );
+
+
+    if (
+        Number.isNaN(value)
+    ) {
+        return;
+    }
+
+
+    element.style.padding =
+        value + "px";
+
+
+    if (
+        typeof window.updateGeneratedCss ===
+        "function"
+    ) {
+
+        window.updateGeneratedCss();
+
+    }
+
+}
+
+document
+    .getElementById(
+        "htmlElementPadding"
+    )
+    ?.addEventListener(
+        "input",
+       applySelectedElementCommonPadding
+    );
+
+    function applySelectedElementMargin() {
+
+    const element =
+        getSelectedElementOrWarn();
+
+    const target =
+    getVisualElementContentTarget(
+        element
+    );
+    if (!element) {
+        return;
+    }
+
+
+    const top =
+        Number(
+            document.getElementById(
+                "htmlMarginTop"
+            )?.value || 0
+        );
+
+
+    const right =
+        Number(
+            document.getElementById(
+                "htmlMarginRight"
+            )?.value || 0
+        );
+
+
+    const bottom =
+        Number(
+            document.getElementById(
+                "htmlMarginBottom"
+            )?.value || 0
+        );
+
+
+    const left =
+        Number(
+            document.getElementById(
+                "htmlMarginLeft"
+            )?.value || 0
+        );
+
+
+    element.style.marginTop =
+        top + "px";
+
+
+    element.style.marginRight =
+        right + "px";
+
+
+    element.style.marginBottom =
+        bottom + "px";
+
+
+    element.style.marginLeft =
+        left + "px";
+
+
+   refreshGeneratedCss();
+      window.updateGeneratedCss();
+}
+
+[
+    "htmlMarginTop",
+    "htmlMarginRight",
+    "htmlMarginBottom",
+    "htmlMarginLeft"
+]
+.forEach(
+    function (id) {
+
+        const input =
+            document.getElementById(
+                id
+            );
+
+
+        if (!input) {
+            return;
+        }
+
+
+        input.addEventListener(
+            "input",
+            applySelectedElementMargin
+        );
+
+    }
+);
+
+// document
+//     .getElementById(
+//         "htmlTextColor"
+//     )
+//     ?.addEventListener(
+//         "input",
+//         function () {
+
+//             const selectedElement =
+//                 getSelectedElementOrWarn();
+
+
+//             if (!selectedElement) {
+//                 return;
+//             }
+
+
+//             const target =
+//                 getVisualElementContentTarget(
+//                     selectedElement
+//                 );
+
+
+//             if (!target) {
+//                 return;
+//             }
+
+
+//             target.style.color =
+//                 this.value;
+
+
+//             /*
+//              * Store for export.
+//              */
+
+//             target.dataset.textColor =
+//                 this.value;
+
+
+//             console.log(
+//                 "Text color applied:",
+//                 this.value,
+//                 target
+//             );
+
+
+//             if (
+//                 typeof window.updateGeneratedCss ===
+//                 "function"
+//             ) {
+
+//                 window.updateGeneratedCss();
+
+//             }
+
+
+//             if (
+//                 typeof window.refreshGeneratedHtmlCss ===
+//                 "function"
+//             ) {
+
+//                 window.refreshGeneratedHtmlCss();
+
+//             }
+
+//         }
+//     );
+
+//   document
+//     .getElementById(
+//         "htmlBackgroundColor"
+//     )
+//     ?.addEventListener(
+//         "input",
+//         function () {
+
+//             const element =
+//                 getSelectedElementOrWarn();
+            
+//                 const target =
+//     getVisualElementContentTarget(
+//         element
+//     );
+
+//             if (!target) {
+
+//                 return;
+
+//             }
+
+
+//             target.style.backgroundColor =
+//                 this.value;
+
+//                target.dataset.backgroundColor =
+//                 this.value;
+
+
+//             console.log(
+//                 "Background applied:",
+//                 this.value,
+//                 target
+//             );
+//             window.updateGeneratedCss();
+
+//               if (
+//                 typeof window.refreshGeneratedHtmlCss ===
+//                 "function"
+//             ) {
+
+//                 window.refreshGeneratedHtmlCss();
+
+//             }
+//         }
+//     );
+
+// document
+//     .getElementById(
+//         "htmlFontSize"
+//     )
+//     ?.addEventListener(
+//         "change",
+//         function () {
+
+//             const element =
+//                 getSelectedElementOrWarn();
+
+//              const target =
+//     getVisualElementContentTarget(
+//         element
+//     );
+//             if (!target) {
+//                 return;
+//             }
+
+
+//             if (
+//                 this.value
+//             ) {
+
+//                 target.style.fontSize =
+//                     this.value;
+
+//             } else {
+
+//                 target.style.removeProperty(
+//                     "font-size"
+//                 );
+
+//             }
+
+//              target.dataset.fontSize =
+//                 this.value;
+
+
+//             console.log(
+//                 "Font size applied:",
+//                 this.value,
+//                 target
+//             );
+
+
+//             if (
+//                 typeof window.updateGeneratedCss ===
+//                 "function"
+//             ) {
+
+//                 window.updateGeneratedCss();
+
+//             }
+
+//               if (
+//                 typeof window.refreshGeneratedHtmlCss ===
+//                 "function"
+//             ) {
+
+//                 window.refreshGeneratedHtmlCss();
+
+//             }
+//         }
+//     );
+
+// document
+//     .getElementById(
+//         "htmlFontFamily"
+//     )
+//     ?.addEventListener(
+//         "change",
+//         function () {
+
+//             const element =
+//                 getSelectedElementOrWarn();
+            
+//                 const target =
+//     getVisualElementContentTarget(
+//        element
+//     );
+
+//             if (!target) {
+//                 return;
+//             }
+
+
+//             if (
+//                 this.value
+//             ) {
+
+//                 target.style.fontFamily =
+//                     this.value;
+
+//             } else {
+
+//                 target.style.removeProperty(
+//                     "font-family"
+//                 );
+
+//             }
+
+//  target.dataset.fontFamily =
+//                 this.value;
+
+
+//             console.log(
+//                 "Font family applied:",
+//                 this.value,
+//                 target
+//             );
+
+//             if (
+//                 typeof window.updateGeneratedCss ===
+//                 "function"
+//             ) {
+
+//                 window.updateGeneratedCss();
+
+//             }
+
+//               if (
+//                 typeof window.refreshGeneratedHtmlCss ===
+//                 "function"
+//             ) {
+
+//                 window.refreshGeneratedHtmlCss();
+
+//             }
+
+//         }
+//     );
+
+document.addEventListener(
+    "input",
+    function (event) {
+
+        const controlId =
+            event.target.id;
+
+
+        if (
+            controlId !== "htmlTextColor" &&
+            controlId !== "htmlBackgroundColor"
+        ) {
+
+            return;
+
+        }
+
+
+      
+         const color =
+    event.target.value;
+
+            /*
+             * FIRST:
+             * Try applying color only
+             * to highlighted text.
+             */
+
+            /*
+         * FIRST:
+         * Try applying style only
+         * to highlighted text.
+         */
+
+        const selectedTextStyled =
+            applyStyleToSelectedText(
+                controlId === "htmlTextColor"
+                    ? "color"
+                    : "backgroundColor",
+
+                color
+            );
+
+
+        if (
+            selectedTextStyled
+        ) {
+
+            console.log(
+                "Color applied to selected text:",
+                color
+            );
+
+
+            if (
+                typeof window.updateGeneratedCss ===
+                "function"
+            ) {
+
+                window.updateGeneratedCss();
+
+            }
+
+
+            if (
+                typeof window.refreshGeneratedHtmlCss ===
+                "function"
+            ) {
+
+                window.refreshGeneratedHtmlCss();
+
+            }
+
+
+            return;
+
+        }
+
+ /*
+             * SECOND:
+             * No text selected.
+             * Apply to whole element.
+             */
+
+              const selectedElement =
+            window.getSelectedBuilderElement();
+
+
+        if (!selectedElement) {
+
+            console.warn(
+                "No selected element."
+            );
+
+            return;
+
+        }
+
+        const target =
+            getVisualElementContentTarget(
+                selectedElement
+            );
+
+
+        if (!target) {
+
+            console.warn(
+                "No visual content target."
+            );
+
+            return;
+
+        }
+
+
+        /*
+         * TEXT COLOR
+         */
+
+        if (
+            controlId === "htmlTextColor"
+        ) {
+
+            target.style.color =
+                event.target.value;
+
+
+            target.dataset.textColor =
+                event.target.value;
+
+
+            console.log(
+                "Text color applied:",
+                event.target.value,
+                target
+            );
+
+        }
+
+
+        /*
+         * BACKGROUND COLOR
+         */
+
+        if (
+            controlId === "htmlBackgroundColor"
+        ) {
+
+            target.style.backgroundColor =
+                event.target.value;
+
+
+            target.dataset.backgroundColor =
+                event.target.value;
+
+
+            console.log(
+                "Background color applied:",
+                event.target.value,
+                target
+            );
+
+        }
+
+
+        if (
+            typeof window.updateGeneratedCss ===
+            "function"
+        ) {
+
+            window.updateGeneratedCss();
+
+        }
+
+
+        if (
+            typeof window.refreshGeneratedHtmlCss ===
+            "function"
+        ) {
+
+            window.refreshGeneratedHtmlCss();
+
+        }
+
+    }
+);
+
+document.addEventListener(
+    "change",
+    function (event) {
+
+        const controlId =
+            event.target.id;
+
+
+        if (
+            controlId !== "htmlFontSize" &&
+            controlId !== "htmlFontFamily"
+        ) {
+
+            return;
+
+        }
+
+ 
+        const fontSize =
+               event.target.value;
+
+            if (
+                !fontSize
+            ) {
+
+                return;
+
+            }
+
+
+            /*
+             * Selected text first.
+             */
+
+            if (
+                applyStyleToSelectedText(
+                    "font-size",
+                    fontSize
+                )
+            ) {
+
+                if (
+                    typeof window.updateGeneratedCss ===
+                    "function"
+                ) {
+
+                    window.updateGeneratedCss();
+
+                }
+
+
+                return;
+
+            }
+
+             const fontFamily =
+               event.target.value;
+
+            if (
+                !fontFamily
+            ) {
+
+                return;
+
+            }
+
+
+            /*
+             * Selected text.
+             */
+
+            if (
+                applyStyleToSelectedText(
+                    "font-family",
+                    fontFamily
+                )
+            ) {
+
+                if (
+                    typeof window.updateGeneratedCss ===
+                    "function"
+                ) {
+
+                    window.updateGeneratedCss();
+
+                }
+
+
+                return;
+
+            }
+
+
+            /*
+             * Whole element.
+             */
+
+            /*
+             * Whole element fallback.
+             */
+
+        const selectedElement =
+            window.getSelectedBuilderElement();
+
+
+        if (!selectedElement) {
+
+            console.warn(
+                "No selected element."
+            );
+
+            return;
+
+        }
+
+
+        const target =
+            getVisualElementContentTarget(
+                selectedElement
+            );
+
+
+        if (!target) {
+
+            return;
+
+        }
+
+
+        /*
+         * FONT SIZE
+         */
+
+        if (
+            controlId === "htmlFontSize"
+        ) {
+
+            if (
+                event.target.value
+            ) {
+
+                target.style.fontSize =
+                    event.target.value;
+
+            } else {
+
+                target.style.removeProperty(
+                    "font-size"
+                );
+
+            }
+
+
+            target.dataset.fontSize =
+                event.target.value;
+
+
+            console.log(
+                "Font size applied:",
+                event.target.value,
+                target
+            );
+
+        }
+
+
+        /*
+         * FONT FAMILY
+         */
+
+        if (
+            controlId === "htmlFontFamily"
+        ) {
+
+            if (
+                event.target.value
+            ) {
+
+                target.style.fontFamily =
+                    event.target.value;
+
+            } else {
+
+                target.style.removeProperty(
+                    "font-family"
+                );
+
+            }
+
+
+            target.dataset.fontFamily =
+                event.target.value;
+
+
+            console.log(
+                "Font family applied:",
+                event.target.value,
+                target
+            );
+
+        }
+
+
+        if (
+            typeof window.updateGeneratedCss ===
+            "function"
+        ) {
+
+            window.updateGeneratedCss();
+
+        }
+
+
+        if (
+            typeof window.refreshGeneratedHtmlCss ===
+            "function"
+        ) {
+
+            window.refreshGeneratedHtmlCss();
+
+        }
+
+    }
+);
+    /* =========================================================
+   GET CURRENT ELEMENT SAFELY
+========================================================= */
+
+window.getActiveHtmlBuilderElement =
+function () {
+
+    const element =
+        window.selectedHtmlElement;
+
+
+    if (
+        !element ||
+        !document.body.contains(element)
+    ) {
+
+        console.warn(
+            "No active builder element found."
+        );
+
+        return null;
+
+    }
+
+
+    return element;
+
+};
+
+const selectedElement =
+    window.getActiveHtmlBuilderElement();
+function injectVisualHtmlBuilderStyles() {
+
+    if (
+        document.getElementById(
+            "visual-html-builder-layout-styles"
+        )
+    ) {
+        return;
+    }
+
+
+    const style =
+        document.createElement(
+            "style"
+        );
+
+
+    style.id =
+        "visual-html-builder-layout-styles";
+
+
+    style.textContent = `
+
+/* ==========================================
+   VISUAL HTML BUILDER LAYOUT
+========================================== */
+
+
+/* MAIN BUILDER */
+
+#visualHtmlCssBuilder {
+    width: 100% !important;
+    max-width: 100% !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    box-sizing: border-box !important;
+}
+
+
+/* SELECT ELEMENT PANEL */
+
+#htmlElementStylePanel {
+    width: calc(100% - 20px) !important;
+    max-width: none !important;
+
+    min-height: 0 !important;
+    height: auto !important;
+
+    max-height: 120px !important;
+
+    margin: 10px !important;
+
+    padding: 12px 16px !important;
+
+    box-sizing: border-box !important;
+
+    overflow: hidden !important;
+
+    background: #ffffff !important;
+
+    border: 1px solid #d8e0ea !important;
+
+    border-radius: 10px !important;
+
+    box-shadow:
+        0 2px 8px rgba(0,0,0,0.05) !important;
+}
+
+
+/* SELECT ELEMENT CONTENT */
+
+#htmlStylePanelContent {
+    min-height: 0 !important;
+
+    height: auto !important;
+
+    max-height: 70px !important;
+
+    padding: 0 !important;
+
+    margin: 0 !important;
+}
+
+
+#htmlStylePanelContent h3 {
+    margin: 0 0 5px 0 !important;
+
+    font-size: 16px !important;
+
+    line-height: 1.3 !important;
+
+    color: #1e293b !important;
+}
+
+
+#htmlStylePanelContent p {
+    margin: 0 !important;
+
+    font-size: 13px !important;
+
+    color: #64748b !important;
+
+    line-height: 1.4 !important;
+}
+
+
+/* BUTTON ACTION PANEL */
+
+.html-button-action-panel {
+
+    display: flex !important;
+
+    align-items: center !important;
+
+    gap: 10px !important;
+
+    flex-wrap: wrap !important;
+
+    margin-top: 8px !important;
+
+    padding-top: 8px !important;
+
+    border-top:
+        1px solid #e2e8f0 !important;
+}
+
+
+.html-button-action-panel label {
+
+    font-size: 13px !important;
+
+    font-weight: 600 !important;
+
+    color: #334155 !important;
+}
+
+
+#htmlButtonActionType {
+
+    height: 36px !important;
+
+    min-width: 160px !important;
+
+    padding: 0 10px !important;
+
+    border:
+        1px solid #cbd5e1 !important;
+
+    border-radius: 6px !important;
+}
+
+
+#htmlButtonActionValue {
+
+    height: 36px !important;
+
+    min-width: 240px !important;
+
+    flex: 1 !important;
+
+    padding: 0 12px !important;
+
+    border:
+        1px solid #cbd5e1 !important;
+
+    border-radius: 6px !important;
+}
+
+
+/* DESIGN PANEL HEADING */
+
+.html-design-panel-heading {
+
+    width: 100% !important;
+
+    max-width: none !important;
+
+    margin: 18px 0 12px 0 !important;
+
+    padding: 14px 18px !important;
+
+    box-sizing: border-box !important;
+
+    border:
+        1px solid #dbeafe !important;
+
+    border-radius: 10px !important;
+
+    background:
+        linear-gradient(
+            135deg,
+            #f8fbff,
+            #eef6ff
+        ) !important;
+}
+
+
+.html-design-panel-heading h2 {
+
+    margin: 0 !important;
+
+    font-size: 21px !important;
+
+    color: #1e293b !important;
+}
+
+
+.html-design-panel-heading p {
+
+    margin: 5px 0 0 0 !important;
+
+    font-size: 13px !important;
+
+    color: #64748b !important;
+}
+
+
+/* WORKSPACE */
+
+.html-builder-workspace {
+
+    display: block !important;
+
+    width: 100% !important;
+
+    max-width: 100% !important;
+
+    margin: 0 !important;
+
+    padding: 0 !important;
+
+    box-sizing: border-box !important;
+
+    grid-template-columns: none !important;
+}
+
+
+/* CANVAS WRAPPER */
+
+.html-builder-canvas-wrapper {
+
+    width: 100% !important;
+
+    max-width: 100% !important;
+
+    margin: 0 !important;
+
+    padding: 0 !important;
+
+    box-sizing: border-box !important;
+}
+
+
+/* ACTUAL DESIGN PANEL */
+
+#htmlDesignCanvas {
+
+    display: block !important;
+
+    width: 100% !important;
+
+    max-width: 100% !important;
+
+    min-width: 100% !important;
+
+    min-height: 500px !important;
+
+    height: auto !important;
+
+    margin: 0 !important;
+
+    padding: 25px !important;
+
+    box-sizing: border-box !important;
+
+    background: #ffffff !important;
+
+    border:
+        1px dashed #b8c6d8 !important;
+
+    border-radius: 12px !important;
+
+    overflow: visible !important;
+}
+
+
+/* BOTTOM ACTION PANEL */
+
+.html-builder-bottom-actions {
+
+    display: flex !important;
+
+    align-items: center !important;
+
+    justify-content: flex-end !important;
+
+    gap: 15px !important;
+
+    width: 100% !important;
+
+    margin: 18px 0 20px 0 !important;
+
+    padding: 15px 20px !important;
+
+    box-sizing: border-box !important;
+
+    background: #f8fafc !important;
+
+    border:
+        1px solid #dbe2ea !important;
+
+    border-radius: 12px !important;
+}
+
+
+/* PREVIEW BUTTON */
+
+#previewHtmlDesignBtn {
+
+    min-width: 180px !important;
+
+    min-height: 48px !important;
+
+    padding: 12px 25px !important;
+
+    border: none !important;
+
+    border-radius: 9px !important;
+
+    background:
+        linear-gradient(
+            135deg,
+            #475569,
+            #334155
+        ) !important;
+
+    color: white !important;
+
+    font-size: 15px !important;
+
+    font-weight: 600 !important;
+
+    cursor: pointer !important;
+
+    box-shadow:
+        0 5px 12px rgba(51,65,85,0.22) !important;
+}
+
+
+/* DOWNLOAD BUTTON */
+
+#downloadVisualHtmlBtn {
+
+    min-width: 240px !important;
+
+    min-height: 48px !important;
+
+    padding: 12px 28px !important;
+
+    border: none !important;
+
+    border-radius: 9px !important;
+
+    background:
+        linear-gradient(
+            135deg,
+            #2563eb,
+            #1d4ed8
+        ) !important;
+
+    color: white !important;
+
+    font-size: 15px !important;
+
+    font-weight: 600 !important;
+
+    cursor: pointer !important;
+
+    box-shadow:
+        0 5px 14px rgba(37,99,235,0.25) !important;
+}
+
+
+/* HOVER */
+
+#previewHtmlDesignBtn:hover,
+#downloadVisualHtmlBtn:hover {
+
+    transform:
+        translateY(-2px) !important;
+
+    filter:
+        brightness(1.05) !important;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+    .html-builder-bottom-actions {
+
+        flex-direction: column !important;
+
+    }
+
+
+    #previewHtmlDesignBtn,
+    #downloadVisualHtmlBtn {
+
+        width: 100% !important;
+
+    }
+
+}
+
+/* =========================================
+   HTML VISUAL BUILDER - COMMON PAGE ALIGNMENT
+========================================= */
+
+#htmlVisualBuilder,
+.visual-html-css-builder,
+.html-visual-builder,
+#visualHtmlCssBuilder,
+[data-generator="html"] {
+
+    margin-left: 25px !important;
+    margin-right: 25px !important;
+
+    width: auto !important;
+
+    box-sizing: border-box !important;
+
+}
+
+
+/* =========================================
+   HTML BUILDER INTERNAL SECTIONS
+========================================= */
+
+#htmlElementStylePanel,
+.html-design-panel-heading,
+.html-builder-workspace,
+.html-builder-bottom-actions {
+
+    width: 100% !important;
+
+    box-sizing: border-box !important;
+
+}
+
+
+/* =========================================
+   DESIGN PANEL
+========================================= */
+
+.html-design-panel-heading {
+
+    margin-top: 18px !important;
+    margin-bottom: 12px !important;
+
+    padding: 0 !important;
+
+}
+
+
+/* =========================================
+   CANVAS WRAPPER
+========================================= */
+
+.html-builder-workspace {
+
+    margin: 0 !important;
+
+    padding: 0 !important;
+
+}
+
+
+/* =========================================
+   DESIGN CANVAS
+========================================= */
+
+.html-builder-canvas-wrapper {
+
+    width: 100% !important;
+
+    box-sizing: border-box !important;
+
+}
+
+
+.html-design-canvas {
+
+    width: 100% !important;
+
+    box-sizing: border-box !important;
+
+}
+
+
+/* =========================================
+   BOTTOM ACTION SECTION
+========================================= */
+
+.html-builder-bottom-actions {
+
+    margin-top: 18px !important;
+
+    margin-bottom: 24px !important;
+
+    padding: 0 !important;
+
+}
+
+/* =====================================
+   SELECT PANEL + ACTION BUTTONS ROW
+===================================== */
+
+#visualHtmlCssBuilder
+.html-builder-control-row {
+
+    width: 100%;
+
+    display: flex;
+
+    align-items: stretch;
+
+    gap: 20px;
+
+    margin: 20px 0 24px;
+
+}
+
+
+/* =====================================
+   LEFT SELECT ELEMENT PANEL
+===================================== */
+
+#visualHtmlCssBuilder
+.html-element-style-panel {
+
+    flex: 1 1 65%;
+
+    min-width: 0;
+
+    min-height: 180px;
+
+    padding: 18px 20px;
+
+    border: 1px solid #dbe3ef;
+
+    border-radius: 14px;
+
+    background: #ffffff;
+
+    box-sizing: border-box;
+
+    box-shadow:
+        0 6px 20px
+        rgba(15, 23, 42, 0.06);
+
+}
+
+
+#visualHtmlCssBuilder
+.html-style-panel-empty {
+
+    min-height: 110px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+}
+
+
+#visualHtmlCssBuilder
+.html-style-panel-empty h3 {
+
+    margin: 0 0 8px;
+
+    font-size: 18px;
+
+    color: #1e293b;
+
+}
+
+
+#visualHtmlCssBuilder
+.html-style-panel-empty p {
+
+    margin: 0;
+
+    color: #64748b;
+
+    line-height: 1.5;
+
+}
+
+
+/* =====================================
+   BUTTON ACTION PANEL
+===================================== */
+
+#visualHtmlCssBuilder
+.html-button-action-panel {
+
+    margin-top: 12px;
+
+    display: flex;
+
+    gap: 10px;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+}
+
+
+#visualHtmlCssBuilder
+.html-button-action-panel label {
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    color: #334155;
+
+}
+
+
+#visualHtmlCssBuilder
+.html-button-action-panel select,
+
+#visualHtmlCssBuilder
+.html-button-action-panel input {
+
+    min-height: 38px;
+
+    padding: 8px 12px;
+
+    border: 1px solid #cbd5e1;
+
+    border-radius: 8px;
+
+    box-sizing: border-box;
+
+}
+
+
+/* =====================================
+   RIGHT PREVIEW / DOWNLOAD
+===================================== */
+
+#visualHtmlCssBuilder
+.html-builder-bottom-actions {
+
+    flex: 0 0 280px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    gap: 14px;
+
+    padding: 18px;
+
+    border-radius: 14px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #f8fafc,
+            #eef4ff
+        );
+
+    border: 1px solid #dbeafe;
+
+    box-sizing: border-box;
+
+}
+
+
+#visualHtmlCssBuilder
+.html-builder-bottom-actions button {
+
+    width: 100%;
+
+    min-height: 55px;
+
+    border: none;
+
+    border-radius: 12px;
+
+    font-size: 15px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+
+}
+
+
+#visualHtmlCssBuilder
+#previewHtmlDesignBtn {
+
+    background:
+        linear-gradient(
+            135deg,
+            #2563eb,
+            #1d4ed8
+        );
+
+    color: white;
+
+}
+
+
+#visualHtmlCssBuilder
+#downloadVisualHtmlBtn {
+
+    background:
+        linear-gradient(
+            135deg,
+            #16a34a,
+            #15803d
+        );
+
+    color: white;
+
+}
+
+
+#visualHtmlCssBuilder
+.html-builder-bottom-actions button:hover {
+
+    transform:
+        translateY(-2px);
+
+    box-shadow:
+        0 8px 20px
+        rgba(15, 23, 42, 0.15);
+
+}
+
+
+/* =====================================
+   MOBILE
+===================================== */
+
+@media (
+    max-width: 850px
+) {
+
+    #visualHtmlCssBuilder
+    .html-builder-control-row {
+
+        flex-direction: column;
+
+    }
+
+
+    #visualHtmlCssBuilder
+    .html-builder-bottom-actions {
+
+        flex: auto;
+
+        flex-direction: row;
+
+    }
+
+
+    #visualHtmlCssBuilder
+    .html-builder-bottom-actions button {
+
+        flex: 1;
+
+    }
+
+}
+
+#htmlElementStylePanel {
+
+    min-height:
+        240px !important;
+
+    height:
+        auto !important;
+
+    max-height:
+        none !important;
+
+    overflow:
+        visible !important;
+
+}
+
+
+#htmlStylePanelContent {
+
+    min-height:
+        150px !important;
+
+    height:
+        auto !important;
+
+    max-height:
+        none !important;
+
+    overflow-y:
+        auto !important;
+
+    padding:
+        16px !important;
+
+}
+
+#htmlElementStylePanel {
+
+    max-height:
+        420px !important;
+
+    overflow-y:
+        auto !important;
+
+}
+
+#htmlElementStylePanel {
+
+    min-height:
+        260px !important;
+
+    max-height:
+        500px !important;
+
+    overflow-y:
+        auto !important;
+
+}
+
+/* =========================================
+   SELECTED ELEMENT PANEL
+========================================= */
+
+#htmlElementStylePanel.html-element-style-panel {
+    width: 100% !important;
+    min-height: 220px !important;
+    max-height: 420px !important;
+
+    height: auto !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    box-sizing: border-box !important;
+
+    padding: 18px 20px !important;
+
+    border: 1px solid #d5ddea !important;
+
+    border-radius: 12px !important;
+
+    background: #ffffff !important;
+
+    box-shadow:
+        0 4px 16px rgba(0,0,0,0.06) !important;
+}
+
+
+/* Dynamic selected element content */
+
+#htmlStylePanelContent {
+    width: 100% !important;
+
+    min-height: 120px !important;
+
+    height: auto !important;
+
+    max-height: none !important;
+
+    overflow: visible !important;
+
+    box-sizing: border-box !important;
+}
+
+
+/* Empty state */
+
+#htmlStylePanelContent.html-style-panel-empty {
+    min-height: 140px !important;
+
+    display: flex !important;
+
+    flex-direction: column !important;
+
+    justify-content: center !important;
+}
+
+
+/* Heading */
+
+#htmlStylePanelContent h3 {
+    margin: 0 0 10px 0 !important;
+
+    font-size: 18px !important;
+
+    font-weight: 700 !important;
+}
+
+
+/* Paragraph */
+
+#htmlStylePanelContent p {
+    margin: 0 !important;
+
+    line-height: 1.6 !important;
+
+    color: #5f6b7a !important;
+}
+
+/* =========================================
+   SELECTED ELEMENT AREA
+========================================= */
+
+.html-builder-control-row {
+
+    width: 100% !important;
+
+    display: flex !important;
+
+    align-items: stretch !important;
+
+    gap: 15px !important;
+
+    margin-top: 14px !important;
+
+    box-sizing: border-box !important;
+
+}
+
+#htmlElementStylePanel {
+
+    width: 100% !important;
+
+    min-height: 180px !important;
+
+    height: 260px !important;
+
+    max-height: 340px !important;
+
+    overflow-y: auto !important;
+
+    overflow-x: hidden !important;
+
+    padding: 16px !important;
+
+    box-sizing: border-box !important;
+
+    border: 1px solid #d7dee8 !important;
+
+    border-radius: 10px !important;
+
+    background: #ffffff !important;
+
+}
+
+#htmlStylePanelContent {
+
+    width: 100% !important;
+
+    min-height: 100px !important;
+
+    height: auto !important;
+
+    overflow: visible !important;
+
+    padding-bottom: 20px !important;
+
+}
+
+/* =========================================
+   COMPACT VISUAL HTML BUILDER TOOLBAR
+========================================= */
+
+.html-builder-toolbar {
+
+    width: 100% !important;
+
+    display: flex !important;
+
+    flex-wrap: wrap !important;
+
+    align-items: stretch !important;
+
+    justify-content: flex-start !important;
+
+    gap: 0 !important;
+
+    padding: 10px !important;
+
+    margin: 0 !important;
+
+    box-sizing: border-box !important;
+
+    background:
+        linear-gradient(
+            180deg,
+            #ffffff,
+            #f7f9fc
+        ) !important;
+
+    border: 1px solid #d7dee8 !important;
+
+    border-radius: 10px !important;
+
+}
+
+.html-builder-toolbar
+.html-toolbar-category {
+
+    position: relative !important;
+
+    display: flex !important;
+
+    flex-wrap: wrap !important;
+
+    align-content: flex-start !important;
+
+    align-items: center !important;
+
+    gap: 5px !important;
+
+    padding: 8px 12px !important;
+
+    margin: 0 !important;
+
+    min-width: auto !important;
+
+    flex: 0 0 auto !important;
+
+    box-sizing: border-box !important;
+
+    border-right:
+        1px solid #cfd8e3 !important;
+
+}
+        .html-builder-toolbar
+.html-toolbar-category:last-child {
+
+    border-right: none !important;
+
+}
+
+.html-builder-toolbar
+.html-toolbar-category h4 {
+
+    width: 100% !important;
+
+    margin: 0 0 5px 0 !important;
+
+    padding: 0 !important;
+
+    font-size: 11px !important;
+
+    font-weight: 700 !important;
+
+    color: #334155 !important;
+
+    letter-spacing: 0.4px !important;
+
+    text-transform: uppercase !important;
+
+}
+
+.html-builder-toolbar
+.html-toolbar-category button {
+
+    height: 28px !important;
+
+    padding: 4px 9px !important;
+
+    margin: 0 !important;
+
+    border: 1px solid #cbd5e1 !important;
+
+    border-radius: 6px !important;
+
+    background: #ffffff !important;
+
+    color: #334155 !important;
+
+    font-size: 11px !important;
+
+    line-height: 1 !important;
+
+    white-space: nowrap !important;
+
+    cursor: pointer !important;
+
+    transition:
+        0.2s ease !important;
+
+}
+
+
+.html-builder-toolbar
+.html-toolbar-category button:hover {
+
+    background: #2563eb !important;
+
+    color: #ffffff !important;
+
+    border-color: #2563eb !important;
+
+}
+    .html-builder-toolbar
+.html-animation-panel select {
+
+    width: 115px !important;
+
+    height: 29px !important;
+
+    padding: 3px 6px !important;
+
+    border: 1px solid #cbd5e1 !important;
+
+    border-radius: 6px !important;
+
+    background: #ffffff !important;
+
+    color: #334155 !important;
+
+    font-size: 11px !important;
+
+}
+`;
+
+
+    document.head.appendChild(
+        style
+    );
+
+}
+function injectVisualHtmlBuilderAnimationStyles() {
+
+    if (
+        document.getElementById(
+            "htmlElementAnimation"
+        )
+    ) {
+        return;
+    }
+
+
+    const style =
+        document.createElement(
+            "style"
+        );
+
+
+    style.id =
+        "htmlElementAnimation";
+
+
+    style.textContent = `
+
+/* =========================================
+   FADE IN
+========================================= */
+
+.fade-in {
+    animation:
+        htmlFadeIn
+        0.7s ease forwards;
+}
+
+@keyframes htmlFadeIn {
+
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+
+}
+
+
+/* =========================================
+   SLIDE LEFT
+========================================= */
+
+.slide-left {
+    animation:
+        htmlSlideLeft
+        0.7s ease forwards;
+}
+
+@keyframes htmlSlideLeft {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateX(-60px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateX(0);
+
+    }
+
+}
+
+
+/* =========================================
+   SLIDE RIGHT
+========================================= */
+
+.slide-right {
+    animation:
+        htmlSlideRight
+        0.7s ease forwards;
+}
+
+@keyframes htmlSlideRight {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateX(60px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateX(0);
+
+    }
+
+}
+
+
+/* =========================================
+   SLIDE UP
+========================================= */
+
+.slide-up {
+    animation:
+        htmlSlideUp
+        0.7s ease forwards;
+}
+
+@keyframes htmlSlideUp {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateY(50px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateY(0);
+
+    }
+
+}
+
+
+/* =========================================
+   SLIDE DOWN
+========================================= */
+
+.slide-down {
+    animation:
+        htmlSlideDown
+        0.7s ease forwards;
+}
+
+@keyframes htmlSlideDown {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateY(-50px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateY(0);
+
+    }
+
+}
+
+
+/* =========================================
+   ZOOM IN
+========================================= */
+
+.zoom-in {
+    animation:
+        htmlZoomIn
+        0.6s ease forwards;
+}
+
+@keyframes htmlZoomIn {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            scale(0.6);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            scale(1);
+
+    }
+
+}
+
+
+/* =========================================
+   PULSE
+========================================= */
+
+.pulse {
+    animation:
+        htmlPulse
+        1.5s ease-in-out infinite;
+}
+
+@keyframes htmlPulse {
+
+    0% {
+        transform:
+            scale(1);
+    }
+
+    50% {
+        transform:
+            scale(1.05);
+    }
+
+    100% {
+        transform:
+            scale(1);
+    }
+
+}
+
+
+/* =========================================
+   BOUNCE
+========================================= */
+
+.bounce {
+    animation:
+        htmlBounce
+        1s ease infinite;
+}
+
+@keyframes htmlBounce {
+
+    0%,
+    100% {
+
+        transform:
+            translateY(0);
+
+    }
+
+    50% {
+
+        transform:
+            translateY(-15px);
+
+    }
+
+}
+
+`;
+
+
+    document.head.appendChild(
+        style
+    );
+
+
+    console.log(
+        "Visual builder animation CSS loaded."
+    );
+
+}
+// function injectVisualHtmlBuilderAnimationStyles() {
+
+//     // if (
+//     //     document.getElementById(
+//     //         "htmlBuilderAnimationStyles"
+//     //     )
+//     // ) {
+
+//     //     return;
+
+//     // }
+
+//   if (
+//         document.getElementById(
+//             "htmlElementAnimation"
+//         )
+//     ) {
+
+//         return;
+
+//     }
+//     const style =
+//         document.createElement(
+//             "style"
+//         );
+
+
+//     // style.id =
+//     //     "htmlBuilderAnimationStyles";
+
+//          style.id =
+//         "htmlElementAnimation";
+
+//     style.textContent = `
+
+
+//         /* =====================================
+//            FADE IN
+//         ===================================== */
+
+//         .fade-in {
+
+//             animation:
+//                 htmlFadeIn
+//                 0.8s
+//                 ease
+//                 forwards;
+
+//         }
+
+
+//         @keyframes htmlFadeIn {
+
+//             from {
+
+//                 opacity: 0;
+
+//             }
+
+//             to {
+
+//                 opacity: 1;
+
+//             }
+
+//         }
+
+
+
+//         /* =====================================
+//            SLIDE LEFT
+//         ===================================== */
+
+//         .slide-left {
+
+//             animation:
+//                 htmlSlideLeft
+//                 0.6s
+//                 ease
+//                 forwards;
+
+//         }
+
+
+//         @keyframes htmlSlideLeft {
+
+//             from {
+
+//                 opacity: 0;
+
+//                 transform:
+//                     translateX(-60px);
+
+//             }
+
+//             to {
+
+//                 opacity: 1;
+
+//                 transform:
+//                     translateX(0);
+
+//             }
+
+//         }
+
+
+
+//         /* =====================================
+//            SLIDE RIGHT
+//         ===================================== */
+
+//         .slide-right {
+
+//             animation:
+//                 htmlSlideRight
+//                 0.6s
+//                 ease
+//                 forwards;
+
+//         }
+
+
+//         @keyframes htmlSlideRight {
+
+//             from {
+
+//                 opacity: 0;
+
+//                 transform:
+//                     translateX(60px);
+
+//             }
+
+//             to {
+
+//                 opacity: 1;
+
+//                 transform:
+//                     translateX(0);
+
+//             }
+
+//         }
+
+
+
+//         /* =====================================
+//            SLIDE UP
+//         ===================================== */
+
+//         .slide-up {
+
+//             animation:
+//                 htmlSlideUp
+//                 0.6s
+//                 ease
+//                 forwards;
+
+//         }
+
+
+//         @keyframes htmlSlideUp {
+
+//             from {
+
+//                 opacity: 0;
+
+//                 transform:
+//                     translateY(50px);
+
+//             }
+
+//             to {
+
+//                 opacity: 1;
+
+//                 transform:
+//                     translateY(0);
+
+//             }
+
+//         }
+
+
+
+//         /* =====================================
+//            SLIDE DOWN
+//         ===================================== */
+
+//         .slide-down {
+
+//             animation:
+//                 htmlSlideDown
+//                 0.6s
+//                 ease
+//                 forwards;
+
+//         }
+
+
+//         @keyframes htmlSlideDown {
+
+//             from {
+
+//                 opacity: 0;
+
+//                 transform:
+//                     translateY(-50px);
+
+//             }
+
+//             to {
+
+//                 opacity: 1;
+
+//                 transform:
+//                     translateY(0);
+
+//             }
+
+//         }
+
+
+
+//         /* =====================================
+//            ZOOM IN
+//         ===================================== */
+
+//         .zoom-in {
+
+//             animation:
+//                 htmlZoomIn
+//                 0.5s
+//                 ease
+//                 forwards;
+
+//         }
+
+
+//         @keyframes htmlZoomIn {
+
+//             from {
+
+//                 opacity: 0;
+
+//                 transform:
+//                     scale(0.6);
+
+//             }
+
+//             to {
+
+//                 opacity: 1;
+
+//                 transform:
+//                     scale(1);
+
+//             }
+
+//         }
+
+
+
+//         /* =====================================
+//            PULSE
+//         ===================================== */
+
+//         .pulse {
+
+//             animation:
+//                 htmlPulse
+//                 1.2s
+//                 ease-in-out
+//                 infinite;
+
+//         }
+
+
+//         @keyframes htmlPulse {
+
+//             0% {
+
+//                 transform:
+//                     scale(1);
+
+//             }
+
+//             50% {
+
+//                 transform:
+//                     scale(1.05);
+
+//             }
+
+//             100% {
+
+//                 transform:
+//                     scale(1);
+
+//             }
+
+//         }
+
+
+
+//         /* =====================================
+//            BOUNCE
+//         ===================================== */
+
+//         .bounce {
+
+//             animation:
+//                 htmlBounce
+//                 1s
+//                 ease
+//                 infinite;
+
+//         }
+
+
+//         @keyframes htmlBounce {
+
+//             0%,
+//             100% {
+
+//                 transform:
+//                     translateY(0);
+
+//             }
+
+//             50% {
+
+//                 transform:
+//                     translateY(-15px);
+
+//             }
+
+//         }
+
+
+//     `;
+
+
+//     document.head.appendChild(
+//         style
+//     );
+
+// }
+
+// document.addEventListener(
+//     "change",
+//     function (event) {
+
+//         if (
+//             event.target.id ===
+//             "htmlElementAnimation"
+//         ) {
+
+//             console.log(
+//                 "Animation control changed"
+//             );
+
+
+//             console.log(
+//                 "Current selected element:",
+//                 window.selectedHtmlElement
+//             );
+
+//         }
+
+//     }
+// );

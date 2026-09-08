@@ -730,6 +730,143 @@ ${html}
 
 function getVisualBuilderHtml() {
 
+    const builderAnimationCss = `
+
+.fade-in {
+    animation: htmlFadeIn 0.7s ease forwards;
+}
+
+.slide-left {
+    animation: htmlSlideLeft 0.6s ease forwards;
+}
+
+.slide-right {
+    animation: htmlSlideRight 0.6s ease forwards;
+}
+
+.slide-up {
+    animation: htmlSlideUp 0.6s ease forwards;
+}
+
+.slide-down {
+    animation: htmlSlideDown 0.6s ease forwards;
+}
+
+.zoom-in {
+    animation: htmlZoomIn 0.5s ease forwards;
+}
+
+.pulse {
+    animation: htmlPulse 1s ease infinite;
+}
+
+.bounce {
+    animation: htmlBounce 0.8s ease;
+}
+
+@keyframes htmlFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes htmlSlideLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes htmlSlideRight {
+    from {
+        opacity: 0;
+        transform: translateX(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes htmlSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes htmlSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes htmlZoomIn {
+    from {
+        opacity: 0;
+        transform: scale(0.7);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes htmlPulse {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.04);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes htmlBounce {
+    0% {
+        transform: translateY(0);
+    }
+
+    30% {
+        transform: translateY(-20px);
+    }
+
+    60% {
+        transform: translateY(0);
+    }
+
+    80% {
+        transform: translateY(-8px);
+    }
+
+    100% {
+        transform: translateY(0);
+    }
+}
+
+`;
+
     const originalCanvas =
         document.getElementById(
             "htmlDesignCanvas"
@@ -6590,7 +6727,7 @@ resizeHint.className =
     "html-element-resize-hint";
 
 resizeHint.textContent =
-    "↘";
+    "";
 
 container.appendChild(
     resizeHint
@@ -6713,29 +6850,115 @@ container.appendChild(
      * SELECT ELEMENT
      */
 
-    container.addEventListener(
-        "click",
-        function (event) {
+//     container.addEventListener(
+//         "click",
+//         function (event) {
 
-            if (
-                event.target.closest(
-                    ".html-add-position-btn"
-                )
-            ) {
-                return;
-            }
+//             if (
+//                 event.target.closest(
+//                     ".html-add-position-btn"
+//                 )
+//             ) {
+//                 return;
+//             }
 
-            event.stopPropagation();
+//             event.stopPropagation();
 
-            selectHtmlElement(
-                container
-            );
+//             selectHtmlElement(
+//                 container
+//             );
+//            window.populateSelectedElementStyleControls(
+//   container
+// );
+//         }
+//     );
+
+container.addEventListener(
+    "click",
+    function (event) {
+
+        /*
+         * Ignore builder control buttons.
+         */
+
+        if (
+            event.target.closest(
+                ".html-add-position-btn"
+            )
+        ) {
+
+            return;
 
         }
-    );
 
 
-    /*
+        if (
+            event.target.closest(
+                ".html-element-controls"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        event.stopPropagation();
+
+
+        selectHtmlElement(
+            container
+        );
+        
+        window.populateSelectedElementStyleControls(
+  container
+);
+
+ window.setSelectedBuilderElement(
+            container
+        );
+    }
+);
+
+   container.addEventListener(
+    "click",
+    function (event) {
+
+        /*
+         * Don't interfere with actual
+         * form element interaction.
+         */
+
+        if (
+            event.target.closest(
+                ".html-builder-editor-only"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        window.setSelectedBuilderElement(
+            container
+        );
+
+    }
+);
+   
+container.addEventListener(
+    "focusin",
+    function () {
+
+        window.setSelectedBuilderElement(
+            container
+        );
+
+    }
+);
+
+/*
      * INSERT INTO CANVAS
      */
 
@@ -6749,10 +6972,36 @@ container.appendChild(
     return container;
 }
 
+window.selectedHtmlElement = null;
+window.htmlSelectedTextRange = null;
+
 function selectHtmlElement(
     container
 ) {
+   
+       if (!container) {
+        return;
+    }
 
+      window.setSelectedBuilderElement(
+        container
+    );
+
+
+    /*
+     * Update right/left style panel if available.
+     */
+
+    if (
+        typeof window.updateHtmlElementStylePanel ===
+        "function"
+    ) {
+
+        window.updateHtmlElementStylePanel(
+          container
+        );
+
+    }
     /*
      * Remove previous selection.
      */
@@ -6779,7 +7028,14 @@ function selectHtmlElement(
     container.classList.add(
         "html-element-selected"
     );
+  /*
+     * Save currently selected builder element.
+     */
+    window.selectedHtmlElement =  container;
 
+//  updateHtmlElementStylePanel(
+//       container
+//     );
 
     const panel =
         document.getElementById(
@@ -6868,6 +7124,176 @@ function selectHtmlElement(
     panel.appendChild(
         deleteButton
     );
+
+}
+
+function getSelectedBuilderElement() {
+
+    return window.selectedHtmlElement || null;
+
+}
+
+
+function isTextFormattingElement(element) {
+
+    if (!element) {
+        return false;
+    }
+
+
+    const type =
+        element.dataset.htmlType ||
+        element.dataset.type ||
+        "";
+
+
+    const allowedTypes = [
+
+        "text",
+        "paragraph",
+        "heading",
+        "link",
+        "button",
+
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6"
+
+    ];
+
+
+    if (
+        allowedTypes.includes(type)
+    ) {
+
+        return true;
+
+    }
+
+
+    return element.matches(
+        "p,span,div,h1,h2,h3,h4,h5,h6,a,button"
+    );
+
+}
+
+document.addEventListener(
+    "selectionchange",
+    function () {
+
+        const selection =
+            window.getSelection();
+
+
+        if (
+            !selection ||
+            selection.rangeCount === 0
+        ) {
+
+            return;
+
+        }
+
+
+        const range =
+            selection.getRangeAt(0);
+
+
+        const canvas =
+            document.getElementById(
+                "htmlDesignCanvas"
+            );
+
+
+        if (
+            !canvas ||
+            !canvas.contains(
+                range.commonAncestorContainer
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        if (
+            selection.toString().trim()
+        ) {
+
+            window.htmlSelectedTextRange =
+                range.cloneRange();
+
+        }
+
+    }
+);
+
+function applyTextCommand(
+    command
+) {
+
+    const range =
+        window.htmlSelectedTextRange;
+
+
+    if (
+        !range ||
+        range.collapsed
+    ) {
+
+        return false;
+
+    }
+
+
+    const selection =
+        window.getSelection();
+
+
+    selection.removeAllRanges();
+
+    selection.addRange(
+        range
+    );
+
+
+    const result =
+        document.execCommand(
+            command,
+            false,
+            null
+        );
+
+
+    /*
+     * Save range again if still available.
+     */
+
+    if (
+        selection.rangeCount > 0
+    ) {
+
+        window.htmlSelectedTextRange =
+            selection
+                .getRangeAt(0)
+                .cloneRange();
+
+    }
+
+if (
+    typeof window.updateGeneratedCss === "function"
+) {
+
+    window.updateGeneratedCss();
+
+}
+
+
+    return result;
 
 }
 
@@ -7572,6 +7998,289 @@ function initializeHtmlDesignBuilder() {
 }
 window.initializeHtmlDesignBuilder =
     initializeHtmlDesignBuilder;
+document.addEventListener(
+    "click",
+    function (event) {
+
+        const button =
+            event.target.closest(
+                "[data-format]"
+            );
+
+
+        if (!button) {
+            return;
+        }
+
+
+        const selectedElement =
+            window.selectedHtmlElement;
+
+
+        if (!selectedElement) {
+
+            alert(
+                "Please select an element first."
+            );
+
+            return;
+
+        }
+
+
+        const format =
+            button.dataset.format;
+
+
+        /*
+         * FIRST:
+         * Try applying formatting to specifically
+         * highlighted text.
+         */
+
+        if (
+            typeof applyTextCommand === "function"
+        ) {
+
+            if (
+                applyTextCommand(
+                    format
+                )
+            ) {
+
+              if (
+    typeof window.updateGeneratedCss === "function"
+) {
+
+    window.updateGeneratedCss();
+
+}
+
+                return;
+
+            }
+
+        }
+
+
+        /*
+         * SECOND:
+         * If no text is highlighted,
+         * apply formatting to the full element.
+         */
+
+        switch (format) {
+
+            case "bold":
+
+                {
+
+                    const currentWeight =
+                        window.getComputedStyle(
+                            selectedElement
+                        ).fontWeight;
+
+
+                    const isBold =
+                        currentWeight === "bold" ||
+                        parseInt(
+                            currentWeight
+                        ) >= 600;
+
+
+                    selectedElement.style.fontWeight =
+                        isBold
+                            ? "400"
+                            : "700";
+
+                }
+
+                break;
+
+
+            case "italic":
+
+                {
+
+                    const currentStyle =
+                        window.getComputedStyle(
+                            selectedElement
+                        ).fontStyle;
+
+
+                    selectedElement.style.fontStyle =
+                        currentStyle === "italic"
+                            ? "normal"
+                            : "italic";
+
+                }
+
+                break;
+
+
+            case "underline":
+
+                {
+
+                    const currentDecoration =
+                        window.getComputedStyle(
+                            selectedElement
+                        ).textDecoration;
+
+
+                    const hasUnderline =
+                        currentDecoration.includes(
+                            "underline"
+                        );
+
+
+                    selectedElement.style.textDecoration =
+                        hasUnderline
+                            ? "none"
+                            : "underline";
+
+                }
+
+                break;
+
+        }
+
+
+        /*
+         * Update generated CSS/data.
+         */
+
+      if (
+    typeof window.updateGeneratedCss === "function"
+) {
+
+    window.updateGeneratedCss();
+
+}
+    }
+);
+document.addEventListener(
+    "click",
+    function (event) {
+
+        const button =
+            event.target.closest(
+                "[data-align]"
+            );
+
+
+        if (!button) {
+            return;
+        }
+
+
+        const selectedElement =
+            window.selectedHtmlElement;
+
+
+        if (!selectedElement) {
+
+            alert(
+                "Please select an element first."
+            );
+
+            return;
+
+        }
+
+
+        const alignment =
+            button.dataset.align;
+
+
+        switch (alignment) {
+
+            case "left":
+
+                selectedElement.style.textAlign =
+                    "left";
+
+                break;
+
+
+            case "center":
+
+                selectedElement.style.textAlign =
+                    "center";
+
+                break;
+
+
+            case "right":
+
+                selectedElement.style.textAlign =
+                    "right";
+
+                break;
+
+
+            case "justify":
+
+                selectedElement.style.textAlign =
+                    "justify";
+
+                break;
+
+        }
+
+
+        /*
+         * Keep selected element reference.
+         */
+
+        window.selectedHtmlElement =
+            selectedElement;
+
+
+        /*
+         * Synchronize generated CSS.
+         */
+
+      if (
+    typeof window.updateGeneratedCss === "function"
+) {
+
+    window.updateGeneratedCss();
+
+}
+
+    }
+);
+// document.addEventListener(
+//     "click",
+//     function (event) {
+
+//         const button =
+//             event.target.closest(
+//                 "[data-align]"
+//             );
+
+
+//         if (!button) {
+//             return;
+//         }
+
+
+//         if (!selectedElement) {
+//             return;
+//         }
+
+
+//         selectedElement.style.textAlign =
+//             button.dataset.align;
+
+
+//         updateGeneratedCss();
+
+//     }
+// );
+
+
 
 function createHtmlElementContent(
     type,
@@ -7931,7 +8640,7 @@ case "unordered-list": {
 
 
             if (
-                items.length > 0
+                items.length > 1
             ) {
 
                 items.pop();
@@ -8124,7 +8833,7 @@ case "dropdown":  {
         document.createElement("div");
 
     wrapper.className =
-        "html-dropdown-wrapper";
+        "html-dropdown-wrapper html-editor-control";
 
 
     const options =
@@ -8143,7 +8852,7 @@ case "dropdown":  {
         document.createElement("select");
 
     select.className =
-        "html-dropdown";
+        "html-dropdown html-editor-control";
 
 
     function renderOptions() {
@@ -8187,7 +8896,7 @@ case "dropdown":  {
         document.createElement("div");
 
     editor.className =
-        "html-editor-only html-dropdown-options-editor";
+        "html-editor-only html-dropdown-options-editor html-editor-control";
 
 
     function renderOptionEditor() {
@@ -8238,7 +8947,7 @@ case "dropdown":  {
         document.createElement("div");
 
     controls.className =
-        "html-editor-only";
+        "html-editor-only html-editor-control";
 
 
     const addButton =
@@ -8313,282 +9022,70 @@ case "dropdown":  {
 case "checkbox": {
 
     const wrapper =
-        document.createElement(
-            "div"
-        );
-
+        document.createElement("div");
 
     wrapper.className =
         "html-checkbox-group";
 
 
-    const items =
-        Array.isArray(
-            elementData.options
-        )
-            ? elementData.options
-            : [
-                "Option 1",
-                "Option 2"
-            ];
-
-
-    items.forEach(
-        function (
-            text,
-            index
-        ) {
-
-            const label =
-                document.createElement(
-                    "label"
-                );
-
-
-            label.className =
-                "html-checkbox-item";
-
-
-            const input =
-                document.createElement(
-                    "input"
-                );
-
-
-            input.type =
-                "checkbox";
-
-
-            const textNode =
-                document.createElement(
-                    "span"
-                );
-
-
-            textNode.textContent =
-                text;
-
-
-            textNode.contentEditable =
-                "true";
-
-
-            textNode.addEventListener(
-                "input",
-                function () {
-
-                    elementData.options[index] =
-                        this.textContent;
-
-                }
-            );
-
-
-            label.appendChild(
-                input
-            );
-
-
-            label.appendChild(
-                textNode
-            );
-
-
-            wrapper.appendChild(
-                label
-            );
-
-        }
-    );
-
-
-    const controls =
-        document.createElement(
-            "div"
-        );
-
-
-    controls.className =
-        "html-editor-only";
-
-
-    const plus =
-        document.createElement(
-            "button"
-        );
-
-
-    plus.textContent =
-        "+";
-
-
-    plus.type =
-        "button";
-
-
-    plus.addEventListener(
-        "click",
-        function () {
-
-            elementData.options =
-                elementData.options ||
-                items;
-
-
-            elementData.options.push(
-                "New Option"
-            );
-
-
-            /*
-             * Rebuild element.
-             */
-
-            const updated =
-                createHtmlElementContent(
-                    "checkbox",
-                    elementData
-                );
-
-
-            wrapper.replaceWith(
-                updated
-            );
-
-        }
-    );
-
-
-    const minus =
-        document.createElement(
-            "button"
-        );
-
-
-    minus.textContent =
-        "−";
-
-
-    minus.type =
-        "button";
-
-
-    minus.addEventListener(
-        "click",
-        function () {
-
-            if (
-                elementData.options.length <= 1
-            ) {
-                return;
-            }
-
-
-            elementData.options.pop();
-
-
-            wrapper.lastElementChild.remove();
-
-        }
-    );
-
-
-    controls.appendChild(
-        plus
-    );
-
-
-    controls.appendChild(
-        minus
-    );
-
-
-    wrapper.appendChild(
-        controls
-    );
-
-
-    return wrapper;
-
-}
-  break;
-
-case "radio": {
-
-    const wrapper =
-        document.createElement("div");
-
-    wrapper.className =
-        "html-radio-wrapper";
-
-
     const options =
         ensureElementArray(
             elementData,
-            "options",
-            [
-                "Yes",
-                "No"
-            ]
+            "options"
         );
 
 
-    const radioGroup =
-        document.createElement("div");
+    if (options.length === 0) {
 
-    radioGroup.className =
-        "html-radio-group";
+        options.push(
+            "Option 1"
+        );
 
-
-    const radioName =
-        "radio-" +
-        elementData.id;
+    }
 
 
-    function renderRadio() {
+    function renderCheckboxes() {
 
-        radioGroup.innerHTML = "";
+        wrapper.innerHTML = "";
 
 
         options.forEach(
-            function (option, index) {
+            function (
+                optionText,
+                index
+            ) {
 
-                const label =
-                    document.createElement("label");
+                const row =
+                    document.createElement(
+                        "div"
+                    );
 
-                label.className =
-                    "html-radio-option";
-
-
-                const input =
-                    document.createElement("input");
-
-                input.type =
-                    "radio";
-
-                input.name =
-                    radioName;
+                row.className =
+                    "html-checkbox-row";
 
 
-                if (index === 0) {
+                const checkbox =
+                    document.createElement(
+                        "input"
+                    );
 
-                    input.checked =
-                        true;
-
-                }
+                checkbox.type =
+                    "checkbox";
 
 
                 const text =
-                    document.createElement("span");
+                    document.createElement(
+                        "span"
+                    );
 
                 text.contentEditable =
                     "true";
 
-                text.textContent =
-                    option;
-
                 text.className =
-                    "html-radio-label-text";
+                    "html-editable-option";
+
+                text.textContent =
+                    optionText;
 
 
                 text.addEventListener(
@@ -8602,95 +9099,295 @@ case "radio": {
                 );
 
 
-                label.appendChild(input);
+                row.appendChild(
+                    checkbox
+                );
 
-                label.appendChild(text);
+                row.appendChild(
+                    text
+                );
 
 
-                radioGroup.appendChild(label);
+                wrapper.appendChild(
+                    row
+                );
 
             }
+        );
+
+
+        const controls =
+            document.createElement(
+                "div"
+            );
+
+        controls.className =
+            "html-option-controls";
+
+
+        const addButton =
+            document.createElement(
+                "button"
+            );
+
+        addButton.type =
+            "button";
+
+        addButton.textContent =
+            "+";
+
+
+        addButton.addEventListener(
+            "click",
+            function () {
+
+                options.push(
+                    "New option"
+                );
+
+                renderCheckboxes();
+
+            }
+        );
+
+
+        const removeButton =
+            document.createElement(
+                "button"
+            );
+
+        removeButton.type =
+            "button";
+
+        removeButton.textContent =
+            "−";
+
+
+        removeButton.addEventListener(
+            "click",
+            function () {
+
+                if (
+                    options.length > 1
+                ) {
+
+                    options.pop();
+
+                    renderCheckboxes();
+
+                }
+
+            }
+        );
+
+
+        controls.appendChild(
+            addButton
+        );
+
+        controls.appendChild(
+            removeButton
+        );
+
+
+        wrapper.appendChild(
+            controls
         );
 
     }
 
 
-    renderRadio();
+    renderCheckboxes();
 
 
-    const controls =
+    return wrapper;
+
+}
+  break;
+
+case "radio": {
+
+    const wrapper =
         document.createElement("div");
 
-    controls.className =
-        "html-editor-only html-radio-controls";
+    wrapper.className =
+        "html-radio-group";
 
 
-    const addButton =
-        document.createElement("button");
-
-    addButton.type =
-        "button";
-
-    addButton.textContent =
-        "+";
+    const options =
+        ensureElementArray(
+            elementData,
+            "options"
+        );
 
 
-    addButton.addEventListener(
-        "click",
-        function (event) {
+    if (options.length === 0) {
 
-            event.stopPropagation();
+        options.push(
+            "Option 1"
+        );
 
-            options.push(
-                "Option " +
-                (options.length + 1)
-            );
-
-            renderRadio();
-
-        }
-    );
+    }
 
 
-    const removeButton =
-        document.createElement("button");
-
-    removeButton.type =
-        "button";
-
-    removeButton.textContent =
-        "−";
+    const radioName =
+        "radio-" +
+        elementData.id;
 
 
-    removeButton.addEventListener(
-        "click",
-        function (event) {
+    function renderRadios() {
 
-            event.stopPropagation();
+        wrapper.innerHTML = "";
 
 
-            if (
-                options.length > 1
+        options.forEach(
+            function (
+                optionText,
+                index
             ) {
 
-                options.pop();
+                const row =
+                    document.createElement(
+                        "div"
+                    );
 
-                renderRadio();
+                row.className =
+                    "html-radio-row";
+
+
+                const radio =
+                    document.createElement(
+                        "input"
+                    );
+
+                radio.type =
+                    "radio";
+
+                radio.name =
+                    radioName;
+
+
+                const text =
+                    document.createElement(
+                        "span"
+                    );
+
+                text.contentEditable =
+                    "true";
+
+                text.className =
+                    "html-editable-option";
+
+                text.textContent =
+                    optionText;
+
+
+                text.addEventListener(
+                    "input",
+                    function () {
+
+                        options[index] =
+                            text.textContent;
+
+                    }
+                );
+
+
+                row.appendChild(
+                    radio
+                );
+
+                row.appendChild(
+                    text
+                );
+
+
+                wrapper.appendChild(
+                    row
+                );
 
             }
-
-        }
-    );
+        );
 
 
-    controls.appendChild(addButton);
+        const controls =
+            document.createElement(
+                "div"
+            );
 
-    controls.appendChild(removeButton);
+        controls.className =
+            "html-option-controls";
 
 
-    wrapper.appendChild(radioGroup);
+        const addButton =
+            document.createElement(
+                "button"
+            );
 
-    wrapper.appendChild(controls);
+        addButton.type =
+            "button";
+
+        addButton.textContent =
+            "+";
+
+
+        addButton.onclick =
+            function () {
+
+                options.push(
+                    "New option"
+                );
+
+                renderRadios();
+
+            };
+
+
+        const removeButton =
+            document.createElement(
+                "button"
+            );
+
+        removeButton.type =
+            "button";
+
+        removeButton.textContent =
+            "−";
+
+
+        removeButton.onclick =
+            function () {
+
+                if (
+                    options.length > 1
+                ) {
+
+                    options.pop();
+
+                    renderRadios();
+
+                }
+
+            };
+
+
+        controls.appendChild(
+            addButton
+        );
+
+        controls.appendChild(
+            removeButton
+        );
+
+
+        wrapper.appendChild(
+            controls
+        );
+
+    }
+
+
+    renderRadios();
 
 
     return wrapper;
@@ -8819,43 +9516,75 @@ case "link": {
         "image/*";
 
     imageFile.className =
-        "html-editor-only html-media-controls";
+        "html-editor-only html-media-controls html-editor-control";
 
 
-    imageFile.addEventListener(
-        "change",
-        function () {
+    // imageFile.addEventListener(
+    //     "change",
+    //     function () {
 
-            const file =
-                this.files[0];
-
-
-            if (!file) {
-                return;
-            }
+    //         const file =
+    //             this.files[0];
 
 
-            const reader =
-                new FileReader();
+    //         if (!file) {
+    //             return;
+    //         }
 
 
-            reader.onload =
-                function (event) {
-
-                    image.src =
-                        event.target.result;
-
-                };
+    //         const reader =
+    //             new FileReader();
 
 
-            reader.readAsDataURL(
-                file
-            );
+    //         reader.onload =
+    //             function (event) {
 
+    //                 image.src =
+    //                     event.target.result;
+
+    //             };
+
+
+    //         reader.readAsDataURL(
+    //             file
+    //         );
+
+    //     }
+    // );
+
+imageFile.addEventListener(
+    "change",
+    function () {
+
+        const file =
+            this.files[0];
+
+
+        if (!file) {
+            return;
         }
-    );
 
 
+        readMediaFileAsDataUrl(
+            file,
+            function (dataUrl) {
+
+                image.src =
+                    dataUrl;
+
+
+                image.dataset.exportSrc =
+                    dataUrl;
+
+
+                elementData.src =
+                    dataUrl;
+
+            }
+        );
+
+    }
+);
     const imageUrl =
         document.createElement("input");
 
@@ -8866,25 +9595,51 @@ case "link": {
         "Paste image URL";
 
     imageUrl.className =
-        "html-builder-editor-only";
+        "html-builder-editor-only html-editor-control";
 
+
+    // imageUrl.addEventListener(
+    //     "input",
+    //     function () {
+
+    //         if (
+    //             this.value.trim()
+    //         ) {
+
+    //             image.src =
+    //                 this.value.trim();
+
+    //         }
+
+    //     }
+    // );
 
     imageUrl.addEventListener(
-        "input",
-        function () {
+    "input",
+    function () {
 
-            if (
-                this.value.trim()
-            ) {
+        const url =
+            this.value.trim();
 
-                image.src =
-                    this.value.trim();
 
-            }
-
+        if (!url) {
+            return;
         }
-    );
 
+
+        image.src =
+            url;
+
+
+        image.dataset.exportSrc =
+            url;
+
+
+        elementData.src =
+            url;
+
+    }
+);
 
     imageWrapper.appendChild(image);
     imageWrapper.appendChild(imageFile);
@@ -8900,7 +9655,15 @@ case "link": {
 
     const videoWrapper =
         document.createElement("div");
+videoWrapper.className =
+    "html-media-wrapper ";
 
+
+videoWrapper.style.width =
+    "400px";
+
+videoWrapper.style.maxWidth =
+    "100%";
 
     const video =
         document.createElement("video");
@@ -8922,22 +9685,23 @@ case "link": {
         "video/*";
 
     videoFile.className =
-        "html-editor-only html-video-controls";
+        "html-editor-only html-video-controls ";
 
 
-    videoFile.addEventListener(
-        "change",
-        function () {
+videoFile.addEventListener(
+    "change",
+    function () {
 
-            const file =
-                this.files[0];
-
-            if (!file) {
-                return;
-            }
+        const file =
+            this.files[0];
 
 
-              readMediaFileAsDataUrl(
+        if (!file) {
+            return;
+        }
+
+
+        readMediaFileAsDataUrl(
             file,
             function (dataUrl) {
 
@@ -8948,12 +9712,18 @@ case "link": {
                 video.dataset.exportSrc =
                     dataUrl;
 
+
+                elementData.src =
+                    dataUrl;
+
+
+                video.load();
+
             }
         );
 
-        }
-    );
-
+    }
+);
 
     const videoUrl =
         document.createElement("input");
@@ -8965,19 +9735,37 @@ case "link": {
         "Paste video URL";
 
     videoUrl.className =
-        "html-builder-editor-only";
+        "html-builder-editor-only ";
+
+videoUrl.addEventListener(
+    "input",
+    function () {
+
+        const url =
+            this.value.trim();
 
 
-    videoUrl.addEventListener(
-        "input",
-        function () {
-
-            video.src =
-                this.value.trim();
-
+        if (!url) {
+            return;
         }
-    );
 
+
+        video.src =
+            url;
+
+
+        video.dataset.exportSrc =
+            url;
+
+
+        elementData.src =
+            url;
+
+
+        video.load();
+
+    }
+);
 
     videoWrapper.appendChild(video);
     videoWrapper.appendChild(videoFile);
@@ -9012,7 +9800,7 @@ case "link": {
         "audio/*";
 
     audioFile.className =
-      "html-editor-only";
+      "html-editor-only html-editor-control";
 
 
     audioFile.addEventListener(
@@ -9056,7 +9844,7 @@ case "link": {
         "Paste audio URL";
 
     audioUrl.className =
-        "html-builder-editor-only";
+        "html-builder-editor-only html-editor-control";
 
 
     audioUrl.addEventListener(
@@ -9079,82 +9867,31 @@ case "link": {
 
             break;
 
+case "button":
 
-     case "button": {
-
-    const button =
-        document.createElement("button");
-
-
-    button.type =
-        "button";
-
-
-    button.contentEditable =
-        "true";
-
-
-    button.textContent =
-        content ||
+    element.textContent =
         "Click Me";
 
 
-    button.dataset.action =
-        "alert";
+    element.dataset.actionType =
+        "none";
 
+    break;
+case "hr":
 
-    button.addEventListener(
-        "dblclick",
-        function (event) {
+    element.style.width =
+        "100%";
 
-            event.stopPropagation();
+    element.style.border =
+        "none";
 
+    element.style.borderTop =
+        "1px solid #cbd5e1";
 
-            const action =
-                prompt(
-                    "Button action:\nalert / link / none",
-                    button.dataset.action
-                );
+    element.style.margin =
+        "16px 0";
 
-
-            if (action !== null) {
-
-                button.dataset.action =
-                    action
-                        .trim()
-                        .toLowerCase();
-
-            }
-
-        }
-    );
-
-// button.forEach(
-//     function (button) {
-
-//         const action =
-//             button.dataset.action;
-
-
-//         if (action === "alert") {
-
-//             button.onclick =
-//                 function () {
-
-//                     alert(
-//                         button.innerText
-//                     );
-
-//                 };
-
-//         }
-
-//     }
-// );
-    return button;
-
-}
-
+    break;
 
         case "input":
 
@@ -9973,8 +10710,19 @@ case "section": {
         );
 
     section.className =
-        "html-layout-container html-section";
+        "html-layout-container html-section html-layout-section";
+     
+          section.style.display =
+        "flex";
 
+   section.style.flexDirection =
+        "column";
+
+   section.style.gap =
+        "10px";
+
+    section.style.minHeight =
+        "80px";
 
     const header =
         document.createElement(
@@ -9994,7 +10742,7 @@ case "section": {
         );
 
     contentArea.className =
-        "html-container-content";
+        "html-container-content html-layout-section";
 
 
     contentArea.dataset.container =
@@ -10009,7 +10757,15 @@ case "section": {
     section.appendChild(header);
 
     section.appendChild(contentArea);
+ 
+     section.classList.add(
+        "html-layout-section"
+    );
 
+   section.innerHTML =
+        "<div class='html-container-placeholder'>" +
+        "Drop or add elements here" +
+        "</div>";
 
     return section;
 
@@ -10024,8 +10780,20 @@ case "container": {
         );
 
     container.className =
-        "html-layout-container";
+        "html-layout-container ";
 
+
+   container.style.display =
+        "flex";
+
+  container.style.flexDirection =
+        "column";
+
+   container.style.gap =
+        "10px";
+
+    container.style.minHeight =
+        "80px";
 
     const label =
         document.createElement(
@@ -10060,6 +10828,14 @@ case "container": {
 
     container.appendChild(contentArea);
 
+ element.classList.add(
+        "html-layout-container"
+    );
+
+    element.innerHTML =
+        "<div class='html-container-placeholder'>" +
+        "Container" +
+        "</div>";
 
     return container;
 
@@ -10243,6 +11019,66 @@ case "nav": {
     return element;
 }
 
+function applyButtonAction(
+    actionType,
+    actionValue
+) {
+
+    if (!selectedElement) {
+        return;
+    }
+
+
+    if (
+        selectedElement.tagName
+            .toLowerCase() !== "button"
+    ) {
+        return;
+    }
+
+
+    selectedElement.dataset.actionType =
+        actionType;
+
+
+    selectedElement.dataset.actionValue =
+        actionValue;
+
+
+    if (
+        actionType === "alert"
+    ) {
+
+        selectedElement.onclick =
+            function () {
+
+                alert(
+                    actionValue
+                );
+
+            };
+
+    }
+
+
+    if (
+        actionType === "url"
+    ) {
+
+        selectedElement.onclick =
+            function () {
+
+                window.open(
+                    actionValue,
+                    "_blank"
+                );
+
+            };
+
+    }
+
+}
+
 function cleanVisualBuilderExport(
     clone
 ) {
@@ -10267,7 +11103,8 @@ function cleanVisualBuilderExport(
 
         ".html-checkbox-controls," +
 
-        ".html-container-label"
+        ".html-container-label,"+
+         ".html-editor-control"
 
     ).forEach(
         function (element) {
@@ -10277,7 +11114,25 @@ function cleanVisualBuilderExport(
         }
     );
 
+clone.querySelectorAll(
+    ".html-design-element"
+).forEach(
+    function (element) {
 
+        element.removeAttribute(
+            "draggable"
+        );
+
+        element.classList.remove(
+            "selected"
+        );
+
+        element.classList.remove(
+            "html-element-dragging"
+        );
+
+    }
+);
     /*
      * Remove editing.
      */
@@ -10317,6 +11172,149 @@ function cleanVisualBuilderExport(
 
             }
         );
+
+
+    return clone;
+
+}
+
+function cleanHtmlForExport(
+    clone
+) {
+
+    if (!clone) {
+        return clone;
+    }
+
+
+    /*
+     * Remove editor controls.
+     */
+
+    clone.querySelectorAll(
+        [
+            ".html-editor-control",
+            ".html-builder-only",
+            ".html-add-position-btn",
+            ".html-element-resize-handle",
+            ".html-option-controls",
+            ".html-builder-toolbar",
+            ".html-element-controls"
+        ].join(",")
+    ).forEach(
+        function (element) {
+
+            element.remove();
+
+        }
+    );
+
+
+    /*
+     * Remove contenteditable.
+     */
+
+    clone.querySelectorAll(
+        "[contenteditable]"
+    ).forEach(
+        function (element) {
+
+            element.removeAttribute(
+                "contenteditable"
+            );
+
+        }
+    );
+
+
+    /*
+     * Remove drag attributes.
+     */
+
+    clone.querySelectorAll(
+        "[draggable]"
+    ).forEach(
+        function (element) {
+
+            element.removeAttribute(
+                "draggable"
+            );
+
+        }
+    );
+
+
+    /*
+     * Remove builder classes.
+     */
+
+    clone.querySelectorAll(
+        ".html-design-element"
+    ).forEach(
+        function (element) {
+
+            element.classList.remove(
+                "html-element-selected"
+            );
+
+            element.classList.remove(
+                "html-element-dragging"
+            );
+
+        }
+    );
+
+
+    /*
+     * Fix image export.
+     */
+
+    clone.querySelectorAll(
+        "img"
+    ).forEach(
+        function (image) {
+
+            const source =
+                image.dataset.exportSrc ||
+                image.src;
+
+            if (source) {
+
+                image.src =
+                    source;
+
+            }
+
+        }
+    );
+
+
+    /*
+     * Fix video export.
+     */
+
+    clone.querySelectorAll(
+        "video"
+    ).forEach(
+        function (video) {
+
+            const source =
+                video.dataset.exportSrc ||
+                video.src;
+
+            if (source) {
+
+                video.src =
+                    source;
+
+            }
+
+            video.removeAttribute(
+                "contenteditable"
+            );
+
+        }
+    );
 
 
     return clone;
@@ -11497,7 +12495,10 @@ function openHtmlElementTypeChooser(
         ["header", "Header"],
         ["footer", "Footer"],
         ["nav", "Navigation"],
-        ["label", "Label"]
+        ["label", "Label"],
+         ["aside", "Side Panel"],
+    ["main", "Main Content"],
+    ["hr", "Horizontal Line"]
 
     ];
 
@@ -11615,7 +12616,9 @@ button.addEventListener(
             newElement
         );
 
-
+        window.populateSelectedElementStyleControls(
+    newElement
+);
         /*
          * Close add-element menu.
          */
@@ -11772,7 +12775,9 @@ if (newElement) {
     selectHtmlElement(
         newElement
     );
-
+window.populateSelectedElementStyleControls(
+    newElement
+);
 }
 
 }
@@ -12256,134 +13261,3 @@ function openHtmlContentPicker(
 
 }
 
-
-
-// function appendToHtmlCanvas(element) {
-
-//     const canvas =
-//         document.getElementById(
-//             "htmlDesignCanvas"
-//         );
-
-//     if (!canvas || !element) {
-//         return;
-//     }
-
-//     canvas.appendChild(
-//         element
-//     );
-    
-// canvas.addEventListener(
-//     "dragover",
-//     function(event) {
-
-//         event.preventDefault();
-
-//     }
-// );
-
-
-// canvas.addEventListener(
-//     "drop",
-//     function(event) {
-
-//         event.preventDefault();
-
-
-//         const draggedId =
-//             event.dataTransfer.getData(
-//                 "text/html-builder-id"
-//             );
-
-
-//         if (!draggedId) {
-//             return;
-//         }
-
-
-//         const dragged =
-//             htmlBuilderState.elements.find(
-//                 function(item) {
-
-//                     return item.id === draggedId;
-
-//                 }
-//             );
-
-
-//         if (!dragged) {
-//             return;
-//         }
-
-
-//         /*
-//          * Position can later be calculated
-//          * from mouse coordinates.
-//          */
-//         dragged.position.x =
-//             event.offsetX;
-
-//         dragged.position.y =
-//             event.offsetY;
-
-
-//         renderHtmlBuilder();
-
-//     }
-// );
-// }
-// visualElement.addEventListener(
-//     "click",
-//     function(event) {
-
-//         event.stopPropagation();
-
-//         htmlBuilderState.selectedId =
-//             elementData.id;
-
-//         openHtmlCssPalette(
-//             elementData
-//         );
-
-//     }
-// );
-
-// function getRealCssSelector(element) {
-
-//     if (!element) {
-//         return "";
-//     }
-
-
-//     if (element.id) {
-
-//         return "#" +
-//             CSS.escape(
-//                 element.id
-//             );
-
-//     }
-
-
-//     if (element.classList.length) {
-
-//         return (
-//             element.tagName.toLowerCase() +
-//             "." +
-//             Array.from(
-//                 element.classList
-//             )
-//                 .map(
-//                     cls =>
-//                         CSS.escape(cls)
-//                 )
-//                 .join(".")
-//         );
-
-//     }
-
-
-//     return element.tagName
-//         .toLowerCase();
-
-// }
