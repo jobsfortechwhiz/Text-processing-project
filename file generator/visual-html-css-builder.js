@@ -14,14 +14,14 @@ downloadHtmlButton.textContent =
     "⬇ Download HTML + CSS";
 
 
-downloadHtmlButton.addEventListener(
-    "click",
-    function () {
+// downloadHtmlButton.addEventListener(
+//     "click",
+//     function () {
 
-        window.downloadVisualHtml();
+//         window.downloadVisualHtml();
 
-    }
-);
+//     }
+// );
 
 /* =========================================================
    GLOBAL SELECTED HTML BUILDER ELEMENT
@@ -530,450 +530,1080 @@ document.addEventListener(
     }
 );
 
+// window.getVisualBuilderHtml =
+// function () {
+
+// const canvas =
+//     document.querySelector(
+//         "#htmlDesignCanvas"
+//     );
+
+
+// if (!canvas) {
+
+//     console.warn(
+//         "htmlDesignCanvas not found."
+//     );
+
+//     return "";
+
+// }
+
+
+// /*
+//  * Clone the design.
+//  * Never modify the real builder canvas.
+//  */
+
+// let clone =
+//     canvas.cloneNode(true);
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * CLEAN VISUAL BUILDER EXPORT
+//  * ---------------------------------------------------------
+//  */
+
+// if (
+//     typeof cleanVisualBuilderExport ===
+//     "function"
+// ) {
+
+//     const cleanedResult =
+//         cleanVisualBuilderExport(
+//             clone
+//         );
+
+
+//     /*
+//      * Support both possibilities:
+//      *
+//      * 1. Function modifies clone directly
+//      * 2. Function returns a new cleaned clone
+//      */
+
+//     if (cleanedResult) {
+
+//         clone =
+//             cleanedResult;
+
+//     }
+
+// }
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * CLEAN HTML FOR EXPORT
+//  * ---------------------------------------------------------
+//  */
+
+// if (
+//     typeof cleanHtmlForExport ===
+//     "function"
+// ) {
+
+//     const cleanedResult =
+//         cleanHtmlForExport(
+//             clone
+//         );
+
+
+//     if (cleanedResult) {
+
+//         clone =
+//             cleanedResult;
+
+//     }
+
+// }
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * REMOVE EDITOR CONTROLS
+//  * ---------------------------------------------------------
+//  */
+
+// clone
+//     .querySelectorAll(
+//         [
+
+//             ".html-element-dragging",
+
+//             ".html-element-selected",
+
+//             ".html-element-resize-handle",
+
+//             ".html-element-controls",
+
+//             ".visual-element-selected",
+
+//             ".html-builder-editor-only",
+
+//             ".html-builder-add-dialog",
+
+//             ".html-editor-control",
+
+//             ".html-add-position-btn",
+
+//             ".html-option-controls",
+
+//             ".html-builder-only",
+
+//             ".html-add-element-dialog",
+
+//             ".html-add-element-backdrop",
+
+//             ".html-position-menu",
+
+//             ".html-position-controls",
+
+//             ".html-clone-btn",
+
+//             ".html-delete-btn",
+
+//             ".html-resize-handle",
+
+//             ".html-element-toolbar"
+
+//         ].join(",")
+//     )
+//     .forEach(
+//         function (element) {
+
+//             element.remove();
+
+//         }
+//     );
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * REMOVE EMPTY EDITOR INPUTS
+//  *
+//  * These are editor-only controls for:
+//  * image URL
+//  * video URL
+//  * link URL
+//  * media upload
+//  * etc.
+//  * ---------------------------------------------------------
+//  */
+
+// clone
+//     .querySelectorAll(
+//         [
+
+//             ".html-image-url-input",
+
+//             ".html-video-url-input",
+
+//             ".html-link-url-input",
+
+//             ".html-media-file-input",
+
+//             ".html-editor-input",
+
+//             ".html-editor-text-input",
+
+//             ".html-option-add-controls"
+
+//         ].join(",")
+//     )
+//     .forEach(
+//         function (element) {
+
+//             element.remove();
+
+//         }
+//     );
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * FIX LINKS
+//  * ---------------------------------------------------------
+//  */
+
+// clone
+//     .querySelectorAll("a")
+//     .forEach(
+//         function (link) {
+
+//             const href =
+//                 link.getAttribute(
+//                     "href"
+//                 );
+
+
+//             if (
+//                 !href ||
+//                 href === ""
+//             ) {
+
+//                 link.setAttribute(
+//                     "href",
+//                     "#"
+//                 );
+
+//             }
+
+
+//             /*
+//              * Remove editor-only attributes.
+//              */
+
+//             link.removeAttribute(
+//                 "contenteditable"
+//             );
+
+//         }
+//     );
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * FIX IMAGES
+//  * ---------------------------------------------------------
+//  */
+
+// clone
+//     .querySelectorAll("img")
+//     .forEach(
+//         function (image) {
+
+//             const exportSrc =
+//                 image.dataset.exportSrc;
+
+
+//             if (
+//                 exportSrc
+//             ) {
+
+//                 image.src =
+//                     exportSrc;
+
+//             }
+
+
+//             /*
+//              * Remove editor-only dataset.
+//              */
+
+//             image.removeAttribute(
+//                 "data-export-src"
+//             );
+
+//         }
+//     );
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * FIX VIDEOS
+//  * ---------------------------------------------------------
+//  */
+
+// clone
+//     .querySelectorAll("video")
+//     .forEach(
+//         function (video) {
+
+//             const exportSrc =
+//                 video.dataset.exportSrc;
+
+
+//             if (
+//                 exportSrc
+//             ) {
+
+//                 video.src =
+//                     exportSrc;
+
+//             }
+
+
+//             video.removeAttribute(
+//                 "data-export-src"
+//             );
+
+
+//             /*
+//              * Add controls to exported video.
+//              */
+
+//             video.setAttribute(
+//                 "controls",
+//                 ""
+//             );
+
+//         }
+//     );
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * REMOVE EDITOR ATTRIBUTES
+//  * ---------------------------------------------------------
+//  */
+
+// clone
+//     .querySelectorAll("*")
+//     .forEach(
+//         function (element) {
+
+//             element.removeAttribute(
+//                 "contenteditable"
+//             );
+
+
+//             element.removeAttribute(
+//                 "draggable"
+//             );
+
+
+//             element.removeAttribute(
+//                 "data-element-id"
+//             );
+
+
+//             element.removeAttribute(
+//                 "data-html-type"
+//             );
+
+
+//             element.removeAttribute(
+//                 "data-node-id"
+//             );
+
+
+//             element.removeAttribute(
+//                 "data-export-src"
+//             );
+
+
+//             element.removeAttribute(
+//                 "data-builder-type"
+//             );
+
+
+//             element.removeAttribute(
+//                 "data-builder-id"
+//             );
+
+//         }
+//     );
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * REMOVE EDITOR WRAPPER CLASSES
+//  *
+//  * Keep actual HTML/CSS classes.
+//  * ---------------------------------------------------------
+//  */
+
+// clone
+//     .querySelectorAll(
+//         ".html-design-element"
+//     )
+//     .forEach(
+//         function (element) {
+
+//             element.classList.remove(
+//                 "html-design-element"
+//             );
+
+//         }
+//     );
+
+
+// /*
+//  * Remove selected state classes.
+//  */
+
+// clone
+//     .querySelectorAll(
+//         ".selected"
+//     )
+//     .forEach(
+//         function (element) {
+
+//             element.classList.remove(
+//                 "selected"
+//             );
+
+//         }
+//     );
+
+
+// /*
+//  * ---------------------------------------------------------
+//  * REMOVE EMPTY EDITOR PLACEHOLDER ELEMENTS
+//  * ---------------------------------------------------------
+//  */
+
+// clone
+//     .querySelectorAll(
+//         "[data-editor-only='true']"
+//     )
+//     .forEach(
+//         function (element) {
+
+//             element.remove();
+
+//         }
+//     );
+
+
+//     clone
+//     .querySelectorAll(
+//         "[data-animation]"
+//     )
+//     .forEach(
+//         function (element) {
+
+//             const animation =
+//                 element.dataset.animation;
+
+
+//             if (!animation) {
+
+//                 return;
+
+//             }
+
+
+//             /*
+//              * Remove editor inline animation.
+//              */
+
+//             element.style.removeProperty(
+//                 "animation"
+//             );
+
+
+//             /*
+//              * Make sure class exists
+//              * for exported HTML.
+//              */
+
+//             element.classList.add(
+//                 animation
+//             );
+
+//         }
+//     );
+
+// /*
+//  * ---------------------------------------------------------
+//  * RETURN FINAL HTML
+//  * ---------------------------------------------------------
+//  */
+
+// return clone.innerHTML;
+
+
+// };
+
 window.getVisualBuilderHtml =
 function () {
 
-const canvas =
-    document.querySelector(
-        "#htmlDesignCanvas"
-    );
+    const canvas =
+        document.querySelector(
+            "#htmlDesignCanvas"
+        );
 
 
-if (!canvas) {
+    if (!canvas) {
 
-    console.warn(
-        "htmlDesignCanvas not found."
-    );
+        console.warn(
+            "htmlDesignCanvas not found."
+        );
 
-    return "";
+        return "";
 
-}
-
-
-/*
- * Clone the design.
- * Never modify the real builder canvas.
- */
-
-let clone =
-    canvas.cloneNode(true);
+    }
 
 
-/*
- * ---------------------------------------------------------
- * CLEAN VISUAL BUILDER EXPORT
- * ---------------------------------------------------------
- */
+    /*
+     * Clone canvas.
+     * Never modify real builder.
+     */
 
-if (
-    typeof cleanVisualBuilderExport ===
-    "function"
-) {
+    const clone =
+        canvas.cloneNode(true);
 
-    const cleanedResult =
-        cleanVisualBuilderExport(
-            clone
+
+    /*
+     * =====================================================
+     * REMOVE EDITOR ONLY ELEMENTS
+     * =====================================================
+     */
+
+    clone
+        .querySelectorAll(
+            [
+
+                ".html-element-dragging",
+
+                ".html-element-selected",
+
+                ".html-element-resize-handle",
+
+                ".html-element-controls",
+
+                ".visual-element-selected",
+
+                ".html-builder-editor-only",
+
+                ".html-builder-add-dialog",
+
+                ".html-editor-control",
+
+                ".html-add-position-btn",
+
+                ".html-option-controls",
+
+                ".html-builder-only",
+
+                ".html-add-element-dialog",
+
+                ".html-add-element-backdrop",
+
+                ".html-position-menu",
+
+                ".html-position-controls",
+
+                ".html-clone-btn",
+
+                ".html-delete-btn",
+
+                ".html-resize-handle",
+
+                ".html-element-toolbar",
+
+                ".html-element-resize-hint"
+
+            ].join(",")
+        )
+        .forEach(
+            function (element) {
+
+                element.remove();
+
+            }
         );
 
 
     /*
-     * Support both possibilities:
-     *
-     * 1. Function modifies clone directly
-     * 2. Function returns a new cleaned clone
+     * =====================================================
+     * REMOVE EDITOR INPUT CONTROLS
+     * =====================================================
      */
 
-    if (cleanedResult) {
+    clone
+        .querySelectorAll(
+            [
 
-        clone =
-            cleanedResult;
+                ".html-image-url-input",
 
-    }
+                ".html-video-url-input",
 
-}
+                ".html-link-url-input",
 
+                ".html-media-file-input",
 
-/*
- * ---------------------------------------------------------
- * CLEAN HTML FOR EXPORT
- * ---------------------------------------------------------
- */
+                ".html-editor-input",
 
-if (
-    typeof cleanHtmlForExport ===
-    "function"
-) {
+                ".html-editor-text-input",
 
-    const cleanedResult =
-        cleanHtmlForExport(
-            clone
+                ".html-option-add-controls"
+
+            ].join(",")
+        )
+        .forEach(
+            function (element) {
+
+                element.remove();
+
+            }
         );
 
 
-    if (cleanedResult) {
+    /*
+     * =====================================================
+     * FIX IMAGE EXPORT
+     * =====================================================
+     */
 
-        clone =
-            cleanedResult;
+    clone
+        .querySelectorAll("img")
+        .forEach(
+            function (image) {
 
-    }
+                /*
+                 * Priority:
+                 *
+                 * 1. data-export-src
+                 * 2. data-image-url
+                 * 3. existing src
+                 */
 
-}
-
-
-/*
- * ---------------------------------------------------------
- * REMOVE EDITOR CONTROLS
- * ---------------------------------------------------------
- */
-
-clone
-    .querySelectorAll(
-        [
-
-            ".html-element-dragging",
-
-            ".html-element-selected",
-
-            ".html-element-resize-handle",
-
-            ".html-element-controls",
-
-            ".visual-element-selected",
-
-            ".html-builder-editor-only",
-
-            ".html-builder-add-dialog",
-
-            ".html-editor-control",
-
-            ".html-add-position-btn",
-
-            ".html-option-controls",
-
-            ".html-builder-only",
-
-            ".html-add-element-dialog",
-
-            ".html-add-element-backdrop",
-
-            ".html-position-menu",
-
-            ".html-position-controls",
-
-            ".html-clone-btn",
-
-            ".html-delete-btn",
-
-            ".html-resize-handle",
-
-            ".html-element-toolbar"
-
-        ].join(",")
-    )
-    .forEach(
-        function (element) {
-
-            element.remove();
-
-        }
-    );
+                const exportSrc =
+                    image.dataset.exportSrc ||
+                    image.dataset.imageUrl ||
+                    image.getAttribute(
+                        "src"
+                    );
 
 
-/*
- * ---------------------------------------------------------
- * REMOVE EMPTY EDITOR INPUTS
- *
- * These are editor-only controls for:
- * image URL
- * video URL
- * link URL
- * media upload
- * etc.
- * ---------------------------------------------------------
- */
+                if (
+                    exportSrc
+                ) {
 
-clone
-    .querySelectorAll(
-        [
+                    image.setAttribute(
+                        "src",
+                        exportSrc
+                    );
 
-            ".html-image-url-input",
-
-            ".html-video-url-input",
-
-            ".html-link-url-input",
-
-            ".html-media-file-input",
-
-            ".html-editor-input",
-
-            ".html-editor-text-input",
-
-            ".html-option-add-controls"
-
-        ].join(",")
-    )
-    .forEach(
-        function (element) {
-
-            element.remove();
-
-        }
-    );
+                }
 
 
-/*
- * ---------------------------------------------------------
- * FIX LINKS
- * ---------------------------------------------------------
- */
+                /*
+                 * Remove builder-only attributes.
+                 */
 
-clone
-    .querySelectorAll("a")
-    .forEach(
-        function (link) {
+                image.removeAttribute(
+                    "data-export-src"
+                );
 
-            const href =
-                link.getAttribute(
-                    "href"
+                image.removeAttribute(
+                    "data-image-url"
                 );
 
 
-            if (
-                !href ||
-                href === ""
-            ) {
+                /*
+                 * Make responsive.
+                 */
 
-                link.setAttribute(
-                    "href",
-                    "#"
+                if (
+                    !image.style.maxWidth
+                ) {
+
+                    image.style.maxWidth =
+                        "100%";
+
+                }
+
+
+                image.style.height =
+                    image.style.height ||
+                    "auto";
+
+            }
+        );
+
+
+    /*
+     * =====================================================
+     * FIX VIDEO EXPORT
+     * =====================================================
+     */
+
+    clone
+        .querySelectorAll("video")
+        .forEach(
+            function (video) {
+
+                const exportSrc =
+                    video.dataset.exportSrc ||
+                    video.getAttribute(
+                        "src"
+                    );
+
+
+                if (
+                    exportSrc
+                ) {
+
+                    video.setAttribute(
+                        "src",
+                        exportSrc
+                    );
+
+                }
+
+
+                video.removeAttribute(
+                    "data-export-src"
+                );
+
+
+                video.setAttribute(
+                    "controls",
+                    ""
                 );
 
             }
+        );
 
 
-            /*
-             * Remove editor-only attributes.
-             */
+    /*
+     * =====================================================
+     * FIX AUDIO EXPORT
+     * =====================================================
+     */
 
-            link.removeAttribute(
-                "contenteditable"
-            );
+    clone
+        .querySelectorAll("audio")
+        .forEach(
+            function (audio) {
 
-        }
-    );
-
-
-/*
- * ---------------------------------------------------------
- * FIX IMAGES
- * ---------------------------------------------------------
- */
-
-clone
-    .querySelectorAll("img")
-    .forEach(
-        function (image) {
-
-            const exportSrc =
-                image.dataset.exportSrc;
-
-
-            if (
-                exportSrc
-            ) {
-
-                image.src =
-                    exportSrc;
+                audio.setAttribute(
+                    "controls",
+                    ""
+                );
 
             }
+        );
 
 
-            /*
-             * Remove editor-only dataset.
-             */
+    /*
+     * =====================================================
+     * FIX LINKS
+     * =====================================================
+     */
 
-            image.removeAttribute(
-                "data-export-src"
-            );
+    clone
+        .querySelectorAll("a")
+        .forEach(
+            function (link) {
 
-        }
-    );
-
-
-/*
- * ---------------------------------------------------------
- * FIX VIDEOS
- * ---------------------------------------------------------
- */
-
-clone
-    .querySelectorAll("video")
-    .forEach(
-        function (video) {
-
-            const exportSrc =
-                video.dataset.exportSrc;
+                const href =
+                    link.getAttribute(
+                        "href"
+                    );
 
 
-            if (
-                exportSrc
-            ) {
+                if (
+                    !href ||
+                    href.trim() === ""
+                ) {
 
-                video.src =
-                    exportSrc;
+                    link.setAttribute(
+                        "href",
+                        "#"
+                    );
+
+                }
 
             }
+        );
 
 
-            video.removeAttribute(
-                "data-export-src"
-            );
+    /*
+     * =====================================================
+     * BUTTON ACTION EXPORT
+     * =====================================================
+     */
+
+    clone
+        .querySelectorAll(
+            "[data-button-action]"
+        )
+        .forEach(
+            function (button) {
+
+                /*
+                 * Ensure button is normal HTML button.
+                 */
+
+                button.removeAttribute(
+                    "contenteditable"
+                );
+
+            }
+        );
 
 
-            /*
-             * Add controls to exported video.
-             */
+    /*
+     * =====================================================
+     * ANIMATION EXPORT
+     * =====================================================
+     */
 
-            video.setAttribute(
-                "controls",
-                ""
-            );
+    clone
+        .querySelectorAll(
+            "[data-animation]"
+        )
+        .forEach(
+            function (element) {
 
-        }
-    );
-
-
-/*
- * ---------------------------------------------------------
- * REMOVE EDITOR ATTRIBUTES
- * ---------------------------------------------------------
- */
-
-clone
-    .querySelectorAll("*")
-    .forEach(
-        function (element) {
-
-            element.removeAttribute(
-                "contenteditable"
-            );
+                const animation =
+                    element.dataset.animation;
 
 
-            element.removeAttribute(
-                "draggable"
-            );
+                if (
+                    !animation
+                ) {
+
+                    element.removeAttribute(
+                        "data-animation"
+                    );
+
+                    return;
+
+                }
 
 
-            element.removeAttribute(
-                "data-element-id"
-            );
+                /*
+                 * Remove temporary builder inline animation.
+                 */
+
+                element.style.removeProperty(
+                    "animation"
+                );
 
 
-            element.removeAttribute(
-                "data-html-type"
-            );
+                /*
+                 * Ensure animation class exists.
+                 */
+
+                element.classList.add(
+                    animation
+                );
+
+            }
+        );
 
 
-            element.removeAttribute(
-                "data-node-id"
-            );
+    /*
+     * =====================================================
+     * REMOVE EDITOR ATTRIBUTES
+     * =====================================================
+     */
+
+    clone
+        .querySelectorAll("*")
+        .forEach(
+            function (element) {
+
+                element.removeAttribute(
+                    "contenteditable"
+                );
 
 
-            element.removeAttribute(
-                "data-export-src"
-            );
+                element.removeAttribute(
+                    "draggable"
+                );
 
 
-            element.removeAttribute(
-                "data-builder-type"
-            );
+                element.removeAttribute(
+                    "data-element-id"
+                );
 
 
-            element.removeAttribute(
-                "data-builder-id"
-            );
-
-        }
-    );
+                element.removeAttribute(
+                    "data-html-type"
+                );
 
 
-/*
- * ---------------------------------------------------------
- * REMOVE EDITOR WRAPPER CLASSES
- *
- * Keep actual HTML/CSS classes.
- * ---------------------------------------------------------
- */
+                element.removeAttribute(
+                    "data-node-id"
+                );
 
+
+                element.removeAttribute(
+                    "data-builder-type"
+                );
+
+
+                element.removeAttribute(
+                    "data-builder-id"
+                );
+
+
+                element.removeAttribute(
+                    "data-export-src"
+                );
+
+
+                element.removeAttribute(
+                    "data-editor-only"
+                );
+
+                element.style.removeProperty(
+    "cursor"
+);
+
+
+element.style.removeProperty(
+    "resize"
+);
+
+
+element.style.removeProperty(
+    "overflow"
+);
+
+            }
+        );
+
+
+    /*
+     * =====================================================
+     * REMOVE BUILDER STATE CLASSES
+     * =====================================================
+     */
+
+    clone
+        .querySelectorAll(
+            ".html-design-element"
+        )
+        .forEach(
+            function (element) {
+
+                element.classList.remove(
+                    "html-design-element"
+                );
+
+
+                element.classList.remove(
+                    "html-element-selected"
+                );
+
+
+                element.classList.remove(
+                    "html-element-dragging"
+                );
+
+            }
+        );
+
+
+    /*
+     * =====================================================
+     * REMOVE OTHER SELECTED STATES
+     * =====================================================
+     */
+
+    clone
+        .querySelectorAll(
+            ".selected"
+        )
+        .forEach(
+            function (element) {
+
+                element.classList.remove(
+                    "selected"
+                );
+
+            }
+        );
+
+
+    // clone
+    //     .querySelectorAll(
+    //         ".html-element-selected"
+    //     )
+    //     .forEach(
+    //         function (element) {
+
+    //             element.classList.remove(
+    //                 "html-element-selected"
+    //             );
+
+    //         }
+    //     );
+
+
+    /*
+     * =====================================================
+     * REMOVE EMPTY EDITOR PLACEHOLDERS
+     * =====================================================
+     */
+
+    clone
+        .querySelectorAll(
+            "[data-editor-only='true']"
+        )
+        .forEach(
+            function (element) {
+
+                element.remove();
+
+            }
+        );
+
+
+    /*
+     * =====================================================
+     * REMOVE BUILDER RESIZE STYLES
+     * =====================================================
+     */
+
+    clone
+        .querySelectorAll("*")
+        .forEach(
+            function (element) {
+
+                element.style.removeProperty(
+                    "resize"
+                );
+
+
+                /*
+                 * Only remove overflow:auto if it
+                 * came from builder resizing.
+                 */
+
+                if (
+                    element.style.overflow ===
+                    "auto"
+                ) {
+
+                    element.style.removeProperty(
+                        "overflow"
+                    );
+
+                }
+
+            }
+        );
 clone
     .querySelectorAll(
-        ".html-design-element"
+        ".html-element-resize-hint"
     )
     .forEach(
-        function (element) {
-
-            element.classList.remove(
-                "html-design-element"
-            );
-
-        }
-    );
-
-
-/*
- * Remove selected state classes.
- */
-
-clone
-    .querySelectorAll(
-        ".selected"
-    )
-    .forEach(
-        function (element) {
-
-            element.classList.remove(
-                "selected"
-            );
-
-        }
-    );
-
-
-/*
- * ---------------------------------------------------------
- * REMOVE EMPTY EDITOR PLACEHOLDER ELEMENTS
- * ---------------------------------------------------------
- */
-
-clone
-    .querySelectorAll(
-        "[data-editor-only='true']"
-    )
-    .forEach(
-        function (element) {
+        function (
+            element
+        ) {
 
             element.remove();
 
         }
     );
 
+    /*
+     * =====================================================
+     * RETURN FINAL EXPORT HTML
+     * =====================================================
+     */
 
-/*
- * ---------------------------------------------------------
- * RETURN FINAL HTML
- * ---------------------------------------------------------
- */
-
-return clone.innerHTML;
-
+    return clone.innerHTML;
 
 };
 
 
 function initializeVisualHtmlCssBuilder() {
-
+     
     injectVisualHtmlBuilderStyles();
     injectVisualHtmlBuilderAnimationStyles();
+    initializeVisualHtmlDownloadControls();
+
     const builder =
         document.getElementById(
             "visualHtmlCssBuilder"
@@ -4166,200 +4796,194 @@ window.updateGeneratedCss =
 // };
 
 
-window.previewVisualHtml =
-function () {
+// window.previewVisualHtml =
+// function () {
 
-    const html =
-        window.getVisualBuilderHtml
-            ? window.getVisualBuilderHtml()
-            : "";
+//     const completeHtml =
 
-
-    if (!html.trim()) {
-
-        alert(
-            "Create an HTML design first."
-        );
-
-        return;
-
-    }
+//         window.getCompleteVisualBuilderDocument();
 
 
-    const css =
-        document.querySelector(
-            "#visualCssOutput"
-        )?.value || "";
+//     const previewWindow =
+//         window.open(
+//             "",
+//             "_blank"
+//         );
 
 
-    const previewWindow =
-        window.open(
-            "",
-            "_blank"
-        );
+//     if (
+//         !previewWindow
+//     ) {
+
+//         alert(
+//             "Preview window was blocked by the browser."
+//         );
+//         alert(
+//             "Popup blocked. Please allow popups."
+//         );
+
+//         return;
+
+//     }
 
 
-    if (!previewWindow) {
-
-        alert(
-            "Popup blocked. Please allow popups."
-        );
-
-        return;
-
-    }
+//     previewWindow.document.open();
 
 
-    previewWindow.document.open();
+//     previewWindow.document.write(
+//         completeHtml
+//     );
 
 
-    previewWindow.document.write(
-
-        "<!DOCTYPE html>" +
-
-        "<html>" +
-
-        "<head>" +
-
-        "<meta charset='UTF-8'>" +
-
-        "<meta name='viewport' " +
-        "content='width=device-width, initial-scale=1.0'>" +
-
-        "<title>Preview</title>" +
-
-        "<style>" +
-
-        "html,body{" +
-        "margin:0;" +
-        "padding:0;" +
-        "}" +
-
-        "*{" +
-        "box-sizing:border-box;" +
-        "}" +
-
-        "table{" +
-        "border-collapse:collapse;" +
-        "width:100%;" +
-        "}" +
-
-        "th,td{" +
-        "border:1px solid #cbd5e1;" +
-        "padding:8px;" +
-        "}" +
-
-        css +
-
-        "</style>" +
-
-        "</head>" +
-
-        "<body>" +
-
-        html +
-
-        "</body>" +
-
-        "</html>"
-
-    );
+//     previewWindow.document.close();
 
 
-    previewWindow.document.close();
-
-};
+// };
     /* =====================================================
        DOWNLOAD COMPLETE HTML
     ===================================================== */
 
-window.downloadVisualHtml =
-function () {
+// window.downloadVisualHtml =
+// function () {
 
-    const html =
-        window.getVisualBuilderHtml
-            ? window.getVisualBuilderHtml()
-            : "";
-
-
-    if (!html.trim()) {
-
-        alert(
-            "Create an HTML design first."
-        );
-
-        return;
-
-    }
+//     const html =
+//         window.getVisualBuilderHtml
+//             ? window.getVisualBuilderHtml()
+//             : "";
 
 
-    const css =
-        window.getVisualBuilderCss
-            ? window.getVisualBuilderCss()
-            : document
-                .querySelector(
-                    "#visualCssOutput"
-                )
-                ?.value || "";
+//     if (!html.trim()) {
+
+//         alert(
+//             "Create an HTML design first."
+//         );
+
+//         return;
+
+//     }
 
 
-    const completeHtml =
+//     const css =
+//         window.getVisualBuilderCss
+//             ? window.getVisualBuilderCss()
+//             : document
+//                 .querySelector(
+//                     "#visualCssOutput"
+//                 )
+//                 ?.value || "";
 
-        "<!DOCTYPE html>\n" +
 
-        "<html lang=\"en\">\n" +
+//     const completeHtml =
 
-        "<head>\n" +
+//         "<!DOCTYPE html>\n" +
 
-        "<meta charset=\"UTF-8\">\n" +
+//         "<html lang=\"en\">\n" +
 
-        "<meta name=\"viewport\" " +
-        "content=\"width=device-width, initial-scale=1.0\">\n" +
+//         "<head>\n" +
 
-        "<title>Generated Website</title>\n" +
+//         "<meta charset=\"UTF-8\">\n" +
 
-        "<style>\n" +
+//         "<meta name=\"viewport\" " +
+//         "content=\"width=device-width, initial-scale=1.0\">\n" +
 
-        "html, body {\n" +
-        "    margin: 0;\n" +
-        "    padding: 0;\n" +
-        "}\n\n" +
+//         "<title>Generated Website</title>\n" +
 
-        "* {\n" +
-        "    box-sizing: border-box;\n" +
-        "}\n\n" +
+//         "<style>\n" +
 
-        "table {\n" +
-        "    border-collapse: collapse;\n" +
-        "    width: 100%;\n" +
-        "}\n\n" +
+//         "html, body {\n" +
+//         "    margin: 0;\n" +
+//         "    padding: 0;\n" +
+//         "}\n\n" +
 
-        "th, td {\n" +
-        "    border: 1px solid #cbd5e1;\n" +
-        "    padding: 8px;\n" +
-        "}\n\n" +
+//         "* {\n" +
+//         "    box-sizing: border-box;\n" +
+//         "}\n\n" +
 
-        css +
+//         "table {\n" +
+//         "    border-collapse: collapse;\n" +
+//         "    width: 100%;\n" +
+//         "}\n\n" +
 
-        "\n</style>\n" +
+//         "th, td {\n" +
+//         "    border: 1px solid #cbd5e1;\n" +
+//         "    padding: 8px;\n" +
+//         "}\n\n" +
 
-        "</head>\n" +
+//         css +
 
-        "<body>\n" +
+//         "\n</style>\n" +
 
-        html +
+//         "</head>\n" +
 
-        "\n</body>\n" +
+//         "<body>\n" +
 
-        "</html>";
+//         html +
 
+//         "\n</body>\n" +
+
+//         "</html>";
+
+
+//     const blob =
+//         new Blob(
+//             [completeHtml],
+//             {
+//                 type:
+//                     "text/html;charset=utf-8"
+//             }
+//         );
+
+
+//     const url =
+//         URL.createObjectURL(
+//             blob
+//         );
+
+
+//     const link =
+//         document.createElement(
+//             "a"
+//         );
+
+
+//     link.href =
+//         url;
+
+
+//     link.download =
+//         "generated-page.html";
+
+
+//     document.body.appendChild(
+//         link
+//     );
+
+
+//     link.click();
+
+
+//     link.remove();
+
+
+//     URL.revokeObjectURL(
+//         url
+//     );
+
+// };
+
+
+function downloadGeneratedFile(
+    fileName,
+    content,
+    mimeType
+) {
 
     const blob =
         new Blob(
-            [completeHtml],
+            [content],
             {
                 type:
-                    "text/html;charset=utf-8"
+                    mimeType
             }
         );
 
@@ -4381,7 +5005,7 @@ function () {
 
 
     link.download =
-        "generated-page.html";
+        fileName;
 
 
     document.body.appendChild(
@@ -4399,8 +5023,539 @@ function () {
         url
     );
 
-};
+}
 
+// window.generateCompleteVisualHtml =
+// function () {
+
+//     const bodyHtml =
+//         window.getVisualBuilderHtml
+//             ? window.getVisualBuilderHtml()
+//             : "";
+
+
+//     if (!bodyHtml) {
+
+//         alert(
+//             "Please add some elements before downloading."
+//         );
+
+//         return "";
+
+//     }
+
+
+//     const generatedCss =
+//         typeof window.getGeneratedVisualCss ===
+//         "function"
+
+//             ? window.getGeneratedVisualCss()
+
+//             : "";
+
+
+//     const animationCss =
+//         typeof window.getVisualAnimationCss ===
+//         "function"
+
+//             ? window.getVisualAnimationCss()
+
+//             : getDefaultVisualAnimationCss();
+
+
+//     return `<!DOCTYPE html>
+
+// <html lang="en">
+
+// <head>
+
+// <meta charset="UTF-8">
+
+// <meta
+//     name="viewport"
+//     content="width=device-width, initial-scale=1.0"
+// >
+
+// <title>
+// Generated HTML Design
+// </title>
+
+
+// <style>
+
+// /* =========================================
+//    GENERATED DESIGN CSS
+// ========================================= */
+
+// ${generatedCss}
+
+
+// /* =========================================
+//    ANIMATION CSS
+// ========================================= */
+
+// ${animationCss}
+
+
+// /* =========================================
+//    EXPORT SAFETY CSS
+// ========================================= */
+
+// html,
+// body {
+
+//     margin: 0;
+
+//     padding: 0;
+
+//     width: 100%;
+
+//     min-height: 100%;
+
+// }
+
+
+// body {
+
+//     font-family:
+//         Arial,
+//         sans-serif;
+
+//     box-sizing:
+//         border-box;
+
+// }
+
+
+// * {
+
+//     box-sizing:
+//         border-box;
+
+// }
+
+
+// img {
+
+//     max-width:
+//         100%;
+
+//     height:
+//         auto;
+
+// }
+
+
+// video {
+
+//     max-width:
+//         100%;
+
+//     height:
+//         auto;
+
+// }
+
+
+// audio {
+
+//     max-width:
+//         100%;
+
+// }
+
+// </style>
+
+// </head>
+
+
+// <body>
+
+// ${bodyHtml}
+
+
+// <script>
+
+// /* =========================================
+//    GENERATED BUTTON ACTIONS
+// ========================================= */
+
+// document
+//     .querySelectorAll(
+//         "[data-button-action]"
+//     )
+//     .forEach(
+//         function (
+//             button
+//         ) {
+
+//             button.addEventListener(
+//                 "click",
+//                 function () {
+
+//                     const type =
+//                         button.dataset.buttonAction;
+
+
+//                     const value =
+//                         button.dataset.buttonActionValue;
+
+
+//                     if (
+//                         type === "url" &&
+//                         value
+//                     ) {
+
+//                         window.open(
+//                             value,
+//                             "_blank"
+//                         );
+
+//                     }
+
+
+//                     if (
+//                         type === "alert" &&
+//                         value
+//                     ) {
+
+//                         alert(
+//                             value
+//                         );
+
+//                     }
+
+//                 }
+//             );
+
+//         }
+//     );
+
+// </script>
+
+
+// </body>
+
+// </html>`;
+
+// };
+
+// function getDefaultVisualAnimationCss() {
+
+//     return `
+
+// /* =========================================
+//    FADE IN
+// ========================================= */
+
+// @keyframes htmlFadeIn {
+
+//     from {
+
+//         opacity: 0;
+
+//     }
+
+//     to {
+
+//         opacity: 1;
+
+//     }
+
+// }
+
+
+// .fade-in {
+
+//     animation:
+//         htmlFadeIn
+//         1.5s
+//         ease
+//         infinite
+//         alternate;
+
+// }
+
+
+// /* =========================================
+//    SLIDE LEFT
+// ========================================= */
+
+// @keyframes htmlSlideLeft {
+
+//     from {
+
+//         opacity: 0;
+
+//         transform:
+//             translateX(-40px);
+
+//     }
+
+//     to {
+
+//         opacity: 1;
+
+//         transform:
+//             translateX(0);
+
+//     }
+
+// }
+
+
+// .slide-left {
+
+//     animation:
+//         htmlSlideLeft
+//         1.2s
+//         ease
+//         infinite
+//         alternate;
+
+// }
+
+
+// /* =========================================
+//    SLIDE RIGHT
+// ========================================= */
+
+// @keyframes htmlSlideRight {
+
+//     from {
+
+//         opacity: 0;
+
+//         transform:
+//             translateX(40px);
+
+//     }
+
+//     to {
+
+//         opacity: 1;
+
+//         transform:
+//             translateX(0);
+
+//     }
+
+// }
+
+
+// .slide-right {
+
+//     animation:
+//         htmlSlideRight
+//         1.2s
+//         ease
+//         infinite
+//         alternate;
+
+// }
+
+
+// /* =========================================
+//    SLIDE UP
+// ========================================= */
+
+// @keyframes htmlSlideUp {
+
+//     from {
+
+//         opacity: 0;
+
+//         transform:
+//             translateY(40px);
+
+//     }
+
+//     to {
+
+//         opacity: 1;
+
+//         transform:
+//             translateY(0);
+
+//     }
+
+// }
+
+
+// .slide-up {
+
+//     animation:
+//         htmlSlideUp
+//         1.2s
+//         ease
+//         infinite
+//         alternate;
+
+// }
+
+
+// /* =========================================
+//    SLIDE DOWN
+// ========================================= */
+
+// @keyframes htmlSlideDown {
+
+//     from {
+
+//         opacity: 0;
+
+//         transform:
+//             translateY(-40px);
+
+//     }
+
+//     to {
+
+//         opacity: 1;
+
+//         transform:
+//             translateY(0);
+
+//     }
+
+// }
+
+
+// .slide-down {
+
+//     animation:
+//         htmlSlideDown
+//         1.2s
+//         ease
+//         infinite
+//         alternate;
+
+// }
+
+
+// /* =========================================
+//    ZOOM
+// ========================================= */
+
+// @keyframes htmlZoomIn {
+
+//     from {
+
+//         opacity: 0;
+
+//         transform:
+//             scale(0.7);
+
+//     }
+
+//     to {
+
+//         opacity: 1;
+
+//         transform:
+//             scale(1);
+
+//     }
+
+// }
+
+
+// .zoom-in {
+
+//     animation:
+//         htmlZoomIn
+//         1.2s
+//         ease
+//         infinite
+//         alternate;
+
+// }
+
+
+// /* =========================================
+//    PULSE
+// ========================================= */
+
+// @keyframes htmlPulse {
+
+//     0% {
+
+//         transform:
+//             scale(1);
+
+//     }
+
+//     50% {
+
+//         transform:
+//             scale(1.05);
+
+//     }
+
+//     100% {
+
+//         transform:
+//             scale(1);
+
+//     }
+
+// }
+
+
+// .pulse {
+
+//     animation:
+//         htmlPulse
+//         1.5s
+//         ease-in-out
+//         infinite;
+
+// }
+
+
+// /* =========================================
+//    BOUNCE
+// ========================================= */
+
+// @keyframes htmlBounce {
+
+//     0% {
+
+//         transform:
+//             translateY(0);
+
+//     }
+
+//     50% {
+
+//         transform:
+//             translateY(-15px);
+
+//     }
+
+//     100% {
+
+//         transform:
+//             translateY(0);
+
+//     }
+
+// }
+
+
+// .bounce {
+
+//     animation:
+//         htmlBounce
+//         1.2s
+//         ease
+//         infinite;
+
+// }
+
+// `;
+
+// }
     /* =====================================================
        HELPERS
     ===================================================== */
@@ -6547,7 +7702,1378 @@ document.addEventListener(
 
     }
 );
-    /* =========================================================
+   
+// document
+//     .getElementById(
+//         "htmlDownloadMenuToggle"
+//     )
+//     ?.addEventListener(
+//         "click",
+//         function (event) {
+
+//             event.stopPropagation();
+
+
+//             const menu =
+//                 document.getElementById(
+//                     "htmlDownloadMenu"
+//                 );
+
+
+//             if (!menu) {
+//                 return;
+//             }
+
+
+//             menu.classList.toggle(
+//                 "show"
+//             );
+
+//         }
+//     );
+
+    document.addEventListener(
+    "click",
+    function (event) {
+
+        const wrapper =
+            event.target.closest(
+                ".html-download-menu-wrapper"
+            );
+
+
+        if (wrapper) {
+            return;
+        }
+
+
+        // const menu =
+        //     document.getElementById(
+        //         "htmlDownloadMenu"
+        //     );
+
+
+        // if (menu) {
+
+        //     menu.classList.remove(
+        //         "show"
+        //     );
+
+        // }
+
+    }
+);
+
+window.getCompleteVisualHtmlDocument =
+function () {
+
+    const bodyHtml =
+        window.getVisualBuilderHtml
+            ? window.getVisualBuilderHtml()
+            : "";
+
+
+    const generatedCss =
+        getVisualBuilderExportCss();
+
+
+    const generatedJs =
+        getVisualBuilderExportJs();
+
+
+    return `<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>
+Visual HTML Design
+</title>
+
+
+<style>
+
+${generatedCss}
+
+</style>
+
+</head>
+
+
+<body>
+
+${bodyHtml}
+
+
+<script>
+
+${generatedJs}
+
+</script>
+
+
+</body>
+
+</html>`;
+
+};
+
+// function getVisualBuilderExportCss() {
+
+//     return `
+
+// * {
+
+//     box-sizing:
+//         border-box;
+
+// }
+
+
+// body {
+
+//     margin: 0;
+
+//     padding: 20px;
+
+//     font-family:
+//         Arial,
+//         sans-serif;
+
+// }
+
+
+// img {
+
+//     max-width: 100%;
+
+//     height: auto;
+
+// }
+
+
+// video {
+
+//     max-width: 100%;
+
+//     height: auto;
+
+// }
+
+
+// audio {
+
+//     max-width: 100%;
+
+// }
+
+
+// table {
+
+//     width: 100%;
+
+//     border-collapse:
+//         collapse;
+
+// }
+
+
+// th,
+// td {
+
+//     border:
+//         1px solid #333;
+
+//     padding:
+//         8px;
+
+// }
+
+
+// a {
+
+//     color:
+//         #2563eb;
+
+// }
+
+
+// `;
+
+// }
+// function getVisualBuilderExportJs() {
+
+//     return `
+
+// document
+//     .querySelectorAll(
+//         "[data-button-action]"
+//     )
+//     .forEach(
+//         function (button) {
+
+//             button.addEventListener(
+//                 "click",
+//                 function () {
+
+//                     const action =
+//                         button.dataset.buttonAction;
+
+
+//                     const value =
+//                         button.dataset.buttonActionValue;
+
+
+//                     if (
+//                         action === "url"
+//                     ) {
+
+//                         if (value) {
+
+//                             window.location.href =
+//                                 value;
+
+//                         }
+
+//                     }
+
+
+//                     if (
+//                         action === "alert"
+//                     ) {
+
+//                         alert(
+//                             value || ""
+//                         );
+
+//                     }
+
+//                 }
+//             );
+
+//         }
+//     );
+
+// `;
+
+// }
+
+// document
+//     .getElementById(
+//         "downloadHtmlViewBtn"
+//     )
+//     ?.addEventListener(
+//         "click",
+//         function () {
+
+//             const html =
+//                 window.getCompleteVisualHtmlDocument();
+
+
+//             downloadVisualHtmlFile(
+//                 html,
+//                 "visual-design.html"
+//             );
+
+
+//             document
+//                 .getElementById(
+//                     "htmlDownloadMenu"
+//                 )
+//                 ?.classList.remove(
+//                     "show"
+//                 );
+
+//         }
+//     );
+
+    // document
+    // .getElementById(
+    //     "downloadHtmlCodeBtn"
+    // )
+    // ?.addEventListener(
+    //     "click",
+    //     function () {
+
+    //         const html =
+    //             window.getCompleteVisualHtmlDocument();
+
+
+    //         downloadVisualHtmlFile(
+    //             html,
+    //             "visual-design-source.html"
+    //         );
+
+
+    //         document
+    //             .getElementById(
+    //                 "htmlDownloadMenu"
+    //             )
+    //             ?.classList.remove(
+    //                 "show"
+    //             );
+
+    //     }
+    // );
+
+    function downloadVisualHtmlFile(
+    content,
+    fileName
+) {
+
+    const blob =
+        new Blob(
+
+            [
+                content
+            ],
+
+            {
+                type:
+                    "text/html;charset=utf-8"
+            }
+
+        );
+
+
+    const url =
+        URL.createObjectURL(
+            blob
+        );
+
+
+    const link =
+        document.createElement(
+            "a"
+        );
+
+
+    link.href =
+        url;
+
+
+    link.download =
+        fileName;
+
+
+    document.body.appendChild(
+        link
+    );
+
+
+    link.click();
+
+
+    link.remove();
+
+
+    URL.revokeObjectURL(
+        url
+    );
+
+}
+
+// function downloadVisualBuilderFile(
+//     content,
+//     fileName,
+//     mimeType
+// ) {
+
+//     const blob =
+//         new Blob(
+//             [
+//                 content
+//             ],
+//             {
+//                 type:
+//                     mimeType
+//             }
+//         );
+
+
+//     const url =
+//         URL.createObjectURL(
+//             blob
+//         );
+
+
+//     const link =
+//         document.createElement(
+//             "a"
+//         );
+
+
+//     link.href =
+//         url;
+
+
+//     link.download =
+//         fileName;
+
+
+//     document.body.appendChild(
+//         link
+//     );
+
+
+//     link.click();
+
+
+//     link.remove();
+
+
+//     URL.revokeObjectURL(
+//         url
+//     );
+
+// }
+
+// window.getCompleteVisualBuilderDocument =
+// function () {
+
+//     const html =
+
+//         window.getVisualBuilderHtml
+//             ? window.getVisualBuilderHtml()
+//             : "";
+
+
+//     const css =
+
+//         window.getVisualBuilderCss
+//             ? window.getVisualBuilderCss()
+//             : "";
+
+
+//     // const animationCss =
+//     //     getVisualBuilderAnimationExportCss();
+
+
+//     const javascript =
+//         getVisualBuilderExportJavascript();
+
+
+//     return `
+// <!DOCTYPE html>
+
+// <html lang="en">
+
+// <head>
+
+// <meta charset="UTF-8">
+
+// <meta
+//     name="viewport"
+//     content="width=device-width, initial-scale=1.0"
+// >
+
+// <title>
+// Generated HTML Design
+// </title>
+
+
+// <style>
+
+// ${css}
+
+
+// ${animationCss}
+
+// </style>
+
+// </head>
+
+
+// <body>
+
+// ${html}
+
+
+// <script>
+
+// ${javascript}
+
+// </script>
+
+
+// </body>
+
+// </html>
+// `;
+
+// };
+
+// function getVisualBuilderAnimationExportCss() {
+
+//     return `
+
+// /* =========================================
+//    FADE IN
+// ========================================= */
+
+// @keyframes htmlFadeIn {
+
+//     from {
+
+//         opacity: 0;
+
+//     }
+
+//     to {
+
+//         opacity: 1;
+
+//     }
+
+// }
+
+
+// .fade-in {
+
+//     animation:
+//         htmlFadeIn
+//         1.5s
+//         ease
+//         infinite
+//         alternate;
+
+// }
+
+
+
+// /* =========================================
+//    SLIDE LEFT
+// ========================================= */
+
+// @keyframes htmlSlideLeft {
+
+//     from {
+
+//         opacity: 0;
+
+//         transform:
+//             translateX(
+//                 -40px
+//             );
+
+//     }
+
+//     to {
+
+//         opacity: 1;
+
+//         transform:
+//             translateX(
+//                 0
+//             );
+
+//     }
+
+// }
+
+
+// .slide-left {
+
+//     animation:
+//         htmlSlideLeft
+//         1.2s
+//         ease
+//         infinite
+//         alternate;
+
+// }
+
+
+
+// /* =========================================
+//    SLIDE RIGHT
+// ========================================= */
+
+// @keyframes htmlSlideRight {
+
+//     from {
+
+//         opacity: 0;
+
+//         transform:
+//             translateX(
+//                 40px
+//             );
+
+//     }
+
+//     to {
+
+//         opacity: 1;
+
+//         transform:
+//             translateX(
+//                 0
+//             );
+
+//     }
+
+// }
+
+
+// .slide-right {
+
+//     animation:
+//         htmlSlideRight
+//         1.2s
+//         ease
+//         infinite
+//         alternate;
+
+// }
+
+
+
+// /* =========================================
+//    SLIDE UP
+// ========================================= */
+
+// @keyframes htmlSlideUp {
+
+//     from {
+
+//         opacity: 0;
+
+//         transform:
+//             translateY(
+//                 40px
+//             );
+
+//     }
+
+//     to {
+
+//         opacity: 1;
+
+//         transform:
+//             translateY(
+//                 0
+//             );
+
+//     }
+
+// }
+
+
+// .slide-up {
+
+//     animation:
+//         htmlSlideUp
+//         1.2s
+//         ease
+//         infinite
+//         alternate;
+
+// }
+
+
+
+// /* =========================================
+//    SLIDE DOWN
+// ========================================= */
+
+// @keyframes htmlSlideDown {
+
+//     from {
+
+//         opacity: 0;
+
+//         transform:
+//             translateY(
+//                 -40px
+//             );
+
+//     }
+
+//     to {
+
+//         opacity: 1;
+
+//         transform:
+//             translateY(
+//                 0
+//             );
+
+//     }
+
+// }
+
+
+// .slide-down {
+
+//     animation:
+//         htmlSlideDown
+//         1.2s
+//         ease
+//         infinite
+//         alternate;
+
+// }
+
+
+
+// /* =========================================
+//    ZOOM IN
+// ========================================= */
+
+// @keyframes htmlZoomIn {
+
+//     from {
+
+//         opacity: 0;
+
+//         transform:
+//             scale(
+//                 0.7
+//             );
+
+//     }
+
+//     to {
+
+//         opacity: 1;
+
+//         transform:
+//             scale(
+//                 1
+//             );
+
+//     }
+
+// }
+
+
+// .zoom-in {
+
+//     animation:
+//         htmlZoomIn
+//         1.2s
+//         ease
+//         infinite
+//         alternate;
+
+// }
+
+
+
+// /* =========================================
+//    PULSE
+// ========================================= */
+
+// @keyframes htmlPulse {
+
+//     0% {
+
+//         transform:
+//             scale(
+//                 1
+//             );
+
+//     }
+
+//     50% {
+
+//         transform:
+//             scale(
+//                 1.05
+//             );
+
+//     }
+
+//     100% {
+
+//         transform:
+//             scale(
+//                 1
+//             );
+
+//     }
+
+// }
+
+
+// .pulse {
+
+//     animation:
+//         htmlPulse
+//         1.5s
+//         ease-in-out
+//         infinite;
+
+// }
+
+
+
+// /* =========================================
+//    BOUNCE
+// ========================================= */
+
+// @keyframes htmlBounce {
+
+//     0% {
+
+//         transform:
+//             translateY(
+//                 0
+//             );
+
+//     }
+
+//     50% {
+
+//         transform:
+//             translateY(
+//                 -15px
+//             );
+
+//     }
+
+//     100% {
+
+//         transform:
+//             translateY(
+//                 0
+//             );
+
+//     }
+
+// }
+
+
+// .bounce {
+
+//     animation:
+//         htmlBounce
+//         1.2s
+//         ease
+//         infinite;
+
+// }
+
+// `;
+
+// }
+
+function getVisualBuilderExportJavascript() {
+
+    return `
+
+document
+    .querySelectorAll(
+        "[data-button-action]"
+    )
+    .forEach(
+        function (
+            button
+        ) {
+
+            button.addEventListener(
+                "click",
+                function () {
+
+                    const type =
+                        button.dataset
+                            .buttonAction;
+
+
+                    const value =
+                        button.dataset
+                            .buttonActionValue;
+
+
+                    if (
+                        type === "url" &&
+                        value
+                    ) {
+
+                        window.open(
+                            value,
+                            "_blank"
+                        );
+
+                    }
+
+
+                    if (
+                        type === "alert" &&
+                        value
+                    ) {
+
+                        alert(
+                            value
+                        );
+
+                    }
+
+                }
+            );
+
+        }
+    );
+
+`;
+
+}
+
+function downloadVisualBuilderCode() {
+
+    const html =
+
+        window.getCompleteVisualBuilderDocument();
+
+
+    downloadVisualBuilderFile(
+
+        html,
+
+        "generated-design-code.txt",
+
+        "text/plain"
+
+    );
+
+}
+
+// document
+//     .getElementById(
+//         "downloadVisualHtmlMenuBtn"
+//     )
+//     ?.addEventListener(
+//         "click",
+//         function (event) {
+
+//             event.stopPropagation();
+
+
+//             const menu =
+//                 document.getElementById(
+//                     "downloadVisualHtmlMenu"
+//                 );
+
+
+//             if (!menu) {
+
+//                 return;
+
+//             }
+
+
+//             menu.classList.toggle(
+//                 "html-download-menu-visible"
+//             );
+
+//         }
+//     );
+
+   document.addEventListener(
+    "click",
+    function (event) {
+
+        const wrapper =
+            event.target.closest(
+                ".html-download-wrapper"
+            );
+
+
+        if (wrapper) {
+
+            return;
+
+        }
+
+
+        document
+            .getElementById(
+                "downloadVisualHtmlMenu"
+            )
+            ?.classList.remove(
+                "html-download-menu-visible"
+            );
+
+    }
+);
+
+
+document
+    .getElementById(
+        "downloadVisualHtmlViewBtn"
+    )
+    ?.addEventListener(
+        "click",
+        function () {
+
+            const generatedHtml =
+                window.generateVisualBuilderCompleteDocument();
+
+
+            if (!generatedHtml) {
+
+                alert(
+                    "Please add some elements first."
+                );
+
+                return;
+
+            }
+
+
+            const blob =
+                new Blob(
+                    [
+                        generatedHtml
+                    ],
+                    {
+                        type:
+                            "text/html"
+                    }
+                );
+
+
+            const downloadUrl =
+                URL.createObjectURL(
+                    blob
+                );
+
+
+            const downloadLink =
+                document.createElement(
+                    "a"
+                );
+
+
+            downloadLink.href =
+                downloadUrl;
+
+
+            downloadLink.download =
+                "generated-design.html";
+
+
+            document.body.appendChild(
+                downloadLink
+            );
+
+
+            downloadLink.click();
+
+
+            downloadLink.remove();
+
+
+            URL.revokeObjectURL(
+                downloadUrl
+            );
+
+        }
+    );
+
+document
+    .getElementById(
+        "downloadVisualHtmlCodeBtn"
+    )
+    ?.addEventListener(
+        "click",
+        function () {
+
+            const generatedCode =
+                window.generateVisualBuilderCompleteDocument();
+
+
+            if (!generatedCode) {
+
+                alert(
+                    "Please add some elements first."
+                );
+
+                return;
+
+            }
+
+
+            const blob =
+                new Blob(
+                    [
+                        generatedCode
+                    ],
+                    {
+                        type:
+                            "text/plain"
+                    }
+                );
+
+
+            const downloadUrl =
+                URL.createObjectURL(
+                    blob
+                );
+
+
+            const downloadLink =
+                document.createElement(
+                    "a"
+                );
+
+
+            downloadLink.href =
+                downloadUrl;
+
+
+            downloadLink.download =
+                "generated-design-code.txt";
+
+
+            document.body.appendChild(
+                downloadLink
+            );
+
+
+            downloadLink.click();
+
+
+            downloadLink.remove();
+
+
+            URL.revokeObjectURL(
+                downloadUrl
+            );
+
+        }
+    );
+
+// document
+//     .getElementById(
+//         "downloadVisualHtmlBtn"
+//     )
+//     ?.addEventListener(
+//         "click",
+//         function () {
+
+//             document
+//                 .getElementById(
+//                     "downloadVisualHtmlViewBtn"
+//                 )
+//                 ?.click();
+
+//         }
+//     );
+
+//     function initializeVisualHtmlDownloadControls() {
+
+//     // const mainDownloadButton =
+//     //     document.getElementById(
+//     //         "downloadVisualHtmlBtn"
+//     //     );
+
+
+//     const menuButton =
+//         document.getElementById(
+//             "downloadVisualHtmlMenuBtn"
+//         );
+
+
+//     const downloadMenu =
+//         document.getElementById(
+//             "downloadVisualHtmlMenu"
+//         );
+
+
+//     const downloadViewButton =
+//         document.getElementById(
+//             "downloadVisualHtmlViewBtn"
+//         );
+
+
+//     const downloadCodeButton =
+//         document.getElementById(
+//             "downloadVisualHtmlCodeBtn"
+//         );
+
+
+//     // if (
+//     //     !mainDownloadButton ||
+//     //     !menuButton ||
+//     //     !downloadMenu
+//     // ) {
+
+//     //     console.warn(
+//     //         "Visual download controls not found."
+//     //     );
+
+//     //     return;
+
+//     // }
+
+
+//     /*
+//      * MAIN DOWNLOAD BUTTON
+//      * Downloads HTML view directly.
+//      */
+
+//     mainDownloadButton.addEventListener(
+//         "click",
+//         function (event) {
+
+//             event.preventDefault();
+
+//             downloadVisualHtmlView();
+
+//         }
+//     );
+
+
+//     /*
+//      * ARROW BUTTON
+//      * Open / close menu.
+//      */
+
+//     menuButton.addEventListener(
+//         "click",
+//         function (event) {
+
+//             event.preventDefault();
+
+//             event.stopPropagation();
+
+
+//             downloadMenu.classList.toggle(
+//                 "html-download-menu-visible"
+//             );
+
+//         }
+//     );
+
+
+//     /*
+//      * DOWNLOAD VIEW
+//      */
+
+//     downloadViewButton?.addEventListener(
+//         "click",
+//         function (event) {
+
+//             event.preventDefault();
+
+//             event.stopPropagation();
+
+
+//             downloadVisualHtmlView();
+
+
+//             downloadMenu.classList.remove(
+//                 "html-download-menu-visible"
+//             );
+
+//         }
+//     );
+
+
+//     /*
+//      * DOWNLOAD CODE
+//      */
+
+//     downloadCodeButton?.addEventListener(
+//         "click",
+//         function (event) {
+
+//             event.preventDefault();
+
+//             event.stopPropagation();
+
+
+//          //   downloadVisualHtmlCode();
+
+
+//             downloadMenu.classList.remove(
+//                 "html-download-menu-visible"
+//             );
+
+//         }
+//     );
+
+
+
+// }
+
+    function normalizeImageUrl(
+    url
+) {
+
+    if (!url) {
+
+        return "";
+
+    }
+
+
+    url =
+        url.trim();
+
+
+    /*
+     * Bing image result URL.
+     */
+
+    if (
+        url.includes(
+            "bing.com/images/search"
+        )
+    ) {
+
+        try {
+
+            const parsedUrl =
+                new URL(
+                    url
+                );
+
+
+            const mediaUrl =
+                parsedUrl.searchParams.get(
+                    "mediaurl"
+                );
+
+
+            if (
+                mediaUrl
+            ) {
+
+                return decodeURIComponent(
+                    mediaUrl
+                );
+
+            }
+
+        }
+        catch (error) {
+
+            console.warn(
+                "Unable to parse Bing image URL",
+                error
+            );
+
+        }
+
+    }
+
+
+    return url;
+
+}
+
+/* =========================================================
    GET CURRENT ELEMENT SAFELY
 ========================================================= */
 
@@ -6573,6 +9099,752 @@ function () {
 
 
     return element;
+
+};
+
+// window.downloadVisualHtmlView =
+// function () {
+
+//     const html =
+//         window.generateCompleteVisualHtml();
+
+
+//     if (!html) {
+
+//         return;
+
+//     }
+
+
+//     downloadGeneratedFile(
+
+//         "visual-design.html",
+
+//         html,
+
+//         "text/html"
+
+//     );
+
+// };
+
+// window.downloadVisualHtmlCode =
+// function () {
+
+//     // const html =
+//     //     window.generateCompleteVisualHtml();
+
+
+//     // if (!html) {
+
+//     //     return;
+
+//     // }
+
+
+//     // downloadGeneratedFile(
+
+//     //     "visual-design-code.txt",
+
+//     //     html,
+
+//     //     "text/plain"
+
+//     // );
+
+// };
+
+// document.addEventListener(
+//     "DOMContentLoaded",
+//     function () {
+
+//         const downloadBtn =
+//             document.getElementById(
+//                 "downloadVisualHtmlBtn"
+//             );
+
+
+//         const menuBtn =
+//             document.getElementById(
+//                 "downloadVisualHtmlMenuBtn"
+//             );
+
+
+//         const menu =
+//             document.getElementById(
+//                 "downloadVisualHtmlMenu"
+//             );
+
+
+//         const viewBtn =
+//             document.getElementById(
+//                 "downloadVisualHtmlViewBtn"
+//             );
+
+
+//         const codeBtn =
+//             document.getElementById(
+//                 "downloadVisualHtmlCodeBtn"
+//             );
+
+
+//         /*
+//          * MAIN DOWNLOAD BUTTON
+//          */
+
+//         downloadBtn
+//             ?.addEventListener(
+//                 "click",
+//                 function () {
+
+//                     window.downloadVisualHtmlView();
+
+//                 }
+//             );
+
+
+//         /*
+//          * ARROW MENU BUTTON
+//          */
+
+//         menuBtn
+//             ?.addEventListener(
+//                 "click",
+//                 function (
+//                     event
+//                 ) {
+
+//                     event.stopPropagation();
+
+
+//                     menu.classList.toggle(
+//                         "html-download-menu-visible"
+//                     );
+
+//                 }
+//             );
+
+
+//         /*
+//          * DOWNLOAD HTML VIEW
+//          */
+
+//         viewBtn
+//             ?.addEventListener(
+//                 "click",
+//                 function () {
+
+//                     window.downloadVisualHtmlView();
+
+
+//                     menu.classList.remove(
+//                         "html-download-menu-visible"
+//                     );
+
+//                 }
+//             );
+
+
+//         /*
+//          * DOWNLOAD CODE
+//          */
+
+//         codeBtn
+//             ?.addEventListener(
+//                 "click",
+//                 function () {
+
+//                     window.downloadVisualHtmlCode();
+
+
+//                     menu.classList.remove(
+//                         "html-download-menu-visible"
+//                     );
+
+//                 }
+//             );
+
+
+//         /*
+//          * CLOSE MENU OUTSIDE
+//          */
+
+//         document.addEventListener(
+//             "click",
+//             function (
+//                 event
+//             ) {
+
+//                 if (
+//                     !event.target.closest(
+//                         ".html-download-wrapper"
+//                     )
+//                 ) {
+
+//                     menu?.classList.remove(
+//                         "html-download-menu-visible"
+//                     );
+
+//                 }
+
+//             }
+//         );
+
+//     }
+// );
+
+// function buildCompleteVisualHtmlDocument(
+//     builderHtml
+// ) {
+
+//     // const animationCss =
+//     //     getVisualBuilderAnimationCss();
+
+
+//     const exportedCss =
+//         getVisualBuilderExportCss();
+
+
+//     return `
+// <!DOCTYPE html>
+
+// <html lang="en">
+
+// <head>
+
+// <meta charset="UTF-8">
+
+// <meta
+//     name="viewport"
+//     content="width=device-width, initial-scale=1.0"
+// >
+
+// <title>
+// Visual HTML Design
+// </title>
+
+
+// <style>
+
+// ${exportedCss}
+
+
+// ${animationCss}
+
+// </style>
+
+// </head>
+
+
+// <body>
+
+// ${builderHtml}
+
+// </body>
+
+// </html>
+// `;
+
+// }
+
+// function getVisualBuilderAnimationCss() {
+
+//     return `
+
+// /* ===============================
+//    VISUAL BUILDER ANIMATIONS
+// ================================ */
+
+// .fade-in {
+
+//     animation:
+//         htmlFadeIn
+//         1.5s
+//         ease
+//         infinite;
+
+// }
+
+
+// .slide-left {
+
+//     animation:
+//         htmlSlideLeft
+//         1.5s
+//         ease
+//         infinite;
+
+// }
+
+
+// .slide-right {
+
+//     animation:
+//         htmlSlideRight
+//         1.5s
+//         ease
+//         infinite;
+
+// }
+
+
+// .slide-up {
+
+//     animation:
+//         htmlSlideUp
+//         1.5s
+//         ease
+//         infinite;
+
+// }
+
+
+// .slide-down {
+
+//     animation:
+//         htmlSlideDown
+//         1.5s
+//         ease
+//         infinite;
+
+// }
+
+
+// .zoom-in {
+
+//     animation:
+//         htmlZoomIn
+//         1.5s
+//         ease
+//         infinite;
+
+// }
+
+
+// .pulse {
+
+//     animation:
+//         htmlPulse
+//         1.5s
+//         ease-in-out
+//         infinite;
+
+// }
+
+
+// .bounce {
+
+//     animation:
+//         htmlBounce
+//         1.5s
+//         ease
+//         infinite;
+
+// }
+
+
+
+// /* ===============================
+//    KEYFRAMES
+// ================================ */
+
+// @keyframes htmlFadeIn {
+
+//     0% {
+
+//         opacity: 0;
+
+//     }
+
+
+//     100% {
+
+//         opacity: 1;
+
+//     }
+
+// }
+
+
+// @keyframes htmlSlideLeft {
+
+//     0% {
+
+//         opacity: 0;
+
+//         transform:
+//             translateX(
+//                 -40px
+//             );
+
+//     }
+
+
+//     100% {
+
+//         opacity: 1;
+
+//         transform:
+//             translateX(
+//                 0
+//             );
+
+//     }
+
+// }
+
+
+// @keyframes htmlSlideRight {
+
+//     0% {
+
+//         opacity: 0;
+
+//         transform:
+//             translateX(
+//                 40px
+//             );
+
+//     }
+
+
+//     100% {
+
+//         opacity: 1;
+
+//         transform:
+//             translateX(
+//                 0
+//             );
+
+//     }
+
+// }
+
+
+// @keyframes htmlSlideUp {
+
+//     0% {
+
+//         opacity: 0;
+
+//         transform:
+//             translateY(
+//                 40px
+//             );
+
+//     }
+
+
+//     100% {
+
+//         opacity: 1;
+
+//         transform:
+//             translateY(
+//                 0
+//             );
+
+//     }
+
+// }
+
+
+// @keyframes htmlSlideDown {
+
+//     0% {
+
+//         opacity: 0;
+
+//         transform:
+//             translateY(
+//                 -40px
+//             );
+
+//     }
+
+
+//     100% {
+
+//         opacity: 1;
+
+//         transform:
+//             translateY(
+//                 0
+//             );
+
+//     }
+
+// }
+
+
+// @keyframes htmlZoomIn {
+
+//     0% {
+
+//         opacity: 0;
+
+//         transform:
+//             scale(
+//                 0.6
+//             );
+
+//     }
+
+
+//     100% {
+
+//         opacity: 1;
+
+//         transform:
+//             scale(
+//                 1
+//             );
+
+//     }
+
+// }
+
+
+// @keyframes htmlPulse {
+
+//     0%,
+//     100% {
+
+//         transform:
+//             scale(
+//                 1
+//             );
+
+//     }
+
+
+//     50% {
+
+//         transform:
+//             scale(
+//                 1.05
+//             );
+
+//     }
+
+// }
+
+
+// @keyframes htmlBounce {
+
+//     0%,
+//     20%,
+//     50%,
+//     80%,
+//     100% {
+
+//         transform:
+//             translateY(
+//                 0
+//             );
+
+//     }
+
+
+//     40% {
+
+//         transform:
+//             translateY(
+//                 -20px
+//             );
+
+//     }
+
+
+//     60% {
+
+//         transform:
+//             translateY(
+//                 -10px
+//             );
+
+//     }
+
+// }
+
+// `;
+
+// }
+
+window.getVisualBuilderCompleteHtml =
+function () {
+
+    const bodyHtml =
+        window.getVisualBuilderHtml();
+
+
+    let generatedCss =
+        "";
+
+
+    /*
+     * Get generated CSS.
+     */
+
+    if (
+        typeof window.getGeneratedHtmlCss ===
+        "function"
+    ) {
+
+        generatedCss =
+            window.getGeneratedHtmlCss();
+
+    }
+
+
+    /*
+     * Fallback CSS.
+     */
+
+    if (
+        !generatedCss &&
+        typeof window.generatedHtmlCss ===
+        "string"
+    ) {
+
+        generatedCss =
+            window.generatedHtmlCss;
+
+    }
+
+
+    // const animationCss =
+    //     window.getVisualBuilderAnimationCss
+    //         ? window.getVisualBuilderAnimationCss()
+    //         : "";
+
+
+    const finalCss =
+        `
+${generatedCss}
+
+`;
+
+
+    const javascript =
+        `
+document
+    .querySelectorAll(
+        "[data-button-action]"
+    )
+    .forEach(
+        function (button) {
+
+            button.addEventListener(
+                "click",
+                function () {
+
+                    const type =
+                        button.dataset
+                            .buttonAction;
+
+
+                    const value =
+                        button.dataset
+                            .buttonActionValue;
+
+
+                    if (
+                        type === "url" &&
+                        value
+                    ) {
+
+                        window.open(
+                            value,
+                            "_blank"
+                        );
+
+                    }
+
+
+                    if (
+                        type === "alert" &&
+                        value
+                    ) {
+
+                        alert(
+                            value
+                        );
+
+                    }
+
+                }
+            );
+
+        }
+    );
+`;
+
+
+    return `<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>
+Generated HTML Design
+</title>
+
+
+<style>
+
+${finalCss}
+
+</style>
+
+</head>
+
+
+<body>
+
+${bodyHtml}
+
+
+<script>
+
+${javascript}
+
+</script>
+
+</body>
+
+</html>`;
+
+};
+
+window.getVisualBuilderAnimationCss =
+function () {
+
+    const animationStyle =
+        document.getElementById(
+            "visual-html-builder-animation-styles"
+        );
+
+
+    if (
+        !animationStyle
+    ) {
+
+        return "";
+
+    }
+
+
+    return animationStyle.textContent;
 
 };
 
@@ -7725,6 +10997,297 @@ function injectVisualHtmlBuilderStyles() {
     font-size: 11px !important;
 
 }
+
+.html-download-menu-wrapper {
+
+    position: relative;
+
+    display: flex;
+
+    align-items: stretch;
+
+}
+
+
+.html-download-main-btn {
+
+    border-radius: 12px 0 0 12px !important;
+
+}
+
+
+.html-download-arrow-btn {
+
+    min-width: 42px;
+
+    border-radius: 0 12px 12px 0 !important;
+
+    cursor: pointer;
+
+    font-size: 18px;
+
+}
+
+
+.html-download-menu {
+
+    position: absolute;
+
+    right: 0;
+
+    bottom: calc(100% + 8px);
+
+    min-width: 190px;
+
+    display: none;
+
+    flex-direction: column;
+
+    padding: 8px;
+
+    border-radius: 12px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 10px 30px
+        rgba(0, 0, 0, 0.18);
+
+    z-index: 99999;
+
+}
+
+
+.html-download-menu.show {
+
+    display: flex;
+
+}
+
+.html-download-menu.html-download-menu-visible {
+
+display:
+    flex;
+
+}
+
+.html-download-menu button {
+
+    width: 100%;
+
+    border: none;
+
+    background: transparent;
+
+    padding: 12px 14px;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    border-radius: 8px;
+
+    font-size: 14px;
+
+}
+
+
+.html-download-menu button:hover {
+
+    background: #f1f5f9;
+
+}
+
+.html-download-wrapper {
+
+    position: relative;
+
+    display: inline-flex;
+
+    align-items: stretch;
+
+}
+
+
+#downloadVisualHtmlBtn {
+
+    border-radius:
+        8px 0 0 8px;
+
+}
+
+
+#downloadVisualHtmlMenuBtn {
+
+    min-width: 42px;
+
+    border-radius:
+        0 8px 8px 0;
+
+    border-left:
+        1px solid
+        rgba(255,255,255,.35);
+
+}
+
+
+.html-download-menu {
+
+    position: absolute;
+
+    top: calc(100% + 8px);
+
+    right: 0;
+
+    min-width: 210px;
+
+    background: white;
+
+    border: 1px solid #d1d5db;
+
+    border-radius: 10px;
+
+    padding: 6px;
+
+    box-shadow:
+        0 12px 30px
+        rgba(0,0,0,.15);
+
+    display: none;
+
+    z-index: 99999;
+
+}
+
+
+.html-download-menu-visible {
+
+    display: block;
+
+}
+
+
+.html-download-menu button {
+
+    width: 100%;
+
+    display: block;
+
+    border: none;
+
+    background: transparent;
+
+    padding: 12px 14px;
+
+    text-align: left;
+
+    border-radius: 6px;
+
+    cursor: pointer;
+
+}
+
+
+.html-download-menu button:hover {
+
+    background:
+        #f3f4f6;
+
+}
+
+
+
+.html-download-menu-visible {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+
+
+#downloadVisualHtmlBtn {
+
+    border-radius: 12px 0 0 12px;
+
+}
+
+
+#downloadVisualHtmlMenuBtn {
+
+    min-width: 45px;
+
+    border-radius: 0 12px 12px 0;
+
+    cursor: pointer;
+
+}
+
+
+.html-download-menu {
+
+    display: none;
+
+    position: absolute;
+
+    right: 0;
+
+    bottom: calc(100% + 10px);
+
+    min-width: 220px;
+
+    padding: 8px;
+
+    background: #ffffff;
+
+    border: 1px solid #d1d5db;
+
+    border-radius: 12px;
+
+    box-shadow:
+        0 12px 30px
+        rgba(0, 0, 0, 0.18);
+
+    z-index: 99999;
+
+}
+
+
+.html-download-menu-visible {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 6px;
+
+}
+
+
+.html-download-menu button {
+
+    width: 100%;
+
+    padding: 11px 14px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: transparent;
+
+    text-align: left;
+
+    cursor: pointer;
+
+}
+
+
+.html-download-menu button:hover {
+
+    background: #f3f4f6;
+
+}
+
 `;
 
 
@@ -7917,710 +11480,3234 @@ function injectVisualHtmlBuilderAnimationStyles() {
 
 }
 
-// function injectVisualHtmlBuilderAnimationStyles() {
+window.generateFinalVisualHtml =
+function () {
 
-//     let style =
-//         document.getElementById(
-//             "visual-html-builder-animation-styles"
-//         );
+    const canvas =
+        document.querySelector(
+            "#htmlDesignCanvas"
+        );
 
 
-//     if (style) {
+    if (!canvas) {
+
+        console.warn(
+            "Design canvas not found."
+        );
+
+        return "";
+
+    }
+
+
+    /*
+     * Clone actual design.
+     */
+
+    const clone =
+        canvas.cloneNode(
+            true
+        );
+
+
+    /*
+     * Clean editor-only parts.
+     */
+
+    cleanExportedVisualClone(
+        clone
+    );
+
+
+    /*
+     * Get actual HTML.
+     */
+
+    const html =
+        clone.innerHTML;
+
+
+    /*
+     * Generate only required CSS.
+     */
+
+    const css =
+        generateUsedVisualCss(
+            clone
+        );
+
+
+    /*
+     * Generate only required JS.
+     */
+
+    const javascript =
+        generateUsedVisualJavascript(
+            clone
+        );
+
+
+    /*
+     * Final document.
+     */
+
+    return `<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>
+Generated HTML Design
+</title>
+
+<style>
+
+${css}
+
+</style>
+
+</head>
+
+<body>
+
+${html}
+
+<script>
+
+${javascript}
+
+</script>
+
+</body>
+
+</html>`;
+
+};
+
+function cleanExportedVisualClone(
+    clone
+) {
+
+    /*
+     * Remove editor controls.
+     */
+
+    clone
+        .querySelectorAll(
+            [
+
+                ".html-element-selected",
+
+                ".html-element-dragging",
+
+                ".html-element-resize-handle",
+
+                ".html-element-controls",
+
+                ".html-element-resize-hint",
+
+                ".html-builder-editor-only",
+
+                ".html-builder-only",
+
+                ".html-editor-control",
+
+                ".html-add-position-btn",
+
+                ".html-option-controls",
+
+                ".html-element-toolbar",
+
+                ".html-clone-btn",
+
+                ".html-delete-btn",
+
+                ".html-resize-handle"
+
+            ].join(",")
+        )
+        .forEach(
+            function (
+                element
+            ) {
+
+                element.remove();
+
+            }
+        );
+
+
+    /*
+     * Fix images.
+     */
+
+    clone
+        .querySelectorAll(
+            "img"
+        )
+        .forEach(
+            function (
+                image
+            ) {
+
+                const source =
+                    image.dataset.exportSrc ||
+                    image.dataset.imageUrl ||
+                    image.getAttribute(
+                        "src"
+                    );
+
+
+                if (
+                    source
+                ) {
+
+                    image.src =
+                        source;
+
+                }
+
+
+                image.removeAttribute(
+                    "data-export-src"
+                );
+
+                image.removeAttribute(
+                    "data-image-url"
+                );
+
+            }
+        );
+
+
+    /*
+     * Fix videos.
+     */
+
+    clone
+        .querySelectorAll(
+            "video"
+        )
+        .forEach(
+            function (
+                video
+            ) {
+
+                const source =
+                    video.dataset.exportSrc ||
+                    video.getAttribute(
+                        "src"
+                    );
+
+
+                if (
+                    source
+                ) {
+
+                    video.src =
+                        source;
+
+                }
+
+
+                video.setAttribute(
+                    "controls",
+                    ""
+                );
+
+            }
+        );
+
+
+    /*
+     * Fix audio.
+     */
+
+    clone
+        .querySelectorAll(
+            "audio"
+        )
+        .forEach(
+            function (
+                audio
+            ) {
+
+                audio.setAttribute(
+                    "controls",
+                    ""
+                );
+
+            }
+        );
+
+
+    /*
+     * Remove builder attributes.
+     */
+
+    clone
+        .querySelectorAll("*")
+        .forEach(
+            function (
+                element
+            ) {
+
+                element.removeAttribute(
+                    "contenteditable"
+                );
+
+                element.removeAttribute(
+                    "draggable"
+                );
+
+                element.removeAttribute(
+                    "data-element-id"
+                );
+
+                element.removeAttribute(
+                    "data-html-type"
+                );
+
+                element.removeAttribute(
+                    "data-node-id"
+                );
+
+                element.removeAttribute(
+                    "data-builder-id"
+                );
+
+                element.removeAttribute(
+                    "data-builder-type"
+                );
+
+
+                /*
+                 * Remove builder class.
+                 */
+
+                element.classList.remove(
+                    "html-design-element"
+                );
+
+                element.classList.remove(
+                    "html-element-selected"
+                );
+
+                element.classList.remove(
+                    "html-element-dragging"
+                );
+
+            }
+        );
+
+
+    /*
+     * Remove empty class attributes.
+     */
+
+    clone
+        .querySelectorAll("*")
+        .forEach(
+            function (
+                element
+            ) {
+
+                if (
+                    element.hasAttribute(
+                        "class"
+                    ) &&
+                    element.classList.length === 0
+                ) {
+
+                    element.removeAttribute(
+                        "class"
+                    );
+
+                }
+
+            }
+        );
+
+}
+
+function generateUsedVisualCss(
+    clone
+) {
+
+    let css =
+        "";
+
+
+    /*
+     * =============================================
+     * BASE RESPONSIVE MEDIA
+     * =============================================
+     */
+
+    if (
+        clone.querySelector(
+            "img"
+        )
+    ) {
+
+        css += `
+
+img {
+
+    max-width:
+        100%;
+
+    height:
+        auto;
+
+}
+
+`;
+
+    }
+
+
+    if (
+        clone.querySelector(
+            "video"
+        )
+    ) {
+
+        css += `
+
+video {
+
+    max-width:
+        100%;
+
+    height:
+        auto;
+
+}
+
+`;
+
+    }
+
+
+    /*
+     * =============================================
+     * USED ANIMATIONS ONLY
+     * =============================================
+     */
+
+    const animations =
+        new Set();
+
+
+    clone
+        .querySelectorAll(
+            "[data-animation]"
+        )
+        .forEach(
+            function (
+                element
+            ) {
+
+                if (
+                    element.dataset.animation
+                ) {
+
+                    animations.add(
+                        element.dataset.animation
+                    );
+
+                }
+
+            }
+        );
+
+
+    /*
+     * FADE IN
+     */
+
+    if (
+        animations.has(
+            "fade-in"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlFadeIn {
+
+    from {
+
+        opacity:
+            0;
+
+    }
+
+    to {
+
+        opacity:
+            1;
+
+    }
+
+}
+
+.fade-in {
+
+    animation:
+        htmlFadeIn
+        1.5s
+        ease
+        infinite
+        alternate;
+
+}
+
+`;
+
+    }
+
+
+    /*
+     * SLIDE LEFT
+     */
+
+    if (
+        animations.has(
+            "slide-left"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlSlideLeft {
+
+    from {
+
+        opacity:
+            0;
+
+        transform:
+            translateX(-40px);
+
+    }
+
+    to {
+
+        opacity:
+            1;
+
+        transform:
+            translateX(0);
+
+    }
+
+}
+
+.slide-left {
+
+    animation:
+        htmlSlideLeft
+        1.2s
+        ease
+        infinite
+        alternate;
+
+}
+
+`;
+
+    }
+
+
+    /*
+     * SLIDE RIGHT
+     */
+
+    if (
+        animations.has(
+            "slide-right"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlSlideRight {
+
+    from {
+
+        opacity:
+            0;
+
+        transform:
+            translateX(40px);
+
+    }
+
+    to {
+
+        opacity:
+            1;
+
+        transform:
+            translateX(0);
+
+    }
+
+}
+
+.slide-right {
+
+    animation:
+        htmlSlideRight
+        1.2s
+        ease
+        infinite
+        alternate;
+
+}
+
+`;
+
+    }
+
+
+    /*
+     * SLIDE UP
+     */
+
+    if (
+        animations.has(
+            "slide-up"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlSlideUp {
+
+    from {
+
+        opacity:
+            0;
+
+        transform:
+            translateY(40px);
+
+    }
+
+    to {
+
+        opacity:
+            1;
+
+        transform:
+            translateY(0);
+
+    }
+
+}
+
+.slide-up {
+
+    animation:
+        htmlSlideUp
+        1.2s
+        ease
+        infinite
+        alternate;
+
+}
+
+`;
+
+    }
+
+
+    /*
+     * SLIDE DOWN
+     */
+
+    if (
+        animations.has(
+            "slide-down"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlSlideDown {
+
+    from {
+
+        opacity:
+            0;
+
+        transform:
+            translateY(-40px);
+
+    }
+
+    to {
+
+        opacity:
+            1;
+
+        transform:
+            translateY(0);
+
+    }
+
+}
+
+.slide-down {
+
+    animation:
+        htmlSlideDown
+        1.2s
+        ease
+        infinite
+        alternate;
+
+}
+
+`;
+
+    }
+
+
+    /*
+     * ZOOM
+     */
+
+    if (
+        animations.has(
+            "zoom-in"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlZoomIn {
+
+    from {
+
+        opacity:
+            0;
+
+        transform:
+            scale(0.7);
+
+    }
+
+    to {
+
+        opacity:
+            1;
+
+        transform:
+            scale(1);
+
+    }
+
+}
+
+.zoom-in {
+
+    animation:
+        htmlZoomIn
+        1.2s
+        ease
+        infinite
+        alternate;
+
+}
+
+`;
+
+    }
+
+
+    /*
+     * PULSE
+     */
+
+    if (
+        animations.has(
+            "pulse"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlPulse {
+
+    0% {
+
+        transform:
+            scale(1);
+
+    }
+
+    50% {
+
+        transform:
+            scale(1.05);
+
+    }
+
+    100% {
+
+        transform:
+            scale(1);
+
+    }
+
+}
+
+.pulse {
+
+    animation:
+        htmlPulse
+        1.5s
+        ease-in-out
+        infinite;
+
+}
+
+`;
+
+    }
+
+
+    /*
+     * BOUNCE
+     */
+
+    if (
+        animations.has(
+            "bounce"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlBounce {
+
+    0% {
+
+        transform:
+            translateY(0);
+
+    }
+
+    50% {
+
+        transform:
+            translateY(-15px);
+
+    }
+
+    100% {
+
+        transform:
+            translateY(0);
+
+    }
+
+}
+
+.bounce {
+
+    animation:
+        htmlBounce
+        1.2s
+        ease
+        infinite;
+
+}
+
+`;
+
+    }
+
+
+    return css;
+
+}
+
+function generateUsedVisualJavascript(
+    clone
+) {
+
+    let javascript =
+        "";
+
+
+    /*
+     * Check if buttons
+     * have actions.
+     */
+
+    const buttons =
+        clone.querySelectorAll(
+            "[data-button-action]"
+        );
+
+
+    if (
+        buttons.length > 0
+    ) {
+
+        javascript += `
+
+document
+    .querySelectorAll(
+        "[data-button-action]"
+    )
+    .forEach(
+        function (button) {
+
+            button.addEventListener(
+                "click",
+                function () {
+
+                    const type =
+                        button.dataset.buttonAction;
+
+
+                    const value =
+                        button.dataset.buttonActionValue;
+
+
+                    if (
+                        type === "url" &&
+                        value
+                    ) {
+
+                        window.open(
+                            value,
+                            "_blank"
+                        );
+
+                    }
+
+
+                    if (
+                        type === "alert" &&
+                        value
+                    ) {
+
+                        alert(
+                            value
+                        );
+
+                    }
+
+                }
+            );
+
+        }
+    );
+
+`;
+
+    }
+
+
+    return javascript;
+
+}
+
+// window.downloadVisualHtmlView =
+// function () {
+
+//     const html =
+//         window.generateFinalVisualHtml();
+
+
+//     if (!html) {
 
 //         return;
 
 //     }
 
 
-//     style =
-//         document.createElement(
-//             "style"
+//     const blob =
+//         new Blob(
+//             [html],
+//             {
+//                 type:
+//                     "text/html"
+//             }
 //         );
 
 
-//     style.id =
-//         "visual-html-builder-animation-styles";
+//     const url =
+//         URL.createObjectURL(
+//             blob
+//         );
 
 
-//     style.textContent = `
+//     const link =
+//         document.createElement(
+//             "a"
+//         );
 
-//         @keyframes htmlFadeIn {
 
-//             0% {
+//     link.href =
+//         url;
 
-//                 opacity: 0;
 
-//             }
+//     link.download =
+//         "generated-design.html";
 
-//             100% {
 
-//                 opacity: 1;
-
-//             }
-
-//         }
-
-
-//         @keyframes htmlSlideLeft {
-
-//             0% {
-
-//                 opacity: 0;
-
-//                 transform:
-//                     translateX(-100px);
-
-//             }
-
-//             100% {
-
-//                 opacity: 1;
-
-//                 transform:
-//                     translateX(0);
-
-//             }
-
-//         }
-
-
-//         @keyframes htmlSlideRight {
-
-//             0% {
-
-//                 opacity: 0;
-
-//                 transform:
-//                     translateX(100px);
-
-//             }
-
-//             100% {
-
-//                 opacity: 1;
-
-//                 transform:
-//                     translateX(0);
-
-//             }
-
-//         }
-
-
-//         @keyframes htmlSlideUp {
-
-//             0% {
-
-//                 opacity: 0;
-
-//                 transform:
-//                     translateY(80px);
-
-//             }
-
-//             100% {
-
-//                 opacity: 1;
-
-//                 transform:
-//                     translateY(0);
-
-//             }
-
-//         }
-
-
-//         @keyframes htmlSlideDown {
-
-//             0% {
-
-//                 opacity: 0;
-
-//                 transform:
-//                     translateY(-80px);
-
-//             }
-
-//             100% {
-
-//                 opacity: 1;
-
-//                 transform:
-//                     translateY(0);
-
-//             }
-
-//         }
-
-
-//         @keyframes htmlZoomIn {
-
-//             0% {
-
-//                 opacity: 0;
-
-//                 transform:
-//                     scale(0.3);
-
-//             }
-
-//             70% {
-
-//                 opacity: 1;
-
-//                 transform:
-//                     scale(1.08);
-
-//             }
-
-//             100% {
-
-//                 opacity: 1;
-
-//                 transform:
-//                     scale(1);
-
-//             }
-
-//         }
-
-
-//         @keyframes htmlPulse {
-
-//             0% {
-
-//                 transform:
-//                     scale(1);
-
-//             }
-
-//             50% {
-
-//                 transform:
-//                     scale(1.12);
-
-//             }
-
-//             100% {
-
-//                 transform:
-//                     scale(1);
-
-//             }
-
-//         }
-
-
-//         @keyframes htmlBounce {
-
-//             0% {
-
-//                 transform:
-//                     translateY(0);
-
-//             }
-
-//             20% {
-
-//                 transform:
-//                     translateY(-35px);
-
-//             }
-
-//             40% {
-
-//                 transform:
-//                     translateY(0);
-
-//             }
-
-//             60% {
-
-//                 transform:
-//                     translateY(-18px);
-
-//             }
-
-//             80% {
-
-//                 transform:
-//                     translateY(0);
-
-//             }
-
-//             100% {
-
-//                 transform:
-//                     translateY(0);
-
-//             }
-
-//         }
-
-
-//         .fade-in {
-
-//             animation:
-//                 htmlFadeIn
-//                 1.5s
-//                 ease
-//                 forwards;
-
-//         }
-
-
-//         .slide-left {
-
-//             animation:
-//                 htmlSlideLeft
-//                 1.2s
-//                 ease
-//                 forwards;
-
-//         }
-
-
-//         .slide-right {
-
-//             animation:
-//                 htmlSlideRight
-//                 1.2s
-//                 ease
-//                 forwards;
-
-//         }
-
-
-//         .slide-up {
-
-//             animation:
-//                 htmlSlideUp
-//                 1.2s
-//                 ease
-//                 forwards;
-
-//         }
-
-
-//         .slide-down {
-
-//             animation:
-//                 htmlSlideDown
-//                 1.2s
-//                 ease
-//                 forwards;
-
-//         }
-
-
-//         .zoom-in {
-
-//             animation:
-//                 htmlZoomIn
-//                 1.2s
-//                 ease
-//                 forwards;
-
-//         }
-
-
-//         .pulse {
-
-//             animation:
-//                 htmlPulse
-//                 1.5s
-//                 ease-in-out;
-
-//         }
-
-
-//         .bounce {
-
-//             animation:
-//                 htmlBounce
-//                 1.5s
-//                 ease;
-
-//         }
-
-//     `;
-
-
-//     document.head.appendChild(
-//         style
+//     document.body.appendChild(
+//         link
 //     );
 
-// }
-// function injectVisualHtmlBuilderAnimationStyles() {
 
-//     // if (
-//     //     document.getElementById(
-//     //         "htmlBuilderAnimationStyles"
-//     //     )
-//     // ) {
+//     link.click();
 
-//     //     return;
 
-//     // }
+//     link.remove();
 
-//   if (
-//         document.getElementById(
-//             "htmlElementAnimation"
-//         )
-//     ) {
+
+//     URL.revokeObjectURL(
+//         url
+//     );
+
+// };
+
+// window.downloadVisualHtmlCode =
+// function () {
+
+//     const code =
+//         window.generateFinalVisualHtml();
+
+
+//     if (!code) {
 
 //         return;
 
 //     }
-//     const style =
-//         document.createElement(
-//             "style"
+
+
+//     const blob =
+//         new Blob(
+//             [code],
+//             {
+//                 type:
+//                     "text/plain"
+//             }
 //         );
 
 
-//     // style.id =
-//     //     "htmlBuilderAnimationStyles";
+//     const url =
+//         URL.createObjectURL(
+//             blob
+//         );
 
-//          style.id =
-//         "htmlElementAnimation";
 
-//     style.textContent = `
+//     const link =
+//         document.createElement(
+//             "a"
+//         );
 
 
-//         /* =====================================
-//            FADE IN
-//         ===================================== */
+//     link.href =
+//         url;
 
-//         .fade-in {
 
-//             animation:
-//                 htmlFadeIn
-//                 0.8s
-//                 ease
-//                 forwards;
+//     link.download =
+//         "generated-design-code.txt";
 
-//         }
 
-
-//         @keyframes htmlFadeIn {
-
-//             from {
-
-//                 opacity: 0;
-
-//             }
-
-//             to {
-
-//                 opacity: 1;
-
-//             }
-
-//         }
-
-
-
-//         /* =====================================
-//            SLIDE LEFT
-//         ===================================== */
-
-//         .slide-left {
-
-//             animation:
-//                 htmlSlideLeft
-//                 0.6s
-//                 ease
-//                 forwards;
-
-//         }
-
-
-//         @keyframes htmlSlideLeft {
-
-//             from {
-
-//                 opacity: 0;
-
-//                 transform:
-//                     translateX(-60px);
-
-//             }
-
-//             to {
-
-//                 opacity: 1;
-
-//                 transform:
-//                     translateX(0);
-
-//             }
-
-//         }
-
-
-
-//         /* =====================================
-//            SLIDE RIGHT
-//         ===================================== */
-
-//         .slide-right {
-
-//             animation:
-//                 htmlSlideRight
-//                 0.6s
-//                 ease
-//                 forwards;
-
-//         }
-
-
-//         @keyframes htmlSlideRight {
-
-//             from {
-
-//                 opacity: 0;
-
-//                 transform:
-//                     translateX(60px);
-
-//             }
-
-//             to {
-
-//                 opacity: 1;
-
-//                 transform:
-//                     translateX(0);
-
-//             }
-
-//         }
-
-
-
-//         /* =====================================
-//            SLIDE UP
-//         ===================================== */
-
-//         .slide-up {
-
-//             animation:
-//                 htmlSlideUp
-//                 0.6s
-//                 ease
-//                 forwards;
-
-//         }
-
-
-//         @keyframes htmlSlideUp {
-
-//             from {
-
-//                 opacity: 0;
-
-//                 transform:
-//                     translateY(50px);
-
-//             }
-
-//             to {
-
-//                 opacity: 1;
-
-//                 transform:
-//                     translateY(0);
-
-//             }
-
-//         }
-
-
-
-//         /* =====================================
-//            SLIDE DOWN
-//         ===================================== */
-
-//         .slide-down {
-
-//             animation:
-//                 htmlSlideDown
-//                 0.6s
-//                 ease
-//                 forwards;
-
-//         }
-
-
-//         @keyframes htmlSlideDown {
-
-//             from {
-
-//                 opacity: 0;
-
-//                 transform:
-//                     translateY(-50px);
-
-//             }
-
-//             to {
-
-//                 opacity: 1;
-
-//                 transform:
-//                     translateY(0);
-
-//             }
-
-//         }
-
-
-
-//         /* =====================================
-//            ZOOM IN
-//         ===================================== */
-
-//         .zoom-in {
-
-//             animation:
-//                 htmlZoomIn
-//                 0.5s
-//                 ease
-//                 forwards;
-
-//         }
-
-
-//         @keyframes htmlZoomIn {
-
-//             from {
-
-//                 opacity: 0;
-
-//                 transform:
-//                     scale(0.6);
-
-//             }
-
-//             to {
-
-//                 opacity: 1;
-
-//                 transform:
-//                     scale(1);
-
-//             }
-
-//         }
-
-
-
-//         /* =====================================
-//            PULSE
-//         ===================================== */
-
-//         .pulse {
-
-//             animation:
-//                 htmlPulse
-//                 1.2s
-//                 ease-in-out
-//                 infinite;
-
-//         }
-
-
-//         @keyframes htmlPulse {
-
-//             0% {
-
-//                 transform:
-//                     scale(1);
-
-//             }
-
-//             50% {
-
-//                 transform:
-//                     scale(1.05);
-
-//             }
-
-//             100% {
-
-//                 transform:
-//                     scale(1);
-
-//             }
-
-//         }
-
-
-
-//         /* =====================================
-//            BOUNCE
-//         ===================================== */
-
-//         .bounce {
-
-//             animation:
-//                 htmlBounce
-//                 1s
-//                 ease
-//                 infinite;
-
-//         }
-
-
-//         @keyframes htmlBounce {
-
-//             0%,
-//             100% {
-
-//                 transform:
-//                     translateY(0);
-
-//             }
-
-//             50% {
-
-//                 transform:
-//                     translateY(-15px);
-
-//             }
-
-//         }
-
-
-//     `;
-
-
-//     document.head.appendChild(
-//         style
+//     document.body.appendChild(
+//         link
 //     );
 
-// }
 
-// document.addEventListener(
-//     "change",
-//     function (event) {
-
-//         if (
-//             event.target.id ===
-//             "htmlElementAnimation"
-//         ) {
-
-//             console.log(
-//                 "Animation control changed"
-//             );
+//     link.click();
 
 
-//             console.log(
-//                 "Current selected element:",
-//                 window.selectedHtmlElement
-//             );
+//     link.remove();
 
-//         }
 
-//     }
-// );
+//     URL.revokeObjectURL(
+//         url
+//     );
+
+// };
+
+/* =========================================================
+VISUAL HTML BUILDER
+COMPLETE EXPORT SYSTEM
+========================================================= */
+
+/* =========================================================
+GENERIC FILE DOWNLOADER
+========================================================= */
+
+function downloadVisualBuilderFile(
+content,
+fileName,
+mimeType
+) {
+
+
+const blob =
+    new Blob(
+        [
+            content
+        ],
+        {
+            type:
+                mimeType
+        }
+    );
+
+
+const url =
+    URL.createObjectURL(
+        blob
+    );
+
+
+const link =
+    document.createElement(
+        "a"
+    );
+
+
+link.href =
+    url;
+
+
+link.download =
+    fileName;
+
+
+document.body.appendChild(
+    link
+);
+
+
+link.click();
+
+
+link.remove();
+
+
+setTimeout(
+    function () {
+
+        URL.revokeObjectURL(
+            url
+        );
+
+    },
+    100
+);
+
+
+}
+
+/* =========================================================
+GET ONLY USED ANIMATION CSS
+========================================================= */
+
+function getUsedVisualAnimationsCss() {
+
+
+const canvas =
+    document.querySelector(
+        "#htmlDesignCanvas"
+    );
+
+
+if (!canvas) {
+
+    return "";
+
+}
+
+
+const usedAnimations =
+    new Set();
+
+
+canvas
+    .querySelectorAll(
+        "[data-animation]"
+    )
+    .forEach(
+        function (
+            element
+        ) {
+
+            const animation =
+                element.dataset.animation;
+
+
+            if (
+                animation
+            ) {
+
+                usedAnimations.add(
+                    animation
+                );
+
+            }
+
+        }
+    );
+
+
+/*
+ * Also detect animation classes.
+ */
+
+const animationClasses =
+    [
+        "fade-in",
+        "slide-left",
+        "slide-right",
+        "slide-up",
+        "slide-down",
+        "zoom-in",
+        "pulse",
+        "bounce"
+    ];
+
+
+canvas
+    .querySelectorAll("*")
+    .forEach(
+        function (
+            element
+        ) {
+
+            animationClasses.forEach(
+                function (
+                    animation
+                ) {
+
+                    if (
+                        element.classList.contains(
+                            animation
+                        )
+                    ) {
+
+                        usedAnimations.add(
+                            animation
+                        );
+
+                    }
+
+                }
+            );
+
+        }
+    );
+
+
+if (
+    usedAnimations.size === 0
+) {
+
+    return "";
+
+}
+
+
+let css =
+    "";
+
+
+/* =====================================================
+   FADE IN
+===================================================== */
+
+if (
+    usedAnimations.has(
+        "fade-in"
+    )
+) {
+
+    css += `
+
+
+@keyframes htmlFadeIn {
+
+
+from {
+
+    opacity: 0;
+
+}
+
+to {
+
+    opacity: 1;
+
+}
+
+
+}
+
+.fade-in {
+
+animation:
+    htmlFadeIn
+    1.5s
+    ease
+    infinite
+    alternate;
+
+
+}
+
+`;
+
+
+}
+
+
+/* =====================================================
+   SLIDE LEFT
+===================================================== */
+
+if (
+    usedAnimations.has(
+        "slide-left"
+    )
+) {
+
+    css += `
+
+
+@keyframes htmlSlideLeft {
+
+
+from {
+
+    opacity: 0;
+
+    transform:
+        translateX(
+            -40px
+        );
+
+}
+
+to {
+
+    opacity: 1;
+
+    transform:
+        translateX(
+            0
+        );
+
+}
+
+
+}
+
+.slide-left {
+
+
+animation:
+    htmlSlideLeft
+    1.2s
+    ease
+    infinite
+    alternate;
+
+
+}
+
+`;
+
+
+}
+
+
+/* =====================================================
+   SLIDE RIGHT
+===================================================== */
+
+if (
+    usedAnimations.has(
+        "slide-right"
+    )
+) {
+
+    css += `
+
+
+@keyframes htmlSlideRight {
+
+
+from {
+
+    opacity: 0;
+
+    transform:
+        translateX(
+            40px
+        );
+
+}
+
+to {
+
+    opacity: 1;
+
+    transform:
+        translateX(
+            0
+        );
+
+}
+
+
+}
+
+.slide-right {
+
+animation:
+    htmlSlideRight
+    1.2s
+    ease
+    infinite
+    alternate;
+
+
+}
+
+`;
+
+
+}
+
+
+/* =====================================================
+   SLIDE UP
+===================================================== */
+
+if (
+    usedAnimations.has(
+        "slide-up"
+    )
+) {
+
+    css += `
+
+
+@keyframes htmlSlideUp {
+
+from {
+
+    opacity: 0;
+
+    transform:
+        translateY(
+            40px
+        );
+
+}
+
+to {
+
+    opacity: 1;
+
+    transform:
+        translateY(
+            0
+        );
+
+}
+
+}
+
+.slide-up {
+
+
+animation:
+    htmlSlideUp
+    1.2s
+    ease
+    infinite
+    alternate;
+
+
+}
+
+`;
+
+}
+
+
+/* =====================================================
+   SLIDE DOWN
+===================================================== */
+
+if (
+    usedAnimations.has(
+        "slide-down"
+    )
+) {
+
+    css += `
+
+
+@keyframes htmlSlideDown {
+
+from {
+
+    opacity: 0;
+
+    transform:
+        translateY(
+            -40px
+        );
+
+}
+
+to {
+
+    opacity: 1;
+
+    transform:
+        translateY(
+            0
+        );
+
+}
+
+
+}
+
+.slide-down {
+
+
+animation:
+    htmlSlideDown
+    1.2s
+    ease
+    infinite
+    alternate;
+
+
+}
+
+`;
+
+
+}
+
+
+/* =====================================================
+   ZOOM IN
+===================================================== */
+
+if (
+    usedAnimations.has(
+        "zoom-in"
+    )
+) {
+
+    css += `
+
+
+@keyframes htmlZoomIn {
+
+from {
+
+    opacity: 0;
+
+    transform:
+        scale(
+            0.7
+        );
+
+}
+
+to {
+
+    opacity: 1;
+
+    transform:
+        scale(
+            1
+        );
+
+}
+
+
+}
+
+.zoom-in {
+
+
+animation:
+    htmlZoomIn
+    1.2s
+    ease
+    infinite
+    alternate;
+
+
+}
+
+`;
+
+
+}
+
+
+/* =====================================================
+   PULSE
+===================================================== */
+
+if (
+    usedAnimations.has(
+        "pulse"
+    )
+) {
+
+    css += `
+
+
+@keyframes htmlPulse {
+
+
+0% {
+
+    transform:
+        scale(
+            1
+        );
+
+}
+
+50% {
+
+    transform:
+        scale(
+            1.05
+        );
+
+}
+
+100% {
+
+    transform:
+        scale(
+            1
+        );
+
+}
+
+
+}
+
+.pulse {
+
+
+animation:
+    htmlPulse
+    1.5s
+    ease-in-out
+    infinite;
+
+
+}
+
+`;
+
+
+}
+
+
+/* =====================================================
+   BOUNCE
+===================================================== */
+
+if (
+    usedAnimations.has(
+        "bounce"
+    )
+) {
+
+    css += `
+
+
+@keyframes htmlBounce {
+
+
+0% {
+
+    transform:
+        translateY(
+            0
+        );
+
+}
+
+50% {
+
+    transform:
+        translateY(
+            -15px
+        );
+
+}
+
+100% {
+
+    transform:
+        translateY(
+            0
+        );
+
+}
+
+
+}
+
+.bounce {
+
+
+animation:
+    htmlBounce
+    1.2s
+    ease
+    infinite;
+
+
+}
+
+`;
+
+
+}
+
+
+return css;
+
+
+}
+
+/* =========================================================
+GET ALL DESIGN CSS
+========================================================= */
+
+function getVisualBuilderExportCss() {
+
+
+return `
+
+
+* {
+
+  box-sizing:
+  border-box;
+
+}
+
+html,
+body {
+
+
+margin:
+    0;
+
+padding:
+    0;
+
+width:
+    100%;
+
+min-height:
+    100%;
+
+
+}
+
+body {
+
+
+font-family:
+    Arial,
+    sans-serif;
+
+
+}
+
+img {
+
+max-width:
+    100%;
+
+height:
+    auto;
+
+
+}
+
+video {
+
+
+max-width:
+    100%;
+
+height:
+    auto;
+
+
+}
+
+audio {
+
+max-width:
+
+
+}
+
+table {
+
+
+width:
+    100%;
+
+border-collapse:
+    collapse;
+
+
+}
+
+th,
+td {
+
+border:
+    1px solid #333;
+
+padding:
+    8px;
+
+
+}
+
+`;
+
+}
+
+/* =========================================================
+EXPORT JAVASCRIPT
+========================================================= */
+
+function getVisualBuilderExportJavascript() {
+
+
+return `
+
+
+document
+.querySelectorAll(
+"[data-button-action]"
+)
+.forEach(
+function (
+button
+) {
+
+
+        button.addEventListener(
+            "click",
+            function () {
+
+                const action =
+                    button.dataset
+                        .buttonAction;
+
+
+                const value =
+                    button.dataset
+                        .buttonActionValue;
+
+
+                if (
+                    action === "url" &&
+                    value
+                ) {
+
+                    window.open(
+                        value,
+                        "_blank"
+                    );
+
+                }
+
+
+                if (
+                    action === "alert"
+                ) {
+
+                    alert(
+                        value || ""
+                    );
+
+                }
+
+            }
+        );
+
+    }
+);
+
+
+`;
+
+}
+
+/* =========================================================
+COMPLETE HTML DOCUMENT
+========================================================= */
+
+window.getCompleteVisualBuilderDocument =
+function () {
+
+const bodyHtml =
+    window.getVisualBuilderHtml
+        ? window.getVisualBuilderHtml()
+        : "";
+
+
+if (
+    !bodyHtml.trim()
+) {
+
+    return "";
+
+}
+
+
+// const baseCss =
+//     getVisualBuilderExportCss();
+
+
+/*
+ * Inline styles already exist
+ * in exported HTML elements.
+ *
+ * This CSS only provides
+ * base browser-safe styling.
+ */
+
+
+const animationCss =
+    getUsedVisualAnimationsCss();
+
+
+const javascript =
+    getVisualBuilderExportJavascript();
+
+
+return `<!DOCTYPE html>
+
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0"
+
+>
+
+<title>
+Generated HTML Design
+</title>
+
+<style>
+
+${baseCss}
+
+${animationCss}
+
+</style>
+
+</head>
+
+<body>
+
+${bodyHtml}
+
+<script>
+
+${javascript}
+
+</script>
+
+</body>
+
+</html>`;
+
+};
+
+/* =========================================================
+DOWNLOAD VIEW
+========================================================= */
+
+window.downloadVisualHtmlView =
+function () {
+
+
+const completeHtml =
+    window.getCompleteVisualBuilderDocument();
+
+
+if (
+    !completeHtml
+) {
+
+    alert(
+        "Please add some elements before downloading."
+    );
+
+    return;
+
+}
+
+
+downloadVisualBuilderFile(
+    completeHtml,
+    "generated-design.html",
+    "text/html;charset=utf-8"
+);
+
+
+};
+
+/* =========================================================
+DOWNLOAD CODE
+========================================================= */
+
+window.downloadVisualHtmlCode =
+function () {
+
+
+const completeHtml =
+    window.getCompleteVisualBuilderDocument();
+
+
+if (
+    !completeHtml
+) {
+
+    alert(
+        "Please add some elements before downloading."
+    );
+
+    return;
+
+}
+
+
+downloadVisualBuilderFile(
+    completeHtml,
+    "generated-design-code.txt",
+    "text/plain;charset=utf-8"
+);
+
+
+};
+
+/* =========================================================
+MAIN DOWNLOAD FUNCTION
+========================================================= */
+
+window.downloadVisualHtml =
+function () {
+
+
+window.downloadVisualHtmlView();
+
+
+};
+
+/* =========================================================
+PREVIEW
+========================================================= */
+
+window.previewVisualHtml =
+function () {
+
+
+const completeHtml =
+    window.getCompleteVisualBuilderDocument();
+
+
+if (
+    !completeHtml
+) {
+
+    alert(
+        "Please add some elements before previewing."
+    );
+
+    return;
+
+}
+
+
+const previewWindow =
+    window.open(
+        "",
+        "_blank"
+    );
+
+
+if (
+    !previewWindow
+) {
+
+    alert(
+        "Popup blocked. Please allow popups."
+    );
+
+    return;
+
+}
+
+
+previewWindow.document.open();
+
+
+previewWindow.document.write(
+    completeHtml
+);
+
+
+previewWindow.document.close();
+
+
+};
+
+/* =========================================================
+DOWNLOAD MENU INITIALIZATION
+========================================================= */
+
+function initializeVisualHtmlDownloadControls() {
+
+
+const mainButton =
+    document.getElementById(
+        "downloadVisualHtmlBtn"
+    );
+
+
+const menuButton =
+    document.getElementById(
+        "downloadVisualHtmlMenuBtn"
+    );
+
+
+const menu =
+    document.getElementById(
+        "downloadVisualHtmlMenu"
+    );
+
+
+const viewButton =
+    document.getElementById(
+        "downloadVisualHtmlViewBtn"
+    );
+
+
+const codeButton =
+    document.getElementById(
+        "downloadVisualHtmlCodeBtn"
+    );
+
+
+/*
+ * Prevent duplicate listeners.
+ */
+
+if (
+    mainButton &&
+    mainButton.dataset.downloadInitialized ===
+    "true"
+) {
+
+    return;
+
+}
+
+
+if (
+    mainButton
+) {
+
+    mainButton.dataset.downloadInitialized =
+        "true";
+
+
+    mainButton.addEventListener(
+        "click",
+        function (
+            event
+        ) {
+
+            event.preventDefault();
+
+
+            event.stopPropagation();
+
+
+            window.downloadVisualHtmlView();
+
+        }
+    );
+
+}
+
+
+if (
+    menuButton
+) {
+
+    menuButton.addEventListener(
+        "click",
+        function (
+            event
+        ) {
+
+            event.preventDefault();
+
+
+            event.stopPropagation();
+
+
+            if (
+                !menu
+            ) {
+
+                return;
+
+            }
+
+
+            menu.classList.toggle(
+                "html-download-menu-visible"
+            );
+
+        }
+    );
+
+}
+
+
+if (
+    viewButton
+) {
+
+    viewButton.addEventListener(
+        "click",
+        function (
+            event
+        ) {
+
+            event.preventDefault();
+
+
+            event.stopPropagation();
+
+
+            window.downloadVisualHtmlView();
+
+
+            if (
+                menu
+            ) {
+
+                menu.classList.remove(
+                    "html-download-menu-visible"
+                );
+
+            }
+
+        }
+    );
+
+}
+
+
+if (
+    codeButton
+) {
+
+    codeButton.addEventListener(
+        "click",
+        function (
+            event
+        ) {
+
+            event.preventDefault();
+
+
+            event.stopPropagation();
+
+
+            window.downloadVisualHtmlCode();
+
+
+            if (
+                menu
+            ) {
+
+                menu.classList.remove(
+                    "html-download-menu-visible"
+                );
+
+            }
+
+        }
+    );
+
+}
+
+
+document.addEventListener(
+    "click",
+    function (
+        event
+    ) {
+
+        if (
+            !menu
+        ) {
+
+            return;
+
+        }
+
+
+        if (
+            event.target.closest(
+                ".html-download-wrapper"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        menu.classList.remove(
+            "html-download-menu-visible"
+        );
+
+    }
+);
+
+
+}
+
+window.generateVisualBuilderCompleteDocument =
+function () {
+
+    const exportedHtml =
+        window.getVisualBuilderHtml();
+
+
+    if (
+        !exportedHtml ||
+        !exportedHtml.trim()
+    ) {
+
+        alert(
+            "No design found to export."
+        );
+
+        return "";
+
+    }
+
+
+    const parser =
+        new DOMParser();
+
+
+    const documentObject =
+        parser.parseFromString(
+            "<div id='exportRoot'>" +
+            exportedHtml +
+            "</div>",
+            "text/html"
+        );
+
+
+    const exportRoot =
+        documentObject.getElementById(
+            "exportRoot"
+        );
+
+
+    if (!exportRoot) {
+
+        return "";
+
+    }
+
+
+    /*
+     * Generate CSS ONLY
+     * for elements actually present.
+     */
+
+    const generatedCss =
+        generateUsedVisualBuilderCss(
+            exportRoot
+        );
+
+
+    /*
+     * Generate JS ONLY
+     * for features actually present.
+     */
+
+    const generatedJs =
+        generateUsedVisualBuilderJs(
+            exportRoot
+        );
+
+
+    return `<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>
+Generated HTML Design
+</title>
+
+<style>
+
+${generatedCss}
+
+</style>
+
+</head>
+
+<body>
+
+${exportRoot.innerHTML}
+
+<script>
+
+${generatedJs}
+
+</script>
+
+</body>
+
+</html>`;
+
+};
+
+function generateUsedVisualBuilderCss(
+    exportRoot
+) {
+
+    let css =
+        `* {
+
+    box-sizing:
+        border-box;
+
+}
+
+body {
+
+    margin:
+        0;
+
+    padding:
+        20px;
+
+}
+`;
+
+
+    /*
+     * IMAGE
+     */
+
+    if (
+        exportRoot.querySelector("img")
+    ) {
+
+        css += `
+
+img {
+
+    max-width:
+        100%;
+
+    height:
+        auto;
+
+}
+`;
+
+    }
+
+
+    /*
+     * VIDEO
+     */
+
+    if (
+        exportRoot.querySelector("video")
+    ) {
+
+        css += `
+
+video {
+
+    max-width:
+        100%;
+
+    height:
+        auto;
+
+}
+`;
+
+    }
+
+
+    /*
+     * AUDIO
+     */
+
+    if (
+        exportRoot.querySelector("audio")
+    ) {
+
+        css += `
+
+audio {
+
+    max-width:
+        100%;
+
+}
+`;
+
+    }
+
+
+    /*
+     * TABLE
+     */
+
+    if (
+        exportRoot.querySelector("table")
+    ) {
+
+        css += `
+
+table {
+
+    width:
+        100%;
+
+    border-collapse:
+        collapse;
+
+}
+
+th,
+td {
+
+    border:
+        1px solid #333;
+
+    padding:
+        8px;
+
+}
+`;
+
+    }
+
+
+    /*
+     * CHECKBOX / RADIO
+     */
+
+    if (
+        exportRoot.querySelector(
+            "input[type='checkbox'], input[type='radio']"
+        )
+    ) {
+
+        css += `
+
+input[type="checkbox"],
+input[type="radio"] {
+
+    width:
+        auto;
+
+    margin-right:
+        6px;
+
+}
+`;
+
+    }
+
+
+    /*
+     * ANIMATION
+     *
+     * Add animation CSS only
+     * if an animated element exists.
+     */
+
+    const animatedElements =
+        exportRoot.querySelectorAll(
+            "[data-animation]"
+        );
+
+
+    if (
+        animatedElements.length > 0
+    ) {
+
+        css +=
+            getUsedAnimationCss(
+                exportRoot
+            );
+
+    }
+
+
+    return css;
+
+}
+
+function generateUsedVisualBuilderJs(
+    exportRoot
+) {
+
+    let js =
+        "";
+
+
+    /*
+     * BUTTON ACTIONS
+     *
+     * Only generate this JS
+     * when actual buttons contain actions.
+     */
+
+    const actionButtons =
+        exportRoot.querySelectorAll(
+            "[data-button-action]"
+        );
+
+
+    if (
+        actionButtons.length > 0
+    ) {
+
+        js += `
+
+document
+    .querySelectorAll(
+        "[data-button-action]"
+    )
+    .forEach(
+        function (
+            button
+        ) {
+
+            button.addEventListener(
+                "click",
+                function () {
+
+                    const action =
+                        button.dataset
+                            .buttonAction;
+
+
+                    const value =
+                        button.dataset
+                            .buttonActionValue;
+
+
+                    if (
+                        action === "url" &&
+                        value
+                    ) {
+
+                        window.open(
+                            value,
+                            "_blank"
+                        );
+
+                    }
+
+
+                    if (
+                        action === "alert"
+                    ) {
+
+                        alert(
+                            value || ""
+                        );
+
+                    }
+
+                }
+            );
+
+        }
+    );
+
+`;
+
+    }
+
+
+    return js;
+
+}
+
+function getUsedAnimationCss(
+    exportRoot
+) {
+
+    let css =
+        "";
+
+
+    const usedAnimations =
+        new Set();
+
+
+    exportRoot
+        .querySelectorAll(
+            "[data-animation]"
+        )
+        .forEach(
+            function (
+                element
+            ) {
+
+                const animation =
+                    element.dataset.animation;
+
+
+                if (
+                    animation
+                ) {
+
+                    usedAnimations.add(
+                        animation
+                    );
+
+                }
+
+            }
+        );
+
+
+    /*
+     * FADE IN
+     */
+
+    if (
+        usedAnimations.has(
+            "fade-in"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlFadeIn {
+
+    from {
+
+        opacity:
+            0;
+
+    }
+
+    to {
+
+        opacity:
+            1;
+
+    }
+
+}
+
+.fade-in {
+
+    animation:
+        htmlFadeIn
+        1.5s
+        ease
+        infinite
+        alternate;
+
+}
+`;
+
+    }
+
+
+    /*
+     * SLIDE LEFT
+     */
+
+    if (
+        usedAnimations.has(
+            "slide-left"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlSlideLeft {
+
+    from {
+
+        opacity:
+            0;
+
+        transform:
+            translateX(-40px);
+
+    }
+
+    to {
+
+        opacity:
+            1;
+
+        transform:
+            translateX(0);
+
+    }
+
+}
+
+.slide-left {
+
+    animation:
+        htmlSlideLeft
+        1.2s
+        ease
+        infinite
+        alternate;
+
+}
+`;
+
+    }
+
+
+    /*
+     * SLIDE RIGHT
+     */
+
+    if (
+        usedAnimations.has(
+            "slide-right"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlSlideRight {
+
+    from {
+
+        opacity:
+            0;
+
+        transform:
+            translateX(40px);
+
+    }
+
+    to {
+
+        opacity:
+            1;
+
+        transform:
+            translateX(0);
+
+    }
+
+}
+
+.slide-right {
+
+    animation:
+        htmlSlideRight
+        1.2s
+        ease
+        infinite
+        alternate;
+
+}
+`;
+
+    }
+
+
+    /*
+     * SLIDE UP
+     */
+
+    if (
+        usedAnimations.has(
+            "slide-up"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlSlideUp {
+
+    from {
+
+        opacity:
+            0;
+
+        transform:
+            translateY(40px);
+
+    }
+
+    to {
+
+        opacity:
+            1;
+
+        transform:
+            translateY(0);
+
+    }
+
+}
+
+.slide-up {
+
+    animation:
+        htmlSlideUp
+        1.2s
+        ease
+        infinite
+        alternate;
+
+}
+`;
+
+    }
+
+
+    /*
+     * SLIDE DOWN
+     */
+
+    if (
+        usedAnimations.has(
+            "slide-down"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlSlideDown {
+
+    from {
+
+        opacity:
+            0;
+
+        transform:
+            translateY(-40px);
+
+    }
+
+    to {
+
+        opacity:
+            1;
+
+        transform:
+            translateY(0);
+
+    }
+
+}
+
+.slide-down {
+
+    animation:
+        htmlSlideDown
+        1.2s
+        ease
+        infinite
+        alternate;
+
+}
+`;
+
+    }
+
+
+    /*
+     * ZOOM
+     */
+
+    if (
+        usedAnimations.has(
+            "zoom-in"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlZoomIn {
+
+    from {
+
+        opacity:
+            0;
+
+        transform:
+            scale(0.7);
+
+    }
+
+    to {
+
+        opacity:
+            1;
+
+        transform:
+            scale(1);
+
+    }
+
+}
+
+.zoom-in {
+
+    animation:
+        htmlZoomIn
+        1.2s
+        ease
+        infinite
+        alternate;
+
+}
+`;
+
+    }
+
+
+    /*
+     * PULSE
+     */
+
+    if (
+        usedAnimations.has(
+            "pulse"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlPulse {
+
+    0% {
+
+        transform:
+            scale(1);
+
+    }
+
+    50% {
+
+        transform:
+            scale(1.05);
+
+    }
+
+    100% {
+
+        transform:
+            scale(1);
+
+    }
+
+}
+
+.pulse {
+
+    animation:
+        htmlPulse
+        1.5s
+        ease-in-out
+        infinite;
+
+}
+`;
+
+    }
+
+
+    /*
+     * BOUNCE
+     */
+
+    if (
+        usedAnimations.has(
+            "bounce"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlBounce {
+
+    0% {
+
+        transform:
+            translateY(0);
+
+    }
+
+    50% {
+
+        transform:
+            translateY(-15px);
+
+    }
+
+    100% {
+
+        transform:
+            translateY(0);
+
+    }
+
+}
+
+.bounce {
+
+    animation:
+        htmlBounce
+        1.2s
+        ease
+        infinite;
+
+}
+`;
+
+    }
+
+
+    return css;
+
+}
+
+document
+    .getElementById(
+        "previewHtmlDesignBtn"
+    )
+    ?.addEventListener(
+        "click",
+        function () {
+
+            const generatedHtml =
+                window.generateVisualBuilderCompleteDocument();
+
+
+            if (!generatedHtml) {
+
+                alert(
+                    "Please add some elements first."
+                );
+
+                return;
+
+            }
+
+
+            const previewWindow =
+                window.open(
+                    "",
+                    "_blank"
+                );
+
+
+            if (!previewWindow) {
+
+                alert(
+                    "Popup blocked. Please allow popups."
+                );
+
+                return;
+
+            }
+
+
+            previewWindow.document.open();
+
+
+            previewWindow.document.write(
+                generatedHtml
+            );
+
+
+            previewWindow.document.close();
+
+        }
+    );

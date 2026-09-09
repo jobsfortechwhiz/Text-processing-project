@@ -534,468 +534,468 @@ document.addEventListener(
             previewVisualHtml
         );
 
-        const downloadButton =
-            document.getElementById(
-                "downloadVisualHtmlBtn"
-            );
+        // const downloadButton =
+        //     document.getElementById(
+        //         "downloadVisualHtmlBtn"
+        //     );
 
-        if (downloadButton) {
+        // if (downloadButton) {
 
-            downloadButton.addEventListener(
-                "click",
-                function () {
+        //     downloadButton.addEventListener(
+        //         "click",
+        //         function () {
 
-                    if (
-                        typeof window.downloadVisualHtml ===
-                        "function"
-                    ) {
+        //             if (
+        //                 typeof window.downloadVisualHtml ===
+        //                 "function"
+        //             ) {
 
-                        window.downloadVisualHtml();
+        //                 window.downloadVisualHtml();
 
-                    }
+        //             }
 
-                }
-            );
+        //         }
+        //     );
 
-        }
+        // }
 
     }
 );
 
 
-function downloadVisualHtml() {
+// function downloadVisualHtml() {
 
-    const html =
-        getVisualBuilderHtml();
+//     const html =
+//         getVisualBuilderHtml();
 
 
-    if (!html.trim()) {
+//     if (!html.trim()) {
 
-        alert(
-            "Create an HTML design first."
-        );
+//         alert(
+//             "Create an HTML design first."
+//         );
 
-        return;
+//         return;
 
-    }
+//     }
 
 
-    const finalHtml =
-        `
-<!DOCTYPE html>
-<html>
-<head>
+//     const finalHtml =
+//         `
+// <!DOCTYPE html>
+// <html>
+// <head>
 
-<meta charset="UTF-8">
+// <meta charset="UTF-8">
 
-<meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
->
+// <meta
+//     name="viewport"
+//     content="width=device-width, initial-scale=1.0"
+// >
 
-<title>Generated Page</title>
+// <title>Generated Page</title>
 
-<style>
+// <style>
 
-* {
+// * {
 
-    box-sizing: border-box;
+//     box-sizing: border-box;
 
-}
+// }
 
-body {
+// body {
 
-    margin: 0;
-    padding: 30px;
+//     margin: 0;
+//     padding: 30px;
 
-    font-family:
-        Arial,
-        sans-serif;
+//     font-family:
+//         Arial,
+//         sans-serif;
 
-}
+// }
 
-.html-horizontal-row {
+// .html-horizontal-row {
 
-    display: flex;
+//     display: flex;
 
-    gap: 15px;
+//     gap: 15px;
 
-    flex-wrap: wrap;
+//     flex-wrap: wrap;
 
-    align-items: flex-start;
+//     align-items: flex-start;
 
-}
+// }
 
-.html-horizontal-row > * {
+// .html-horizontal-row > * {
 
-    flex: 1 1 200px;
+//     flex: 1 1 200px;
 
-}
+// }
 
-table {
+// table {
 
-    width: 100%;
+//     width: 100%;
 
-    border-collapse: collapse;
+//     border-collapse: collapse;
 
-}
+// }
 
-th,
-td {
+// th,
+// td {
 
-    border:
-        1px solid #cbd5e1;
+//     border:
+//         1px solid #cbd5e1;
 
-    padding: 10px;
+//     padding: 10px;
 
-}
+// }
 
-img {
+// img {
 
-    max-width: 100%;
+//     max-width: 100%;
 
-    height: auto;
+//     height: auto;
 
-}
+// }
 
-video {
+// video {
 
-    max-width: 100%;
+//     max-width: 100%;
 
-}
+// }
 
-</style>
+// </style>
 
-</head>
+// </head>
 
-<body>
+// <body>
 
-${html}
+// ${html}
 
-</body>
+// </body>
 
-</html>
-`;
+// </html>
+// `;
 
 
-    const blob =
-        new Blob(
+//     const blob =
+//         new Blob(
 
-            [finalHtml],
+//             [finalHtml],
 
-            {
-                type:
-                    "text/html"
-            }
+//             {
+//                 type:
+//                     "text/html"
+//             }
 
-        );
+//         );
 
 
-    const url =
-        URL.createObjectURL(
-            blob
-        );
+//     const url =
+//         URL.createObjectURL(
+//             blob
+//         );
 
 
-    const anchor =
-        document.createElement(
-            "a"
-        );
+//     const anchor =
+//         document.createElement(
+//             "a"
+//         );
 
 
-    anchor.href =
-        url;
+//     anchor.href =
+//         url;
 
 
-    anchor.download =
-        "generated-page.html";
+//     anchor.download =
+//         "generated-page.html";
 
 
-    document.body.appendChild(
-        anchor
-    );
+//     document.body.appendChild(
+//         anchor
+//     );
 
 
-    anchor.click();
+//     anchor.click();
 
 
-    anchor.remove();
+//     anchor.remove();
 
 
-    URL.revokeObjectURL(
-        url
-    );
+//     URL.revokeObjectURL(
+//         url
+//     );
 
-}
+// }
 
-function getVisualBuilderHtml() {
+// function getVisualBuilderHtml() {
 
-    const builderAnimationCss = `
+//     const builderAnimationCss = `
 
-.fade-in {
-    animation: htmlFadeIn 0.7s ease forwards;
-}
+// .fade-in {
+//     animation: htmlFadeIn 0.7s ease forwards;
+// }
 
-.slide-left {
-    animation: htmlSlideLeft 0.6s ease forwards;
-}
+// .slide-left {
+//     animation: htmlSlideLeft 0.6s ease forwards;
+// }
 
-.slide-right {
-    animation: htmlSlideRight 0.6s ease forwards;
-}
+// .slide-right {
+//     animation: htmlSlideRight 0.6s ease forwards;
+// }
 
-.slide-up {
-    animation: htmlSlideUp 0.6s ease forwards;
-}
+// .slide-up {
+//     animation: htmlSlideUp 0.6s ease forwards;
+// }
 
-.slide-down {
-    animation: htmlSlideDown 0.6s ease forwards;
-}
+// .slide-down {
+//     animation: htmlSlideDown 0.6s ease forwards;
+// }
 
-.zoom-in {
-    animation: htmlZoomIn 0.5s ease forwards;
-}
+// .zoom-in {
+//     animation: htmlZoomIn 0.5s ease forwards;
+// }
 
-.pulse {
-    animation: htmlPulse 1s ease infinite;
-}
+// .pulse {
+//     animation: htmlPulse 1s ease infinite;
+// }
 
-.bounce {
-    animation: htmlBounce 0.8s ease;
-}
+// .bounce {
+//     animation: htmlBounce 0.8s ease;
+// }
 
-@keyframes htmlFadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
+// @keyframes htmlFadeIn {
+//     from { opacity: 0; }
+//     to { opacity: 1; }
+// }
 
-@keyframes htmlSlideLeft {
-    from {
-        opacity: 0;
-        transform: translateX(-40px);
-    }
+// @keyframes htmlSlideLeft {
+//     from {
+//         opacity: 0;
+//         transform: translateX(-40px);
+//     }
 
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
+//     to {
+//         opacity: 1;
+//         transform: translateX(0);
+//     }
+// }
 
-@keyframes htmlSlideRight {
-    from {
-        opacity: 0;
-        transform: translateX(40px);
-    }
+// @keyframes htmlSlideRight {
+//     from {
+//         opacity: 0;
+//         transform: translateX(40px);
+//     }
 
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
+//     to {
+//         opacity: 1;
+//         transform: translateX(0);
+//     }
+// }
 
-@keyframes htmlSlideUp {
-    from {
-        opacity: 0;
-        transform: translateY(40px);
-    }
+// @keyframes htmlSlideUp {
+//     from {
+//         opacity: 0;
+//         transform: translateY(40px);
+//     }
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
+//     to {
+//         opacity: 1;
+//         transform: translateY(0);
+//     }
+// }
 
-@keyframes htmlSlideDown {
-    from {
-        opacity: 0;
-        transform: translateY(-40px);
-    }
+// @keyframes htmlSlideDown {
+//     from {
+//         opacity: 0;
+//         transform: translateY(-40px);
+//     }
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
+//     to {
+//         opacity: 1;
+//         transform: translateY(0);
+//     }
+// }
 
-@keyframes htmlZoomIn {
-    from {
-        opacity: 0;
-        transform: scale(0.7);
-    }
+// @keyframes htmlZoomIn {
+//     from {
+//         opacity: 0;
+//         transform: scale(0.7);
+//     }
 
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
+//     to {
+//         opacity: 1;
+//         transform: scale(1);
+//     }
+// }
 
-@keyframes htmlPulse {
-    0% {
-        transform: scale(1);
-    }
+// @keyframes htmlPulse {
+//     0% {
+//         transform: scale(1);
+//     }
 
-    50% {
-        transform: scale(1.04);
-    }
+//     50% {
+//         transform: scale(1.04);
+//     }
 
-    100% {
-        transform: scale(1);
-    }
-}
+//     100% {
+//         transform: scale(1);
+//     }
+// }
 
-@keyframes htmlBounce {
-    0% {
-        transform: translateY(0);
-    }
+// @keyframes htmlBounce {
+//     0% {
+//         transform: translateY(0);
+//     }
 
-    30% {
-        transform: translateY(-20px);
-    }
+//     30% {
+//         transform: translateY(-20px);
+//     }
 
-    60% {
-        transform: translateY(0);
-    }
+//     60% {
+//         transform: translateY(0);
+//     }
 
-    80% {
-        transform: translateY(-8px);
-    }
+//     80% {
+//         transform: translateY(-8px);
+//     }
 
-    100% {
-        transform: translateY(0);
-    }
-}
+//     100% {
+//         transform: translateY(0);
+//     }
+// }
 
-`;
+// `;
 
-    const originalCanvas =
-        document.getElementById(
-            "htmlDesignCanvas"
-        );
+//     const originalCanvas =
+//         document.getElementById(
+//             "htmlDesignCanvas"
+//         );
 
 
-    if (!originalCanvas) {
+//     if (!originalCanvas) {
 
-        return "";
+//         return "";
 
-    }
+//     }
 
 
-    /*
-     * Clone canvas.
-     * Never modify actual editor.
-     */
+//     /*
+//      * Clone canvas.
+//      * Never modify actual editor.
+//      */
 
-    const clone =
-        originalCanvas.cloneNode(true);
+//     const clone =
+//         originalCanvas.cloneNode(true);
 
 
-    /*
-     * Remove editor-only elements.
-     */
+//     /*
+//      * Remove editor-only elements.
+//      */
 
-    clone
-        .querySelectorAll(
-            [
-                ".html-add-position-btn",
-                ".html-element-resize-handle",
-                ".html-element-controls",
-                ".html-element-drag-handle",
-                ".html-builder-control",
-                ".html-editor-only",
-                ".html-list-controls",
-                ".html-option-controls",
-                ".html-media-controls",
-                ".html-link-editor",
-                ".html-element-selected",
-                ".html-element-dragging",
-                ".html-add-element-menu",
-                ".html-add-element-backdrop"
-            ].join(",")
-        )
-        .forEach(
-            function (element) {
+//     clone
+//         .querySelectorAll(
+//             [
+//                 ".html-add-position-btn",
+//                 ".html-element-resize-handle",
+//                 ".html-element-controls",
+//                 ".html-element-drag-handle",
+//                 ".html-builder-control",
+//                 ".html-editor-only",
+//                 ".html-list-controls",
+//                 ".html-option-controls",
+//                 ".html-media-controls",
+//                 ".html-link-editor",
+//                 ".html-element-selected",
+//                 ".html-element-dragging",
+//                 ".html-add-element-menu",
+//                 ".html-add-element-backdrop"
+//             ].join(",")
+//         )
+//         .forEach(
+//             function (element) {
 
-                element.remove();
+//                 element.remove();
 
-            }
-        );
+//             }
+//         );
 
 
-    /*
-     * Remove all editor data attributes.
-     */
+//     /*
+//      * Remove all editor data attributes.
+//      */
 
-    clone
-        .querySelectorAll("*")
-        .forEach(
-            function (element) {
+//     clone
+//         .querySelectorAll("*")
+//         .forEach(
+//             function (element) {
 
-                [
-                    "draggable",
-                    "data-element-id",
-                    "data-html-type",
-                    "data-element-type"
-                ]
-                .forEach(
-                    function (attribute) {
+//                 [
+//                     "draggable",
+//                     "data-element-id",
+//                     "data-html-type",
+//                     "data-element-type"
+//                 ]
+//                 .forEach(
+//                     function (attribute) {
 
-                        element.removeAttribute(
-                            attribute
-                        );
+//                         element.removeAttribute(
+//                             attribute
+//                         );
 
-                    }
-                );
+//                     }
+//                 );
 
 
-                element.classList.remove(
-                    "html-design-element",
-                    "html-element-selected",
-                    "html-element-dragging"
-                );
+//                 element.classList.remove(
+//                     "html-design-element",
+//                     "html-element-selected",
+//                     "html-element-dragging"
+//                 );
 
-            }
-        );
+//             }
+//         );
 
 
-    /*
-     * Remove contenteditable.
-     */
+//     /*
+//      * Remove contenteditable.
+//      */
 
-    clone
-        .querySelectorAll(
-            "[contenteditable]"
-        )
-        .forEach(
-            function (element) {
+//     clone
+//         .querySelectorAll(
+//             "[contenteditable]"
+//         )
+//         .forEach(
+//             function (element) {
 
-                element.removeAttribute(
-                    "contenteditable"
-                );
+//                 element.removeAttribute(
+//                     "contenteditable"
+//                 );
 
-            }
-        );
+//             }
+//         );
 
 
-    /*
-     * Remove builder-only inputs.
-     */
+//     /*
+//      * Remove builder-only inputs.
+//      */
 
-    clone
-        .querySelectorAll(
-            ".html-editor-input"
-        )
-        .forEach(
-            function (element) {
+//     clone
+//         .querySelectorAll(
+//             ".html-editor-input"
+//         )
+//         .forEach(
+//             function (element) {
 
-                element.remove();
+//                 element.remove();
 
-            }
-        );
+//             }
+//         );
 
 
-    return clone.innerHTML;
+//     return clone.innerHTML;
 
-}
+// }
 
 function previewVisualHtml() {
 
@@ -9585,6 +9585,32 @@ imageFile.addEventListener(
 
     }
 );
+
+imageFile.addEventListener(
+    "error",
+    function () {
+
+        console.warn(
+            "Image failed to load:",
+          image.src
+        );
+
+image.style.display =
+            "none";
+
+    }
+);
+
+imageFile.addEventListener(
+    "load",
+    function () {
+
+       image.style.display =
+            "block";
+
+    }
+);
+
     const imageUrl =
         document.createElement("input");
 
@@ -9614,33 +9640,44 @@ imageFile.addEventListener(
     //     }
     // );
 
-    imageUrl.addEventListener(
+   imageUrl.addEventListener(
     "input",
     function () {
 
-        const url =
-            this.value.trim();
+        const normalizedUrl =
+            normalizeImageUrl(
+                this.value
+            );
 
 
-        if (!url) {
+        if (
+            !normalizedUrl
+        ) {
+
             return;
+
         }
 
 
         image.src =
-            url;
+            normalizedUrl;
 
 
         image.dataset.exportSrc =
-            url;
+            normalizedUrl;
 
 
-        elementData.src =
-            url;
+        image.dataset.imageUrl =
+            normalizedUrl;
+
+
+        console.log(
+            "Image URL applied:",
+            normalizedUrl
+        );
 
     }
 );
-
     imageWrapper.appendChild(image);
     imageWrapper.appendChild(imageFile);
     imageWrapper.appendChild(imageUrl);
