@@ -1139,72 +1139,32 @@ function () {
      * =====================================================
      */
 
-    clone
-        .querySelectorAll("img")
-        .forEach(
-            function (image) {
+  clone
+    .querySelectorAll("img")
+    .forEach(function (image) {
 
-                /*
-                 * Priority:
-                 *
-                 * 1. data-export-src
-                 * 2. data-image-url
-                 * 3. existing src
-                 */
+        const exportSrc =
+            image.dataset.exportSrc ||
+            image.getAttribute("src");
 
-                const exportSrc =
-                    image.dataset.exportSrc ||
-                    image.dataset.imageUrl ||
-                    image.getAttribute(
-                        "src"
-                    );
+        if (exportSrc) {
 
+            image.setAttribute(
+                "src",
+                exportSrc
+            );
 
-                if (
-                    exportSrc
-                ) {
+        }
 
-                    image.setAttribute(
-                        "src",
-                        exportSrc
-                    );
-
-                }
-
-
-                /*
-                 * Remove builder-only attributes.
-                 */
-
-                image.removeAttribute(
-                    "data-export-src"
-                );
-
-                image.removeAttribute(
-                    "data-image-url"
-                );
-
-
-                /*
-                 * Make responsive.
-                 */
-
-                if (
-                    !image.style.maxWidth
-                ) {
-
-                    image.style.maxWidth =
-                        "100%";
-
-                }
-
-
-                image.style.height =
-                    image.style.height ||
-                    "auto";
-
-            }
+        image.removeAttribute(
+            "data-export-src"
         );
+
+        image.removeAttribute(
+            "data-image-url"
+        );
+
+    });
 
 
     /*
@@ -1390,7 +1350,29 @@ function () {
         .querySelectorAll("*")
         .forEach(
             function (element) {
+                if (
+    element.classList.contains(
+        "html-design-element"
+    )
+) {
 
+    element.style.removeProperty(
+        "resize"
+    );
+
+    element.style.removeProperty(
+        "overflow"
+    );
+
+    element.style.removeProperty(
+        "min-width"
+    );
+
+    element.style.removeProperty(
+        "min-height"
+    );
+
+}
                 element.removeAttribute(
                     "contenteditable"
                 );
@@ -1468,11 +1450,6 @@ element.style.removeProperty(
 
                 element.classList.remove(
                     "html-design-element"
-                );
-
-
-                element.classList.remove(
-                    "html-element-selected"
                 );
 
 
@@ -1587,6 +1564,16 @@ clone
         }
     );
 
+    if (
+    typeof cleanVisualBuilderExport ===
+    "function"
+) {
+
+   
+        cleanVisualBuilderExport(
+            clone
+        );
+    }
     /*
      * =====================================================
      * RETURN FINAL EXPORT HTML
@@ -7764,67 +7751,67 @@ document.addEventListener(
     }
 );
 
-window.getCompleteVisualHtmlDocument =
-function () {
+// window.getCompleteVisualHtmlDocument =
+// function () {
 
-    const bodyHtml =
-        window.getVisualBuilderHtml
-            ? window.getVisualBuilderHtml()
-            : "";
-
-
-    const generatedCss =
-        getVisualBuilderExportCss();
+//     const bodyHtml =
+//         window.getVisualBuilderHtml
+//             ? window.getVisualBuilderHtml()
+//             : "";
 
 
-    const generatedJs =
-        getVisualBuilderExportJs();
+//     const generatedCss =
+//         getVisualBuilderExportCss();
 
 
-    return `<!DOCTYPE html>
-
-<html lang="en">
-
-<head>
-
-<meta charset="UTF-8">
-
-<meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
->
-
-<title>
-Visual HTML Design
-</title>
+//     const generatedJs =
+//         getVisualBuilderExportJs();
 
 
-<style>
+//     return `<!DOCTYPE html>
 
-${generatedCss}
+// <html lang="en">
 
-</style>
+// <head>
 
-</head>
+// <meta charset="UTF-8">
 
+// <meta
+//     name="viewport"
+//     content="width=device-width, initial-scale=1.0"
+// >
 
-<body>
-
-${bodyHtml}
-
-
-<script>
-
-${generatedJs}
-
-</script>
+// <title>
+// Visual HTML Design
+// </title>
 
 
-</body>
+// <style>
 
-</html>`;
+// ${generatedCss}
 
-};
+// </style>
+
+// </head>
+
+
+// <body>
+
+// ${bodyHtml}
+
+
+// <script>
+
+// ${generatedJs}
+
+// </script>
+
+
+// </body>
+
+// </html>`;
+
+// };
 
 // function getVisualBuilderExportCss() {
 
@@ -8567,66 +8554,66 @@ ${generatedJs}
 
 // }
 
-function getVisualBuilderExportJavascript() {
+// function getVisualBuilderExportJavascript() {
 
-    return `
+//     return `
 
-document
-    .querySelectorAll(
-        "[data-button-action]"
-    )
-    .forEach(
-        function (
-            button
-        ) {
+// document
+//     .querySelectorAll(
+//         "[data-button-action]"
+//     )
+//     .forEach(
+//         function (
+//             button
+//         ) {
 
-            button.addEventListener(
-                "click",
-                function () {
+//             button.addEventListener(
+//                 "click",
+//                 function () {
 
-                    const type =
-                        button.dataset
-                            .buttonAction;
-
-
-                    const value =
-                        button.dataset
-                            .buttonActionValue;
+//                     const type =
+//                         button.dataset
+//                             .buttonAction;
 
 
-                    if (
-                        type === "url" &&
-                        value
-                    ) {
-
-                        window.open(
-                            value,
-                            "_blank"
-                        );
-
-                    }
+//                     const value =
+//                         button.dataset
+//                             .buttonActionValue;
 
 
-                    if (
-                        type === "alert" &&
-                        value
-                    ) {
+//                     if (
+//                         type === "url" &&
+//                         value
+//                     ) {
 
-                        alert(
-                            value
-                        );
+//                         window.open(
+//                             value,
+//                             "_blank"
+//                         );
 
-                    }
+//                     }
 
-                }
-            );
 
-        }
-    );
+//                     if (
+//                         type === "alert" &&
+//                         value
+//                     ) {
 
-`;
+//                         alert(
+//                             value
+//                         );
 
-}
+//                     }
+
+//                 }
+//             );
+
+//         }
+//     );
+
+// `;
+
+// }
 
 function downloadVisualBuilderCode() {
 
@@ -8780,78 +8767,78 @@ document
         }
     );
 
-document
-    .getElementById(
-        "downloadVisualHtmlCodeBtn"
-    )
-    ?.addEventListener(
-        "click",
-        function () {
+// document
+//     .getElementById(
+//         "downloadVisualHtmlCodeBtn"
+//     )
+//     ?.addEventListener(
+//         "click",
+//         function () {
 
-            const generatedCode =
-                window.generateVisualBuilderCompleteDocument();
-
-
-            if (!generatedCode) {
-
-                alert(
-                    "Please add some elements first."
-                );
-
-                return;
-
-            }
+//             const generatedCode =
+//                 window.generateVisualBuilderCompleteDocument();
 
 
-            const blob =
-                new Blob(
-                    [
-                        generatedCode
-                    ],
-                    {
-                        type:
-                            "text/plain"
-                    }
-                );
+//             if (!generatedCode) {
+
+//                 alert(
+//                     "Please add some elements first."
+//                 );
+
+//                 return;
+
+//             }
 
 
-            const downloadUrl =
-                URL.createObjectURL(
-                    blob
-                );
+//             const blob =
+//                 new Blob(
+//                     [
+//                         generatedCode
+//                     ],
+//                     {
+//                         type:
+//                             "text/plain"
+//                     }
+//                 );
 
 
-            const downloadLink =
-                document.createElement(
-                    "a"
-                );
+//             const downloadUrl =
+//                 URL.createObjectURL(
+//                     blob
+//                 );
 
 
-            downloadLink.href =
-                downloadUrl;
+//             const downloadLink =
+//                 document.createElement(
+//                     "a"
+//                 );
 
 
-            downloadLink.download =
-                "generated-design-code.txt";
+//             downloadLink.href =
+//                 downloadUrl;
 
 
-            document.body.appendChild(
-                downloadLink
-            );
+//             downloadLink.download =
+//                 "generated-design-code.txt";
 
 
-            downloadLink.click();
+//             document.body.appendChild(
+//                 downloadLink
+//             );
 
 
-            downloadLink.remove();
+//             downloadLink.click();
 
 
-            URL.revokeObjectURL(
-                downloadUrl
-            );
+//             downloadLink.remove();
 
-        }
-    );
+
+//             URL.revokeObjectURL(
+//                 downloadUrl
+//             );
+
+//         }
+//     );
 
 // document
 //     .getElementById(
@@ -9672,159 +9659,159 @@ function () {
 
 // }
 
-window.getVisualBuilderCompleteHtml =
-function () {
+// window.getVisualBuilderCompleteHtml =
+// function () {
 
-    const bodyHtml =
-        window.getVisualBuilderHtml();
-
-
-    let generatedCss =
-        "";
+//     const bodyHtml =
+//         window.getVisualBuilderHtml();
 
 
-    /*
-     * Get generated CSS.
-     */
-
-    if (
-        typeof window.getGeneratedHtmlCss ===
-        "function"
-    ) {
-
-        generatedCss =
-            window.getGeneratedHtmlCss();
-
-    }
+//     let generatedCss =
+//         "";
 
 
-    /*
-     * Fallback CSS.
-     */
+//     /*
+//      * Get generated CSS.
+//      */
 
-    if (
-        !generatedCss &&
-        typeof window.generatedHtmlCss ===
-        "string"
-    ) {
+//     if (
+//         typeof window.getGeneratedHtmlCss ===
+//         "function"
+//     ) {
 
-        generatedCss =
-            window.generatedHtmlCss;
+//         generatedCss =
+//             window.getGeneratedHtmlCss();
 
-    }
-
-
-    // const animationCss =
-    //     window.getVisualBuilderAnimationCss
-    //         ? window.getVisualBuilderAnimationCss()
-    //         : "";
+//     }
 
 
-    const finalCss =
-        `
-${generatedCss}
+//     /*
+//      * Fallback CSS.
+//      */
 
-`;
+//     if (
+//         !generatedCss &&
+//         typeof window.generatedHtmlCss ===
+//         "string"
+//     ) {
 
+//         generatedCss =
+//             window.generatedHtmlCss;
 
-    const javascript =
-        `
-document
-    .querySelectorAll(
-        "[data-button-action]"
-    )
-    .forEach(
-        function (button) {
-
-            button.addEventListener(
-                "click",
-                function () {
-
-                    const type =
-                        button.dataset
-                            .buttonAction;
+//     }
 
 
-                    const value =
-                        button.dataset
-                            .buttonActionValue;
+//     // const animationCss =
+//     //     window.getVisualBuilderAnimationCss
+//     //         ? window.getVisualBuilderAnimationCss()
+//     //         : "";
 
 
-                    if (
-                        type === "url" &&
-                        value
-                    ) {
+//     const finalCss =
+//         `
+// ${generatedCss}
 
-                        window.open(
-                            value,
-                            "_blank"
-                        );
-
-                    }
+// `;
 
 
-                    if (
-                        type === "alert" &&
-                        value
-                    ) {
+//     const javascript =
+//         `
+// document
+//     .querySelectorAll(
+//         "[data-button-action]"
+//     )
+//     .forEach(
+//         function (button) {
 
-                        alert(
-                            value
-                        );
+//             button.addEventListener(
+//                 "click",
+//                 function () {
 
-                    }
-
-                }
-            );
-
-        }
-    );
-`;
-
-
-    return `<!DOCTYPE html>
-
-<html lang="en">
-
-<head>
-
-<meta charset="UTF-8">
-
-<meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
->
-
-<title>
-Generated HTML Design
-</title>
+//                     const type =
+//                         button.dataset
+//                             .buttonAction;
 
 
-<style>
-
-${finalCss}
-
-</style>
-
-</head>
+//                     const value =
+//                         button.dataset
+//                             .buttonActionValue;
 
 
-<body>
+//                     if (
+//                         type === "url" &&
+//                         value
+//                     ) {
 
-${bodyHtml}
+//                         window.open(
+//                             value,
+//                             "_blank"
+//                         );
+
+//                     }
 
 
-<script>
+//                     if (
+//                         type === "alert" &&
+//                         value
+//                     ) {
 
-${javascript}
+//                         alert(
+//                             value
+//                         );
 
-</script>
+//                     }
 
-</body>
+//                 }
+//             );
 
-</html>`;
+//         }
+//     );
+// `;
 
-};
+
+//     return `<!DOCTYPE html>
+
+// <html lang="en">
+
+// <head>
+
+// <meta charset="UTF-8">
+
+// <meta
+//     name="viewport"
+//     content="width=device-width, initial-scale=1.0"
+// >
+
+// <title>
+// Generated HTML Design
+// </title>
+
+
+// <style>
+
+// ${finalCss}
+
+// </style>
+
+// </head>
+
+
+// <body>
+
+// ${bodyHtml}
+
+
+// <script>
+
+// ${javascript}
+
+// </script>
+
+// </body>
+
+// </html>`;
+
+// };
 
 window.getVisualBuilderAnimationCss =
 function () {
@@ -11847,9 +11834,45 @@ function generateUsedVisualCss(
 
 
     /*
-     * =============================================
-     * BASE RESPONSIVE MEDIA
-     * =============================================
+     * Basic reset always required.
+     */
+
+    css += `
+
+* {
+
+    box-sizing:
+        border-box;
+
+}
+
+
+html,
+body {
+
+    margin:
+        0;
+
+    padding:
+        0;
+
+    width:
+        100%;
+
+    min-height:
+        100%;
+
+}
+
+
+`;
+
+
+    /*
+     * =====================================
+     * IMAGE CSS
+     * Only when image exists
+     * =====================================
      */
 
     if (
@@ -11875,6 +11898,13 @@ img {
     }
 
 
+    /*
+     * =====================================
+     * VIDEO CSS
+     * Only when video exists
+     * =====================================
+     */
+
     if (
         clone.querySelector(
             "video"
@@ -11899,9 +11929,78 @@ video {
 
 
     /*
-     * =============================================
-     * USED ANIMATIONS ONLY
-     * =============================================
+     * =====================================
+     * AUDIO CSS
+     * Only when audio exists
+     * =====================================
+     */
+
+    if (
+        clone.querySelector(
+            "audio"
+        )
+    ) {
+
+        css += `
+
+audio {
+
+    max-width:
+        100%;
+
+}
+
+`;
+
+    }
+
+
+    /*
+     * =====================================
+     * TABLE CSS
+     * Only when table exists
+     * =====================================
+     */
+
+    if (
+        clone.querySelector(
+            "table"
+        )
+    ) {
+
+        css += `
+
+table {
+
+    width:
+        100%;
+
+    border-collapse:
+        collapse;
+
+}
+
+
+th,
+td {
+
+    border:
+        1px solid #333;
+
+    padding:
+        8px;
+
+}
+
+`;
+
+    }
+
+
+    /*
+     * =====================================
+     * ANIMATIONS USED ONLY
+     * =====================================
      */
 
     const animations =
@@ -11917,12 +12016,16 @@ video {
                 element
             ) {
 
+                const animation =
+                    element.dataset.animation;
+
+
                 if (
-                    element.dataset.animation
+                    animation
                 ) {
 
                     animations.add(
-                        element.dataset.animation
+                        animation
                     );
 
                 }
@@ -11960,6 +12063,7 @@ video {
     }
 
 }
+
 
 .fade-in {
 
@@ -12013,6 +12117,7 @@ video {
 
 }
 
+
 .slide-left {
 
     animation:
@@ -12064,6 +12169,7 @@ video {
     }
 
 }
+
 
 .slide-right {
 
@@ -12117,6 +12223,7 @@ video {
 
 }
 
+
 .slide-up {
 
     animation:
@@ -12169,6 +12276,7 @@ video {
 
 }
 
+
 .slide-down {
 
     animation:
@@ -12186,7 +12294,7 @@ video {
 
 
     /*
-     * ZOOM
+     * ZOOM IN
      */
 
     if (
@@ -12220,6 +12328,7 @@ video {
     }
 
 }
+
 
 .zoom-in {
 
@@ -12274,6 +12383,7 @@ video {
 
 }
 
+
 .pulse {
 
     animation:
@@ -12325,6 +12435,7 @@ video {
     }
 
 }
+
 
 .bounce {
 
@@ -12421,10 +12532,25 @@ document
 
 `;
 
+
+    }
+  if (
+        !javascript.trim()
+    ) {
+
+        return "";
+
     }
 
 
-    return javascript;
+    return `
+
+<script>
+
+${javascript}
+
+</script>
+`;
 
 }
 
@@ -12558,68 +12684,56 @@ COMPLETE EXPORT SYSTEM
 /* =========================================================
 GENERIC FILE DOWNLOADER
 ========================================================= */
-
 function downloadVisualBuilderFile(
-content,
-fileName,
-mimeType
+    content,
+    fileName,
+    mimeType
 ) {
 
-
-const blob =
-    new Blob(
-        [
-            content
-        ],
-        {
-            type:
-                mimeType
-        }
-    );
-
-
-const url =
-    URL.createObjectURL(
-        blob
-    );
-
-
-const link =
-    document.createElement(
-        "a"
-    );
-
-
-link.href =
-    url;
-
-
-link.download =
-    fileName;
-
-
-document.body.appendChild(
-    link
-);
-
-
-link.click();
-
-
-link.remove();
-
-
-setTimeout(
-    function () {
-
-        URL.revokeObjectURL(
-            url
+    const blob =
+        new Blob(
+            [content],
+            {
+                type:
+                    mimeType
+            }
         );
 
-    },
-    100
-);
 
+    const url =
+        URL.createObjectURL(
+            blob
+        );
+
+
+    const link =
+        document.createElement(
+            "a"
+        );
+
+
+    link.href =
+        url;
+
+
+    link.download =
+        fileName;
+
+
+    document.body.appendChild(
+        link
+    );
+
+
+    link.click();
+
+
+    link.remove();
+
+
+    URL.revokeObjectURL(
+        url
+    );
 
 }
 
@@ -12627,90 +12741,529 @@ setTimeout(
 GET ONLY USED ANIMATION CSS
 ========================================================= */
 
-function getUsedVisualAnimationsCss() {
+function getUsedVisualAnimationsCss(
+    bodyHtml
+) {
+
+    let css = "";
 
 
-const canvas =
-    document.querySelector(
-        "#htmlDesignCanvas"
-    );
+    /*
+     * =====================================================
+     * FADE IN
+     * =====================================================
+     */
 
+    if (
+        bodyHtml.includes(
+            'class="fade-in'
+        ) ||
+        bodyHtml.includes(
+            " fade-in"
+        )
+    ) {
 
-if (!canvas) {
+        css += `
 
-    return "";
+@keyframes htmlFadeIn {
+
+    from {
+
+        opacity: 0;
+
+    }
+
+    to {
+
+        opacity: 1;
+
+    }
 
 }
 
+.fade-in {
 
-const usedAnimations =
-    new Set();
+    animation:
+        htmlFadeIn
+        1.5s
+        ease
+        infinite
+        alternate;
+
+}
+
+`;
+
+    }
 
 
-canvas
+    /*
+     * =====================================================
+     * SLIDE LEFT
+     * =====================================================
+     */
+
+    if (
+        bodyHtml.includes(
+            "slide-left"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlSlideLeft {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateX(
+                -40px
+            );
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateX(
+                0
+            );
+
+    }
+
+}
+
+.slide-left {
+
+    animation:
+        htmlSlideLeft
+        1.2s
+        ease
+        infinite
+        alternate;
+
+}
+
+`;
+
+    }
+
+
+    /*
+     * =====================================================
+     * SLIDE RIGHT
+     * =====================================================
+     */
+
+    if (
+        bodyHtml.includes(
+            "slide-right"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlSlideRight {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateX(
+                40px
+            );
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateX(
+                0
+            );
+
+    }
+
+}
+
+.slide-right {
+
+    animation:
+        htmlSlideRight
+        1.2s
+        ease
+        infinite
+        alternate;
+
+}
+
+`;
+
+    }
+
+
+    /*
+     * =====================================================
+     * SLIDE UP
+     * =====================================================
+     */
+
+    if (
+        bodyHtml.includes(
+            "slide-up"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlSlideUp {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateY(
+                40px
+            );
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateY(
+                0
+            );
+
+    }
+
+}
+
+.slide-up {
+
+    animation:
+        htmlSlideUp
+        1.2s
+        ease
+        infinite
+        alternate;
+
+}
+
+`;
+
+    }
+
+
+    /*
+     * =====================================================
+     * SLIDE DOWN
+     * =====================================================
+     */
+
+    if (
+        bodyHtml.includes(
+            "slide-down"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlSlideDown {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateY(
+                -40px
+            );
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateY(
+                0
+            );
+
+    }
+
+}
+
+.slide-down {
+
+    animation:
+        htmlSlideDown
+        1.2s
+        ease
+        infinite
+        alternate;
+
+}
+
+`;
+
+    }
+
+
+    /*
+     * =====================================================
+     * ZOOM
+     * =====================================================
+     */
+
+    if (
+        bodyHtml.includes(
+            "zoom-in"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlZoomIn {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            scale(
+                0.7
+            );
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            scale(
+                1
+            );
+
+    }
+
+}
+
+.zoom-in {
+
+    animation:
+        htmlZoomIn
+        1.2s
+        ease
+        infinite
+        alternate;
+
+}
+
+`;
+
+    }
+
+
+    /*
+     * =====================================================
+     * PULSE
+     * =====================================================
+     */
+
+    if (
+        bodyHtml.includes(
+            "pulse"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlPulse {
+
+    0% {
+
+        transform:
+            scale(
+                1
+            );
+
+    }
+
+    50% {
+
+        transform:
+            scale(
+                1.05
+            );
+
+    }
+
+    100% {
+
+        transform:
+            scale(
+                1
+            );
+
+    }
+
+}
+
+.pulse {
+
+    animation:
+        htmlPulse
+        1.5s
+        ease-in-out
+        infinite;
+
+}
+
+`;
+
+    }
+
+
+    /*
+     * =====================================================
+     * BOUNCE
+     * =====================================================
+     */
+
+    if (
+        bodyHtml.includes(
+            "bounce"
+        )
+    ) {
+
+        css += `
+
+@keyframes htmlBounce {
+
+    0% {
+
+        transform:
+            translateY(
+                0
+            );
+
+    }
+
+    50% {
+
+        transform:
+            translateY(
+                -15px
+            );
+
+    }
+
+    100% {
+
+        transform:
+            translateY(
+                0
+            );
+
+    }
+
+}
+
+.bounce {
+
+    animation:
+        htmlBounce
+        1.2s
+        ease
+        infinite;
+
+}
+
+`;
+
+    }
+
+
+    return css;
+
+}
+
+function getUsedVisualBuilderJavascript(
+    bodyHtml
+) {
+
+    let javascript = "";
+
+
+    /*
+     * =====================================================
+     * BUTTON ACTIONS
+     * =====================================================
+     */
+
+    if (
+        bodyHtml.includes(
+            "data-button-action"
+        )
+    ) {
+
+        javascript += `
+
+document
     .querySelectorAll(
-        "[data-animation]"
+        "[data-button-action]"
     )
     .forEach(
         function (
-            element
+            button
         ) {
 
-            const animation =
-                element.dataset.animation;
+            button.addEventListener(
+                "click",
+                function () {
+
+                    const action =
+                        button.dataset
+                            .buttonAction;
 
 
-            if (
-                animation
-            ) {
+                    const value =
+                        button.dataset
+                            .buttonActionValue;
 
-                usedAnimations.add(
-                    animation
-                );
-
-            }
-
-        }
-    );
-
-
-/*
- * Also detect animation classes.
- */
-
-const animationClasses =
-    [
-        "fade-in",
-        "slide-left",
-        "slide-right",
-        "slide-up",
-        "slide-down",
-        "zoom-in",
-        "pulse",
-        "bounce"
-    ];
-
-
-canvas
-    .querySelectorAll("*")
-    .forEach(
-        function (
-            element
-        ) {
-
-            animationClasses.forEach(
-                function (
-                    animation
-                ) {
 
                     if (
-                        element.classList.contains(
-                            animation
-                        )
+                        action === "url" &&
+                        value
                     ) {
 
-                        usedAnimations.add(
-                            animation
+                        window.open(
+                            value,
+                            "_blank"
+                        );
+
+                    }
+
+
+                    if (
+                        action === "alert"
+                    ) {
+
+                        alert(
+                            value || ""
                         );
 
                     }
@@ -12721,493 +13274,12 @@ canvas
         }
     );
 
-
-if (
-    usedAnimations.size === 0
-) {
-
-    return "";
-
-}
-
-
-let css =
-    "";
-
-
-/* =====================================================
-   FADE IN
-===================================================== */
-
-if (
-    usedAnimations.has(
-        "fade-in"
-    )
-) {
-
-    css += `
-
-
-@keyframes htmlFadeIn {
-
-
-from {
-
-    opacity: 0;
-
-}
-
-to {
-
-    opacity: 1;
-
-}
-
-
-}
-
-.fade-in {
-
-animation:
-    htmlFadeIn
-    1.5s
-    ease
-    infinite
-    alternate;
-
-
-}
-
 `;
 
+    }
 
-}
 
-
-/* =====================================================
-   SLIDE LEFT
-===================================================== */
-
-if (
-    usedAnimations.has(
-        "slide-left"
-    )
-) {
-
-    css += `
-
-
-@keyframes htmlSlideLeft {
-
-
-from {
-
-    opacity: 0;
-
-    transform:
-        translateX(
-            -40px
-        );
-
-}
-
-to {
-
-    opacity: 1;
-
-    transform:
-        translateX(
-            0
-        );
-
-}
-
-
-}
-
-.slide-left {
-
-
-animation:
-    htmlSlideLeft
-    1.2s
-    ease
-    infinite
-    alternate;
-
-
-}
-
-`;
-
-
-}
-
-
-/* =====================================================
-   SLIDE RIGHT
-===================================================== */
-
-if (
-    usedAnimations.has(
-        "slide-right"
-    )
-) {
-
-    css += `
-
-
-@keyframes htmlSlideRight {
-
-
-from {
-
-    opacity: 0;
-
-    transform:
-        translateX(
-            40px
-        );
-
-}
-
-to {
-
-    opacity: 1;
-
-    transform:
-        translateX(
-            0
-        );
-
-}
-
-
-}
-
-.slide-right {
-
-animation:
-    htmlSlideRight
-    1.2s
-    ease
-    infinite
-    alternate;
-
-
-}
-
-`;
-
-
-}
-
-
-/* =====================================================
-   SLIDE UP
-===================================================== */
-
-if (
-    usedAnimations.has(
-        "slide-up"
-    )
-) {
-
-    css += `
-
-
-@keyframes htmlSlideUp {
-
-from {
-
-    opacity: 0;
-
-    transform:
-        translateY(
-            40px
-        );
-
-}
-
-to {
-
-    opacity: 1;
-
-    transform:
-        translateY(
-            0
-        );
-
-}
-
-}
-
-.slide-up {
-
-
-animation:
-    htmlSlideUp
-    1.2s
-    ease
-    infinite
-    alternate;
-
-
-}
-
-`;
-
-}
-
-
-/* =====================================================
-   SLIDE DOWN
-===================================================== */
-
-if (
-    usedAnimations.has(
-        "slide-down"
-    )
-) {
-
-    css += `
-
-
-@keyframes htmlSlideDown {
-
-from {
-
-    opacity: 0;
-
-    transform:
-        translateY(
-            -40px
-        );
-
-}
-
-to {
-
-    opacity: 1;
-
-    transform:
-        translateY(
-            0
-        );
-
-}
-
-
-}
-
-.slide-down {
-
-
-animation:
-    htmlSlideDown
-    1.2s
-    ease
-    infinite
-    alternate;
-
-
-}
-
-`;
-
-
-}
-
-
-/* =====================================================
-   ZOOM IN
-===================================================== */
-
-if (
-    usedAnimations.has(
-        "zoom-in"
-    )
-) {
-
-    css += `
-
-
-@keyframes htmlZoomIn {
-
-from {
-
-    opacity: 0;
-
-    transform:
-        scale(
-            0.7
-        );
-
-}
-
-to {
-
-    opacity: 1;
-
-    transform:
-        scale(
-            1
-        );
-
-}
-
-
-}
-
-.zoom-in {
-
-
-animation:
-    htmlZoomIn
-    1.2s
-    ease
-    infinite
-    alternate;
-
-
-}
-
-`;
-
-
-}
-
-
-/* =====================================================
-   PULSE
-===================================================== */
-
-if (
-    usedAnimations.has(
-        "pulse"
-    )
-) {
-
-    css += `
-
-
-@keyframes htmlPulse {
-
-
-0% {
-
-    transform:
-        scale(
-            1
-        );
-
-}
-
-50% {
-
-    transform:
-        scale(
-            1.05
-        );
-
-}
-
-100% {
-
-    transform:
-        scale(
-            1
-        );
-
-}
-
-
-}
-
-.pulse {
-
-
-animation:
-    htmlPulse
-    1.5s
-    ease-in-out
-    infinite;
-
-
-}
-
-`;
-
-
-}
-
-
-/* =====================================================
-   BOUNCE
-===================================================== */
-
-if (
-    usedAnimations.has(
-        "bounce"
-    )
-) {
-
-    css += `
-
-
-@keyframes htmlBounce {
-
-
-0% {
-
-    transform:
-        translateY(
-            0
-        );
-
-}
-
-50% {
-
-    transform:
-        translateY(
-            -15px
-        );
-
-}
-
-100% {
-
-    transform:
-        translateY(
-            0
-        );
-
-}
-
-
-}
-
-.bounce {
-
-
-animation:
-    htmlBounce
-    1.2s
-    ease
-    infinite;
-
-
-}
-
-`;
-
-
-}
-
-
-return css;
-
+    return javascript;
 
 }
 
@@ -13215,103 +13287,177 @@ return css;
 GET ALL DESIGN CSS
 ========================================================= */
 
-function getVisualBuilderExportCss() {
+function getUsedVisualBuilderCss(
+    bodyHtml
+) {
+
+    let css = "";
 
 
-return `
+    /*
+     * =====================================================
+     * BASIC NORMALIZATION
+     * =====================================================
+     */
 
+    css += `
 
 * {
-
-  box-sizing:
-  border-box;
-
+    box-sizing: border-box;
 }
 
 html,
 body {
-
-
-margin:
-    0;
-
-padding:
-    0;
-
-width:
-    100%;
-
-min-height:
-    100%;
-
-
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
 }
 
-body {
+`;
 
 
-font-family:
-    Arial,
-    sans-serif;
+    /*
+     * =====================================================
+     * IMAGE
+     * =====================================================
+     */
 
+    if (
+        bodyHtml.includes(
+            "<img"
+        )
+    ) {
 
-}
+        css += `
 
 img {
-
-max-width:
-    100%;
-
-height:
-    auto;
-
-
+    max-width: 100%;
+    height: auto;
 }
+
+`;
+
+    }
+
+
+    /*
+     * =====================================================
+     * VIDEO
+     * =====================================================
+     */
+
+    if (
+        bodyHtml.includes(
+            "<video"
+        )
+    ) {
+
+        css += `
 
 video {
-
-
-max-width:
-    100%;
-
-height:
-    auto;
-
-
+    max-width: 100%;
+    height: auto;
 }
+
+`;
+
+    }
+
+
+    /*
+     * =====================================================
+     * AUDIO
+     * =====================================================
+     */
+
+    if (
+        bodyHtml.includes(
+            "<audio"
+        )
+    ) {
+
+        css += `
 
 audio {
-
-max-width:
-
-
+    max-width: 100%;
 }
 
+`;
+
+    }
+
+
+    /*
+     * =====================================================
+     * TABLE
+     * =====================================================
+     */
+
+    if (
+        bodyHtml.includes(
+            "<table"
+        )
+    ) {
+
+        css += `
+
 table {
-
-
-width:
-    100%;
-
-border-collapse:
-    collapse;
-
-
+    width: 100%;
+    border-collapse: collapse;
 }
 
 th,
 td {
-
-border:
-    1px solid #333;
-
-padding:
-    8px;
-
-
+    border: 1px solid #333;
+    padding: 8px;
 }
 
 `;
+
+    }
+
+
+    /*
+     * =====================================================
+     * LIST
+     * =====================================================
+     */
+
+    if (
+        bodyHtml.includes(
+            "<ul"
+        ) ||
+        bodyHtml.includes(
+            "<ol"
+        )
+    ) {
+
+        css += `
+
+ul,
+ol {
+    padding-left: 24px;
+}
+
+`;
+
+    }
+
+
+    /*
+     * =====================================================
+     * ANIMATIONS
+     * =====================================================
+     */
+
+    css +=
+        getUsedVisualAnimationsCss(
+            bodyHtml
+        );
+
+
+    return css;
 
 }
 
@@ -13475,67 +13621,112 @@ ${javascript}
 DOWNLOAD VIEW
 ========================================================= */
 
-window.downloadVisualHtmlView =
-function () {
+// window.downloadVisualHtmlView =
+// function () {
 
 
-const completeHtml =
-    window.getCompleteVisualBuilderDocument();
+// const completeHtml =
+//     window.getCompleteVisualBuilderDocument();
 
 
-if (
-    !completeHtml
-) {
+// if (
+//     !completeHtml
+// ) {
 
-    alert(
-        "Please add some elements before downloading."
-    );
+//     alert(
+//         "Please add some elements before downloading."
+//     );
 
-    return;
+//     return;
 
-}
-
-
-downloadVisualBuilderFile(
-    completeHtml,
-    "generated-design.html",
-    "text/html;charset=utf-8"
-);
+// }
 
 
-};
+// downloadVisualBuilderFile(
+//     completeHtml,
+//     "generated-design.html",
+//     "text/html;charset=utf-8"
+// );
+
+
+// };
 
 /* =========================================================
 DOWNLOAD CODE
 ========================================================= */
-
 window.downloadVisualHtmlCode =
 function () {
 
+    const completeHtml =
+        window.generateVisualBuilderCompleteDocument();
 
-const completeHtml =
-    window.getCompleteVisualBuilderDocument();
+
+    if (
+        !completeHtml
+    ) {
+
+        alert(
+            "Please add some elements first."
+        );
+
+        return;
+
+    }
 
 
-if (
-    !completeHtml
-) {
+    const blob =
+        new Blob(
+            [
+                completeHtml
+            ],
+            {
+                type:
+                    "text/plain;charset=utf-8"
+            }
+        );
 
-    alert(
-        "Please add some elements before downloading."
+
+    const url =
+        URL.createObjectURL(
+            blob
+        );
+
+
+    const link =
+        document.createElement(
+            "a"
+        );
+
+
+    link.href =
+        url;
+
+
+    link.download =
+        "generated-design-code.txt";
+
+
+    document.body.appendChild(
+        link
     );
 
-    return;
 
-}
+    link.click();
 
 
-downloadVisualBuilderFile(
-    completeHtml,
-    "generated-design-code.txt",
-    "text/plain;charset=utf-8"
-);
+    link.remove();
 
+
+    URL.revokeObjectURL(
+        url
+    );
+
+};
+
+window.downloadVisualHtml =
+function () {
+
+    window.downloadVisualHtmlView();
 
 };
 
@@ -13543,14 +13734,14 @@ downloadVisualBuilderFile(
 MAIN DOWNLOAD FUNCTION
 ========================================================= */
 
-window.downloadVisualHtml =
-function () {
+// window.downloadVisualHtml =
+// function () {
 
 
-window.downloadVisualHtmlView();
+// window.downloadVisualHtmlView();
 
 
-};
+// };
 
 /* =========================================================
 PREVIEW
@@ -13559,54 +13750,52 @@ PREVIEW
 window.previewVisualHtml =
 function () {
 
+    const completeHtml =
+        window.generateVisualBuilderCompleteDocument();
 
-const completeHtml =
-    window.getCompleteVisualBuilderDocument();
+
+    if (
+        !completeHtml
+    ) {
+
+        alert(
+            "Please add some elements first."
+        );
+
+        return;
+
+    }
 
 
-if (
-    !completeHtml
-) {
+    const previewWindow =
+        window.open(
+            "",
+            "_blank"
+        );
 
-    alert(
-        "Please add some elements before previewing."
+
+    if (
+        !previewWindow
+    ) {
+
+        alert(
+            "Popup blocked. Please allow popups."
+        );
+
+        return;
+
+    }
+
+
+    previewWindow.document.open();
+
+
+    previewWindow.document.write(
+        completeHtml
     );
 
-    return;
 
-}
-
-
-const previewWindow =
-    window.open(
-        "",
-        "_blank"
-    );
-
-
-if (
-    !previewWindow
-) {
-
-    alert(
-        "Popup blocked. Please allow popups."
-    );
-
-    return;
-
-}
-
-
-previewWindow.document.open();
-
-
-previewWindow.document.write(
-    completeHtml
-);
-
-
-previewWindow.document.close();
-
+    previewWindow.document.close();
 
 };
 
@@ -13831,20 +14020,91 @@ document.addEventListener(
 
 }
 
-window.generateVisualBuilderCompleteDocument =
+window.downloadVisualHtmlView =
 function () {
 
-    const exportedHtml =
-        window.getVisualBuilderHtml();
+    const completeHtml =
+        window.generateVisualBuilderCompleteDocument();
 
 
     if (
-        !exportedHtml ||
-        !exportedHtml.trim()
+        !completeHtml
     ) {
 
         alert(
-            "No design found to export."
+            "Please add some elements first."
+        );
+
+        return;
+
+    }
+
+
+    const blob =
+        new Blob(
+            [
+                completeHtml
+            ],
+            {
+                type:
+                    "text/html;charset=utf-8"
+            }
+        );
+
+
+    const url =
+        URL.createObjectURL(
+            blob
+        );
+
+
+    const link =
+        document.createElement(
+            "a"
+        );
+
+
+    link.href =
+        url;
+
+
+    link.download =
+        "generated-design.html";
+
+
+    document.body.appendChild(
+        link
+    );
+
+
+    link.click();
+
+
+    link.remove();
+
+
+    URL.revokeObjectURL(
+        url
+    );
+
+};
+
+window.generateVisualBuilderCompleteDocument =
+function () {
+
+    const bodyHtml =
+        window.getVisualBuilderHtml
+            ? window.getVisualBuilderHtml()
+            : "";
+
+
+    if (
+        !bodyHtml ||
+        !bodyHtml.trim()
+    ) {
+
+        console.warn(
+            "No design available for export."
         );
 
         return "";
@@ -13852,51 +14112,25 @@ function () {
     }
 
 
-    const parser =
-        new DOMParser();
-
-
-    const documentObject =
-        parser.parseFromString(
-            "<div id='exportRoot'>" +
-            exportedHtml +
-            "</div>",
-            "text/html"
-        );
-
-
-    const exportRoot =
-        documentObject.getElementById(
-            "exportRoot"
-        );
-
-
-    if (!exportRoot) {
-
-        return "";
-
-    }
-
-
     /*
-     * Generate CSS ONLY
-     * for elements actually present.
+     * Generate only CSS required
+     * by the actual design.
      */
 
-    const generatedCss =
-        generateUsedVisualBuilderCss(
-            exportRoot
+    const css =
+        getUsedVisualBuilderCss(
+            bodyHtml
         );
 
 
     /*
-     * Generate JS ONLY
-     * for features actually present.
+     * Generate only JavaScript required
+     * by actual design.
      */
 
-    const generatedJs =
-        generateUsedVisualBuilderJs(
-            exportRoot
+    const javascript =
+        getUsedVisualBuilderJavascript(
+            bodyHtml
         );
 
 
@@ -13917,23 +14151,28 @@ function () {
 Generated HTML Design
 </title>
 
+
 <style>
 
-${generatedCss}
+${css}
 
 </style>
 
 </head>
 
+
 <body>
 
-${exportRoot.innerHTML}
+${bodyHtml}
 
-<script>
+${javascript.trim()
+    ? `<script>
 
-${generatedJs}
+${javascript}
 
-</script>
+</script>`
+    : ""
+}
 
 </body>
 

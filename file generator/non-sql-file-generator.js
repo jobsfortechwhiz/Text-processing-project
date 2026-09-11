@@ -997,142 +997,142 @@ document.addEventListener(
 
 // }
 
-function previewVisualHtml() {
+// function previewVisualHtml() {
 
-    const html =
-        getVisualBuilderHtml();
-
-
-    if (!html.trim()) {
-
-        alert(
-            "Create an HTML design first."
-        );
-
-        return;
-
-    }
+//     const html =
+//         getVisualBuilderHtml();
 
 
-    const previewWindow =
-        window.open(
-            "",
-            "_blank"
-        );
+//     if (!html.trim()) {
+
+//         alert(
+//             "Create an HTML design first."
+//         );
+
+//         return;
+
+//     }
 
 
-    if (!previewWindow) {
-
-        alert(
-            "Popup blocked by browser."
-        );
-
-        return;
-
-    }
+//     const previewWindow =
+//         window.open(
+//             "",
+//             "_blank"
+//         );
 
 
-    previewWindow.document.open();
+//     if (!previewWindow) {
+
+//         alert(
+//             "Popup blocked by browser."
+//         );
+
+//         return;
+
+//     }
 
 
-    previewWindow.document.write(
-        `
-<!DOCTYPE html>
-<html>
-<head>
-
-<meta charset="UTF-8">
-
-<meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
->
-
-<title>Preview</title>
-
-<style>
-
-body {
-
-    margin: 0;
-    padding: 30px;
-
-    font-family:
-        Arial,
-        sans-serif;
-
-}
-
-.html-horizontal-row {
-
-    display: flex;
-
-    gap: 15px;
-
-    flex-wrap: wrap;
-
-    align-items: flex-start;
-
-}
-
-.html-horizontal-row > * {
-
-    flex: 1 1 200px;
-
-}
-
-table {
-
-    width: 100%;
-
-    border-collapse: collapse;
-
-}
-
-th,
-td {
-
-    border:
-        1px solid #cbd5e1;
-
-    padding: 10px;
-
-}
-
-.html-header-element {
-
-    padding: 20px;
-
-    border-radius: 12px;
-
-}
-
-.html-footer-element {
-
-    padding: 20px;
-
-    border-radius: 12px;
-
-}
-
-</style>
-
-</head>
-
-<body>
-
-${html}
-
-</body>
-
-</html>
-`
-    );
+//     previewWindow.document.open();
 
 
-    previewWindow.document.close();
+//     previewWindow.document.write(
+//         `
+// <!DOCTYPE html>
+// <html>
+// <head>
 
-}
+// <meta charset="UTF-8">
+
+// <meta
+//     name="viewport"
+//     content="width=device-width, initial-scale=1.0"
+// >
+
+// <title>Preview</title>
+
+// <style>
+
+// body {
+
+//     margin: 0;
+//     padding: 30px;
+
+//     font-family:
+//         Arial,
+//         sans-serif;
+
+// }
+
+// .html-horizontal-row {
+
+//     display: flex;
+
+//     gap: 15px;
+
+//     flex-wrap: wrap;
+
+//     align-items: flex-start;
+
+// }
+
+// .html-horizontal-row > * {
+
+//     flex: 1 1 200px;
+
+// }
+
+// table {
+
+//     width: 100%;
+
+//     border-collapse: collapse;
+
+// }
+
+// th,
+// td {
+
+//     border:
+//         1px solid #cbd5e1;
+
+//     padding: 10px;
+
+// }
+
+// .html-header-element {
+
+//     padding: 20px;
+
+//     border-radius: 12px;
+
+// }
+
+// .html-footer-element {
+
+//     padding: 20px;
+
+//     border-radius: 12px;
+
+// }
+
+// </style>
+
+// </head>
+
+// <body>
+
+// ${html}
+
+// </body>
+
+// </html>
+// `
+//     );
+
+
+//     previewWindow.document.close();
+
+// }
 
 /* =========================================================
    CSV ESCAPING
@@ -11116,104 +11116,331 @@ function applyButtonAction(
 
 }
 
-function cleanVisualBuilderExport(
+window.cleanVisualBuilderExport =
+function (
     clone
 ) {
 
-    /*
-     * Remove builder-only controls.
-     */
+    if (!clone) {
 
-    clone.querySelectorAll(
-
-        ".html-editor-only," +
-
-        ".html-add-position-btn," +
-
-        ".html-resize-handle," +
-
-        ".html-element-controls," +
-
-        ".html-list-controls," +
-
-        ".html-radio-controls," +
-
-        ".html-checkbox-controls," +
-
-        ".html-container-label,"+
-         ".html-editor-control"
-
-    ).forEach(
-        function (element) {
-
-            element.remove();
-
-        }
-    );
-
-clone.querySelectorAll(
-    ".html-design-element"
-).forEach(
-    function (element) {
-
-        element.removeAttribute(
-            "draggable"
-        );
-
-        element.classList.remove(
-            "selected"
-        );
-
-        element.classList.remove(
-            "html-element-dragging"
-        );
+        return;
 
     }
-);
-    /*
-     * Remove editing.
-     */
-
-    clone.querySelectorAll(
-        "[contenteditable]"
-    ).forEach(
-        function (element) {
-
-            element.removeAttribute(
-                "contenteditable"
-            );
-
-        }
-    );
 
 
     /*
-     * Remove builder data.
+     * Remove builder/editor-only controls.
      */
 
-    clone.querySelectorAll("*")
+    clone
+        .querySelectorAll(
+            [
+
+                ".html-element-selected",
+
+                ".html-element-dragging",
+
+                ".html-element-resize-handle",
+
+                ".html-element-controls",
+
+                ".html-element-resize-hint",
+
+                ".html-builder-editor-only",
+
+                ".html-builder-only",
+
+                ".html-editor-control",
+
+                ".html-add-position-btn",
+
+                ".html-option-controls",
+
+                ".html-element-toolbar",
+
+                ".html-clone-btn",
+
+                ".html-delete-btn",
+
+                ".html-resize-handle",
+
+                ".html-builder-add-dialog",
+
+                ".html-add-element-dialog",
+
+                ".html-add-element-backdrop",
+
+                ".html-position-menu",
+
+                ".html-position-controls"
+
+            ]
+            .join(
+                ","
+            )
+        )
         .forEach(
-            function (element) {
+            function (
+                element
+            ) {
 
-                element.removeAttribute(
-                    "draggable"
+                element.remove();
+
+            }
+        );
+
+
+    /*
+     * Fix images.
+     */
+
+    clone
+        .querySelectorAll(
+            "img"
+        )
+        .forEach(
+            function (
+                image
+            ) {
+
+                const source =
+                    image.dataset.exportSrc ||
+                    image.dataset.imageUrl ||
+                    image.getAttribute(
+                        "src"
+                    );
+
+
+                if (
+                    source
+                ) {
+
+                    image.setAttribute(
+                        "src",
+                        source
+                    );
+
+                }
+
+
+                image.removeAttribute(
+                    "data-export-src"
                 );
 
-                element.removeAttribute(
-                    "data-element-id"
-                );
 
-                element.removeAttribute(
-                    "data-html-type"
+                image.removeAttribute(
+                    "data-image-url"
                 );
 
             }
         );
 
 
-    return clone;
+    /*
+     * Fix video only if video exists.
+     */
 
-}
+    clone
+        .querySelectorAll(
+            "video"
+        )
+        .forEach(
+            function (
+                video
+            ) {
+
+                const source =
+                    video.dataset.exportSrc ||
+                    video.getAttribute(
+                        "src"
+                    );
+
+
+                if (
+                    source
+                ) {
+
+                    video.setAttribute(
+                        "src",
+                        source
+                    );
+
+                }
+
+
+                video.setAttribute(
+                    "controls",
+                    ""
+                );
+
+
+                video.removeAttribute(
+                    "data-export-src"
+                );
+
+            }
+        );
+
+
+    /*
+     * Fix audio only if audio exists.
+     */
+
+    clone
+        .querySelectorAll(
+            "audio"
+        )
+        .forEach(
+            function (
+                audio
+            ) {
+
+                audio.setAttribute(
+                    "controls",
+                    ""
+                );
+
+            }
+        );
+
+
+    /*
+     * Preserve animation classes before
+     * removing builder attributes.
+     */
+
+    clone
+        .querySelectorAll(
+            "[data-animation]"
+        )
+        .forEach(
+            function (
+                element
+            ) {
+
+                const animation =
+                    element.dataset.animation;
+
+
+                if (
+                    animation
+                ) {
+
+                    element.classList.add(
+                        animation
+                    );
+
+                }
+
+
+                element.style.removeProperty(
+                    "animation"
+                );
+
+            }
+        );
+
+
+    /*
+     * Remove builder attributes.
+     */
+
+    clone
+        .querySelectorAll(
+            "*"
+        )
+        .forEach(
+            function (
+                element
+            ) {
+
+                element.removeAttribute(
+                    "contenteditable"
+                );
+
+
+                element.removeAttribute(
+                    "draggable"
+                );
+
+
+                element.removeAttribute(
+                    "data-element-id"
+                );
+
+
+                element.removeAttribute(
+                    "data-html-type"
+                );
+
+
+                element.removeAttribute(
+                    "data-node-id"
+                );
+
+
+                element.removeAttribute(
+                    "data-builder-id"
+                );
+
+
+                element.removeAttribute(
+                    "data-builder-type"
+                );
+
+
+                /*
+                 * Remove only editor classes.
+                 */
+
+                element.classList.remove(
+                    "html-design-element"
+                );
+
+
+                element.classList.remove(
+                    "html-element-selected"
+                );
+
+
+                element.classList.remove(
+                    "html-element-dragging"
+                );
+
+            }
+        );
+
+
+    /*
+     * Remove empty class attributes.
+     */
+
+    clone
+        .querySelectorAll(
+            "*"
+        )
+        .forEach(
+            function (
+                element
+            ) {
+
+                if (
+                    element.hasAttribute(
+                        "class"
+                    ) &&
+                    element.classList.length === 0
+                ) {
+
+                    element.removeAttribute(
+                        "class"
+                    );
+
+                }
+
+            }
+        );
+
+};
 
 function cleanHtmlForExport(
     clone
