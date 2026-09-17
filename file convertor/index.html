@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>File Converter</title>
+
+<link rel="stylesheet"
+      href="converter.css">
+
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/3.0.1/jspdf.umd.min.js"></script>
+
+<!-- SheetJS -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+<!-- PDF.js -->
+<script type="module">
+    import * as pdfjsLib
+        from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/5.3.31/pdf.min.mjs";
+
+    window.pdfjsLib = pdfjsLib;
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/5.3.31/pdf.worker.min.mjs";
+</script>
+
+<!-- DOCX -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/docx/9.5.1/index.iife.min.js"></script>
+
+<!-- PPTX -->
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
+
+</head>
+
+<body>
+
+<div class="converter-container">
+
+<header class="converter-header">
+
+    <h1>File Converter</h1>
+
+    <p>
+        Convert text, images, Word, Excel, PowerPoint and PDF files
+    </p>
+
+</header>
+
+
+<!-- CONVERSION TYPE -->
+
+<section class="conversion-section">
+
+    <label for="conversionType">
+        Conversion
+    </label>
+
+    <select id="conversionType">
+
+        <optgroup label="Create PDF">
+
+            <option value="text-pdf">
+                Text → PDF
+            </option>
+
+            <option value="image-pdf">
+                Image → PDF
+            </option>
+
+            <option value="excel-pdf">
+                Excel → PDF
+            </option>
+
+            <option value="word-pdf">
+                Word → PDF
+            </option>
+
+            <option value="pptx-pdf">
+                PowerPoint → PDF
+            </option>
+
+        </optgroup>
+
+
+        <optgroup label="Convert PDF">
+
+            <option value="pdf-text">
+                PDF → Text
+            </option>
+
+            <option value="pdf-word">
+                PDF → Word
+            </option>
+
+            <option value="pdf-excel">
+                PDF → Excel
+            </option>
+
+            <option value="pdf-pptx">
+                PDF → PowerPoint
+            </option>
+
+        </optgroup>
+
+    </select>
+
+</section>
+
+
+<!-- INPUT -->
+
+<section class="panel">
+
+    <div class="panel-header">
+
+        <h2>Input</h2>
+
+        <span id="inputTypeLabel">
+            Text
+        </span>
+
+    </div>
+
+
+    <!-- TEXT INPUT -->
+
+    <div id="textInputArea">
+
+        <textarea
+            id="inputText"
+            placeholder="Paste or type your content here..."></textarea>
+
+    </div>
+
+
+    <!-- FILE INPUT -->
+
+    <div id="fileInputArea"
+         class="hidden">
+
+        <div id="dropZone"
+             class="drop-zone">
+
+            <div class="upload-icon">
+                ↑
+            </div>
+
+            <h3>
+                Drop files here
+            </h3>
+
+            <p>
+                or
+            </p>
+
+            <label class="browse-button">
+
+                Browse Files
+
+                <input
+                    type="file"
+                    id="fileInput"
+                    hidden>
+
+            </label>
+
+            <small id="acceptedFormats">
+                Select files
+            </small>
+
+        </div>
+
+
+        <div id="selectedFiles"
+             class="selected-files">
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- BUTTONS -->
+
+<section class="action-section">
+
+    <button
+        id="convertBtn"
+        class="btn primary">
+
+        Convert
+
+    </button>
+
+
+    <button
+        id="clearBtn"
+        class="btn secondary">
+
+        Clear
+
+    </button>
+
+</section>
+
+
+<!-- STATUS -->
+
+<div id="status"
+     class="status">
+
+    Ready
+
+</div>
+
+
+<!-- OUTPUT -->
+
+<section class="panel">
+
+    <div class="panel-header">
+
+        <h2>Output</h2>
+
+        <span id="outputTypeLabel">
+            PDF
+
+        </span>
+
+    </div>
+
+
+    <!-- TEXT OUTPUT -->
+
+    <div id="textOutputArea">
+
+        <textarea
+            id="outputText"
+            readonly
+            placeholder="Converted text will appear here..."></textarea>
+
+
+        <div class="output-actions">
+
+            <button
+                id="copyBtn"
+                class="btn secondary">
+
+                Copy Output
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- FILE OUTPUT -->
+
+    <div id="fileOutputArea"
+         class="hidden">
+
+        <div class="download-box">
+
+            <div id="outputFileName">
+                No converted file yet
+            </div>
+
+
+            <button
+                id="downloadBtn"
+                class="btn primary"
+                disabled>
+
+                Download Output
+
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<footer>
+
+    <span>
+        Your files are processed locally whenever possible.
+    </span>
+
+</footer>
+
+
+</div>
+
+<script src="converter.js"></script>
+
+</body>
+</html>
