@@ -39,18 +39,28 @@
         defer>
     </script>
 
-    <!-- docx -->
+    <!-- docx
     <script
         src="https://unpkg.com/docx@9.5.1/build/index.js"
         defer>
     </script>
-
-    <!-- PptxGenJS -->
+ -->
+    <!-- PptxGenJS
     <script
         src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"
         defer>
     </script>
+ -->
 
+ <!-- DOCX browser bundle -->
+<script
+    src="https://unpkg.com/docx@9.5.1/dist/index.umd.cjs"
+></script>
+
+<!-- PptxGenJS -->
+<script
+    src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"
+></script>
     <!-- PDF.js -->
     <script type="module">
         import * as pdfjsLib
@@ -308,6 +318,88 @@
             </button>
 
         </div>
+<!-- <div class="data-cleanup-panel">
+
+    <h3>Clean data before conversion</h3>
+
+    <label>
+        Columns to remove
+        <input
+            type="text"
+            id="removeColumnsInput"
+            placeholder="S.No, Serial No, ID, Column A"
+        >
+    </label>
+
+    <small>
+        Enter column names separated by commas.
+    </small>
+
+
+    <label>
+        Characters to remove
+        <input
+            type="text"
+            id="removeCharactersInput"
+            placeholder="•, –, -, |"
+        >
+    </label>
+
+    <small>
+        Enter unwanted characters separated by commas.
+    </small>
+
+
+    <label class="checkbox-option">
+
+        <input
+            type="checkbox"
+            id="removeEmptyRows"
+            checked
+        >
+
+        Remove empty rows
+
+    </label>
+
+
+    <label class="checkbox-option">
+
+        <input
+            type="checkbox"
+            id="removeEmptyColumns"
+            checked
+        >
+
+        Remove empty columns
+
+    </label>
+
+
+    <label class="checkbox-option">
+
+        <input
+            type="checkbox"
+            id="removeRepeatedRows"
+        >
+
+        Remove duplicate/repeated rows
+
+    </label>
+
+
+    <label class="checkbox-option">
+
+        <input
+            type="checkbox"
+            id="removeRepeatedHeaders"
+        >
+
+        Remove repeated header rows
+
+    </label>
+
+</div> -->
 
     </section>
 
@@ -471,6 +563,14 @@
         class="converter-panel options-panel">
 
         <!-- Options are dynamically generated -->
+<div
+    class="image-editor-preview"
+    id="imageEditorPreview"
+>
+    <div class="image-editor-empty">
+        Select an image to preview it here.
+    </div>
+</div>
 
     </section>
 
@@ -516,7 +616,28 @@
 
     </div>
 
+<div
+    class="output-preview"
+    id="outputPreview"
+    hidden
+>
+    <div class="output-preview-header">
+        <strong>Preview</strong>
 
+        <button
+            type="button"
+            class="secondary-button"
+            id="closePreviewButton"
+        >
+            Close
+        </button>
+    </div>
+
+    <div
+        class="output-preview-content"
+        id="outputPreviewContent"
+    ></div>
+</div>
 
     <!-- =====================================================
          OUTPUT
@@ -597,7 +718,7 @@
 
         <!-- OUTPUT BUTTONS -->
 
-        <div class="output-actions">
+        <div class="output-actions output-file-actions">
 
             <button
                 type="button"
@@ -607,12 +728,18 @@
                 Copy
 
             </button>
-
+ <button
+        type="button"
+        class="secondary-button"
+        id="previewOutputButton"
+    >
+        Preview
+    </button>
 
             <button
                 type="button"
                 id="downloadOutputBtn"
-                class="primary-btn"
+                class="primary-button primary-btn"
                 disabled>
 
                 Download
