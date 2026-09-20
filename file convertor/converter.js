@@ -1006,40 +1006,80 @@ function cleanSpreadsheetData(rows, options) {
      *       | Name
      *      | John
      */
+    // if (options.removeNumbers) {
+    //     result =
+    //         result.map(row =>
+    //             row.map(cell => {
+
+    //                 if (
+    //                     typeof cell === "number"
+    //                 ) {
+    //                     return "";
+    //                 }
+
+    //                 const text =
+    //                     String(cell ?? "");
+
+    //                 /*
+    //                  * Remove numeric-only values,
+    //                  * including values such as:
+    //                  * 1
+    //                  * 001
+    //                  * 1.0
+    //                  */
+    //                 if (
+    //                     /^[+-]?\d+(?:\.\d+)?$/.test(
+    //                         text.trim()
+    //                     )
+    //                 ) {
+    //                     return "";
+    //                 }
+
+    //                 return cell;
+    //             })
+    //         );
+    // }
+
     if (options.removeNumbers) {
-        result =
-            result.map(row =>
-                row.map(cell => {
+    result = result.map(row =>
+        row.map(cell => {
 
-                    if (
-                        typeof cell === "number"
-                    ) {
-                        return "";
-                    }
+            if (
+                cell === null ||
+                cell === undefined
+            ) {
+                return "";
+            }
 
-                    const text =
-                        String(cell ?? "");
+            /*
+             * Remove ALL numeric characters from
+             * EVERY column.
+             *
+             * Examples:
+             *
+             * 123       -> ""
+             * ABC123    -> ABC
+             * 12-45     -> -
+             * Rs. 500   -> Rs.
+             */
+            let text = String(cell);
 
-                    /*
-                     * Remove numeric-only values,
-                     * including values such as:
-                     * 1
-                     * 001
-                     * 1.0
-                     */
-                    if (
-                        /^[+-]?\d+(?:\.\d+)?$/.test(
-                            text.trim()
-                        )
-                    ) {
-                        return "";
-                    }
-
-                    return cell;
-                })
+            text = text.replace(
+                /[0-9]/g,
+                ""
             );
-    }
 
+            /*
+             * Clean leftover spaces.
+             */
+            text = text
+                .replace(/\s{2,}/g, " ")
+                .trim();
+
+            return text;
+        })
+    );
+}
     /*
      * Remove specified text/value.
      */
@@ -1611,10 +1651,11 @@ function renderFiles() {
 
     <input
         type="checkbox"
-        class="image-select-checkbox"
+        class="image-operation-checkbox image-select-checkbox"
         data-image-index="${index}"
+         data-index="${index}"
     >
-
+ 
 </label>
     ${imageThumbnail}
 
@@ -3614,40 +3655,286 @@ function prepareTextLines(
    IMAGES → PDF
 ========================================================= */
 
+// async function convertImagesToPdf() {
+
+//     if (state.files.length === 0) {
+//         throw new Error(
+//             "Please select at least one image."
+//         );
+//     }
+
+//     const imageFiles =
+//         state.files.filter(isImageFile);
+
+//     if (imageFiles.length === 0) {
+//         throw new Error(
+//             "Please select at least one image file."
+//         );
+//     }
+
+//     const options =
+//         getImageOptions();
+
+//     const selectedIndexes =
+//         getSelectedImageIndexes();
+
+//     /*
+//      * No selection:
+//      * format every image.
+//      *
+//      * Selection exists:
+//      * format selected images only.
+//      */
+//     const formatAll =
+//         selectedIndexes.length === 0;
+
+//     const processedImages = [];
+
+//     for (
+//         let i = 0;
+//         i < imageFiles.length;
+//         i++
+//     ) {
+
+//         const file =
+//             imageFiles[i];
+
+//         setStatus(
+//             `Processing image ${i + 1} of ${imageFiles.length}...`
+//         );
+
+//         /*
+//          * Find the original state.files index.
+//          */
+//         const originalIndex =
+//             state.files.indexOf(file);
+
+//         const shouldFormat =
+//             formatAll ||
+//             selectedIndexes.includes(
+//                 originalIndex
+//             );
+
+//         const imageOptions =
+//             shouldFormat
+//                 ? options
+//                 : getUnmodifiedImageOptions();
+
+//         const result =
+//             await processImage(
+//                 file,
+//                 imageOptions
+//             );
+
+//         processedImages.push({
+//             file,
+//             originalIndex,
+//             formatted: shouldFormat,
+//             ...result
+//         });
+
+       
+//     }
+//  const selectedImages = [];
+// const unselectedImages = [];
+
+// for (
+//     const image of processedImages
+// ) {
+//     if (
+//         selectedIndexes.includes(
+//             image.originalIndex
+//         )
+//     ) {
+//         selectedImages.push(image);
+//     } else {
+//         unselectedImages.push(image);
+//     }
+// }
+
+//     const {
+//         jsPDF
+//     } = window.jspdf;
+
+//     const pdf =
+//         new jsPDF({
+//             orientation: "portrait",
+//             unit: "mm",
+//             format: "a4"
+//         });
+
+//     const imagesPerPage =
+//         getImagesPerPage();
+
+//     const layout =
+//         document.getElementById(
+//             "optImageLayout"
+//         )?.value || "page";
+
+//     /*
+//      * If "page" is selected, each image
+//      * gets its own PDF page.
+//      */
+//     if (layout === "page") {
+
+//         for (
+//             let i = 0;
+//             i < processedImages.length;
+//             i++
+//         ) {
+
+//             if (i > 0) {
+//                 pdf.addPage();
+//             }
+
+//             addSingleImageToPdfPage(
+//                 pdf,
+//                 processedImages[i],
+//                 options
+//             );
+//         }
+
+//     } else {
+
+//         /*
+//          * Vertical / horizontal:
+//          * split ALL images into groups according
+//          * to images-per-page.
+//          */
+//         for (
+//             let start = 0;
+//             start < processedImages.length;
+//             start += imagesPerPage
+//         ) {
+
+//             if (start > 0) {
+//                 pdf.addPage();
+//             }
+
+//             const pageImages =
+//                 processedImages.slice(
+//                     start,
+//                     start + imagesPerPage
+//                 );
+
+//             addImagesGridToPage(
+//                 pdf,
+//                 pageImages,
+//                 layout,
+//                 options
+//             );
+//         }
+//     }
+
+//     const blob =
+//         pdf.output("blob");
+
+//     const fileName =
+//         "images-to-pdf.pdf";
+
+//     setOutput(
+//         blob,
+//         fileName,
+//         `Converted ${processedImages.length} image(s) to PDF.`
+//     );
+
+//     setStatus(
+//         "Image to PDF conversion completed."
+//     );
+// }
+
+function chunkArray(array, size) {
+
+    const result = [];
+
+    const chunkSize =
+        Math.max(
+            1,
+            Math.floor(
+                Number(size) || 1
+            )
+        );
+
+    for (
+        let i = 0;
+        i < array.length;
+        i += chunkSize
+    ) {
+        result.push(
+            array.slice(
+                i,
+                i + chunkSize
+            )
+        );
+    }
+
+    return result;
+}
+
+
 async function convertImagesToPdf() {
 
-    if (state.files.length === 0) {
+    if (
+        !Array.isArray(state.files) ||
+        state.files.length === 0
+    ) {
         throw new Error(
             "Please select at least one image."
         );
     }
 
-    const imageFiles =
-        state.files.filter(isImageFile);
 
-    if (imageFiles.length === 0) {
+    /*
+     * ALL image files remain the PDF source.
+     *
+     * Selection is NOT used to remove files.
+     */
+    const imageFiles =
+        state.files.filter(
+            file => isImageFile(file)
+        );
+
+    if (
+        imageFiles.length === 0
+    ) {
         throw new Error(
             "Please select at least one image file."
         );
     }
 
-    const options =
-        getImageOptions();
 
+    /*
+     * Get the currently checked images.
+     */
     const selectedIndexes =
         getSelectedImageIndexes();
 
-    /*
-     * No selection:
-     * format every image.
-     *
-     * Selection exists:
-     * format selected images only.
-     */
-    const formatAll =
-        selectedIndexes.length === 0;
 
+    /*
+     * This is the important flag.
+     */
+    const hasSelection =
+        selectedIndexes.length > 0;
+
+
+    /*
+     * Image formatting options.
+     */
+    const options =
+        getImageOptions();
+
+
+    /*
+     * Process every image.
+     *
+     * Selected:
+     *     apply formatting options.
+     *
+     * Unselected:
+     *     keep original image.
+     */
     const processedImages = [];
+
 
     for (
         let i = 0;
@@ -3658,133 +3945,359 @@ async function convertImagesToPdf() {
         const file =
             imageFiles[i];
 
+
         setStatus(
             `Processing image ${i + 1} of ${imageFiles.length}...`
         );
 
+
         /*
-         * Find the original state.files index.
+         * Original index inside state.files.
          */
         const originalIndex =
             state.files.indexOf(file);
 
+
+        /*
+         * If nothing is selected:
+         * format every image.
+         *
+         * If something is selected:
+         * format ONLY selected images.
+         */
         const shouldFormat =
-            formatAll ||
+            !hasSelection ||
             selectedIndexes.includes(
                 originalIndex
             );
+
 
         const imageOptions =
             shouldFormat
                 ? options
                 : getUnmodifiedImageOptions();
 
-        const result =
+
+        const processed =
             await processImage(
                 file,
                 imageOptions
             );
 
+
         processedImages.push({
+            ...processed,
+
             file,
+
             originalIndex,
-            formatted: shouldFormat,
-            ...result
+
+            formatted:
+                shouldFormat
         });
     }
+
+
+    /*
+     * ------------------------------------------------
+     * SPLIT SELECTED / UNSELECTED
+     * ------------------------------------------------
+     */
+    const selectedImages = [];
+
+    const unselectedImages = [];
+
+
+    for (
+        const image
+        of processedImages
+    ) {
+
+        if (
+            selectedIndexes.includes(
+                image.originalIndex
+            )
+        ) {
+
+            selectedImages.push(
+                image
+            );
+
+        } else {
+
+            unselectedImages.push(
+                image
+            );
+        }
+    }
+
+
+    /*
+     * Debug information.
+     *
+     * You can keep this temporarily.
+     * It will show exactly what the application
+     * thinks is selected.
+     */
+    console.log(
+        "IMAGE PDF SELECTION",
+        {
+            totalImages:
+                imageFiles.length,
+
+            selectedIndexes,
+
+            selectedCount:
+                selectedImages.length,
+
+            unselectedCount:
+                unselectedImages.length
+        }
+    );
+
 
     const {
         jsPDF
     } = window.jspdf;
 
+
     const pdf =
         new jsPDF({
-            orientation: "portrait",
-            unit: "mm",
-            format: "a4"
+            orientation:
+                "portrait",
+
+            unit:
+                "mm",
+
+            format:
+                "a4"
         });
+
 
     const imagesPerPage =
         getImagesPerPage();
+
 
     const layout =
         document.getElementById(
             "optImageLayout"
         )?.value || "page";
 
-    /*
-     * If "page" is selected, each image
-     * gets its own PDF page.
-     */
-    if (layout === "page") {
 
-        for (
-            let i = 0;
-            i < processedImages.length;
-            i++
+    /*
+     * =================================================
+     * CASE 1
+     *
+     * NOTHING SELECTED
+     * =================================================
+     *
+     * Normal behavior.
+     */
+    if (!hasSelection) {
+
+
+        /*
+         * PAGE MODE
+         *
+         * One image per page.
+         */
+        if (
+            layout === "page"
         ) {
 
-            if (i > 0) {
+            for (
+                let i = 0;
+                i < processedImages.length;
+                i++
+            ) {
+
+                if (i > 0) {
+                    pdf.addPage();
+                }
+
+
+                addSingleImageToPdfPage(
+                    pdf,
+
+                    processedImages[i],
+
+                    options
+                );
+            }
+        }
+
+
+        /*
+         * GRID MODE
+         *
+         * imagesPerPage applies
+         * to ALL images.
+         */
+        else {
+
+            const groups =
+                chunkArray(
+                    processedImages,
+                    imagesPerPage
+                );
+
+
+            for (
+                let i = 0;
+                i < groups.length;
+                i++
+            ) {
+
+                if (i > 0) {
+                    pdf.addPage();
+                }
+
+
+                addImagesGridToPage(
+                    pdf,
+
+                    groups[i],
+
+                    layout,
+
+                    options
+                );
+            }
+        }
+    }
+
+
+    /*
+     * =================================================
+     * CASE 2
+     *
+     * SOMETHING IS SELECTED
+     * =================================================
+     *
+     * This is the important section.
+     */
+    else {
+
+
+        /*
+         * -------------------------------------------------
+         * SELECTED IMAGES
+         * -------------------------------------------------
+         *
+         * Selected images are grouped according to
+         * images-per-page.
+         */
+        const selectedGroups =
+            chunkArray(
+                selectedImages,
+                imagesPerPage
+            );
+
+
+        let firstPage =
+            true;
+
+
+        /*
+         * Add selected image groups.
+         */
+        for (
+            const group
+            of selectedGroups
+        ) {
+
+            if (!firstPage) {
                 pdf.addPage();
             }
 
-            addSingleImageToPdfPage(
+
+            firstPage = false;
+
+
+            /*
+             * Selected images receive formatting.
+             */
+            addImagesGridToPage(
                 pdf,
-                processedImages[i],
+
+                group,
+
+                layout,
+
                 options
             );
         }
 
-    } else {
 
         /*
-         * Vertical / horizontal:
-         * split ALL images into groups according
-         * to images-per-page.
+         * -------------------------------------------------
+         * UNSELECTED IMAGES
+         * -------------------------------------------------
+         *
+         * VERY IMPORTANT:
+         *
+         * Never use imagesPerPage here.
+         *
+         * Every unselected image gets its OWN page.
          */
         for (
-            let start = 0;
-            start < processedImages.length;
-            start += imagesPerPage
+            const image
+            of unselectedImages
         ) {
 
-            if (start > 0) {
+            if (!firstPage) {
                 pdf.addPage();
             }
 
-            const pageImages =
-                processedImages.slice(
-                    start,
-                    start + imagesPerPage
-                );
 
+            firstPage = false;
+
+
+            /*
+             * Use a single image only.
+             *
+             * "page" layout prevents this image
+             * from being combined with another image.
+             */
             addImagesGridToPage(
                 pdf,
-                pageImages,
-                layout,
-                options
+
+                [image],
+
+                "page",
+
+                getUnmodifiedImageOptions()
             );
         }
     }
 
+
+    /*
+     * Create PDF.
+     */
     const blob =
-        pdf.output("blob");
+        pdf.output(
+            "blob"
+        );
+
 
     const fileName =
         "images-to-pdf.pdf";
 
+
     setOutput(
         blob,
+
         fileName,
+
         `Converted ${processedImages.length} image(s) to PDF.`
     );
+
 
     setStatus(
         "Image to PDF conversion completed."
     );
 }
-
-
 /* =========================================================
    PROCESS IMAGE
 ========================================================= */
@@ -5052,7 +5565,6 @@ async function convertPdfToWord() {
         getDocxLibrary();
 
     if (!docxLib) {
-
         throw new Error(
             "DOCX library is not loaded."
         );
@@ -5069,42 +5581,364 @@ async function convertPdfToWord() {
             pdf.numPages
         );
 
+    const {
+        Document,
+        Packer,
+        Paragraph,
+        TextRun
+    } = docxLib;
+
+    if (
+        !Document ||
+        !Packer ||
+        !Paragraph ||
+        !TextRun
+    ) {
+        throw new Error(
+            "The loaded DOCX library does not provide the required Document, Packer, Paragraph and TextRun classes."
+        );
+    }
+
+    /*
+     * -------------------------------------------------------
+     * WORD FONT OPTIONS
+     * -------------------------------------------------------
+     */
     const formatting =
         getTextFormattingOptions();
 
-    setStatus(
-        "Analyzing PDF layout..."
-    );
 
-    const pages =
-        await extractPdfStructuredPages(
-            pdf,
-            pageRange
+    const children = [];
+
+
+    /*
+     * -------------------------------------------------------
+     * PROCESS EACH PDF PAGE
+     * -------------------------------------------------------
+     */
+    for (
+        let pageIndex = 0;
+        pageIndex < pageRange.length;
+        pageIndex++
+    ) {
+
+        const pageNumber =
+            pageRange[pageIndex];
+
+        setStatus(
+            `Reading PDF page ${pageIndex + 1} of ${pageRange.length}...`
         );
 
-    setStatus(
-        "Creating Word document..."
-    );
 
+        const page =
+            await pdf.getPage(
+                pageNumber
+            );
+
+
+        const textContent =
+            await page.getTextContent();
+
+
+        const items =
+            Array.isArray(
+                textContent.items
+            )
+                ? textContent.items
+                : [];
+
+
+        /*
+         * Group PDF text items into visual lines.
+         */
+        const lines =
+            groupPdfTextItemsIntoLines(
+                items
+            );
+
+
+        /*
+         * Add a page break before every PDF page
+         * except the first.
+         */
+        if (
+            pageIndex > 0
+        ) {
+            children.push(
+                new Paragraph({
+                    pageBreakBefore: true,
+                    children: []
+                })
+            );
+        }
+
+
+        /*
+         * If the PDF page contains no text,
+         * add an empty paragraph so the page is
+         * represented in Word.
+         */
+        if (
+            lines.length === 0
+        ) {
+
+            children.push(
+                new Paragraph({
+                    children: [
+                        new TextRun({
+                            text: "",
+                            font:
+                                formatting.fontFamily,
+                            size:
+                                formatting.fontSize * 2
+                        })
+                    ]
+                })
+            );
+
+            continue;
+        }
+
+
+        /*
+         * ---------------------------------------------------
+         * CREATE WORD PARAGRAPHS
+         * ---------------------------------------------------
+         */
+        for (
+            const line of lines
+        ) {
+
+                    const lineInfo =
+                getPdfLineInfo(line);
+
+            const lineText =
+                String(
+                    lineInfo?.text ?? ""
+                );
+
+            const bulletMatch =
+                lineText.match(
+                    /^\s*([•●○◦▪▫‣⁃\-–—])\s+(.*)$/
+                );
+
+            let paragraphText =
+                lineText;
+
+
+            let isBullet =
+                false;
+
+                        paragraphText =
+            String(
+                paragraphText ?? ""
+            ).trim();
+
+                if (bulletMatch) {
+
+            isBullet = true;
+
+            paragraphText =
+                String(
+                    bulletMatch[2] ?? ""
+                ).trim();
+        }
+
+
+            /*
+             * Skip completely empty PDF lines only
+             * when they contain no meaningful data.
+             */
+            if (
+                paragraphText.trim() === ""
+            ) {
+
+                children.push(
+                    new Paragraph({
+                        spacing: {
+                            after: 80
+                        },
+
+                        children: [
+                            new TextRun({
+                                text: "",
+                                font:
+                                    formatting.fontFamily,
+                                size:
+                                    formatting.fontSize * 2,
+                                bold:
+                                    formatting.bold,
+                                italics:
+                                    formatting.italic
+                            })
+                        ]
+                    })
+                );
+
+                continue;
+            }
+
+
+            /*
+             * Convert PDF X position into an approximate
+             * Word indentation.
+             *
+             * PDF coordinates are points.
+             * Word indentation is in twips.
+             */
+            const leftIndent =
+                Math.max(
+                    0,
+                    Math.round(
+                        lineInfo.x * 20
+                    )
+                );
+
+
+            /*
+             * Do not allow extreme indentation.
+             */
+            const safeIndent =
+                Math.min(
+                    leftIndent,
+                    7000
+                );
+
+
+            const paragraphOptions = {
+                spacing: {
+                    after: 80,
+                    line: 240
+                },
+
+                indent: {
+                    left:
+                        isBullet
+                            ? safeIndent + 360
+                            : safeIndent,
+
+                    hanging:
+                        isBullet
+                            ? 360
+                            : 0
+                },
+
+                children: [
+                    new TextRun({
+                        text:
+                            paragraphText,
+
+                        font:
+                            formatting.fontFamily,
+
+                        size:
+                            formatting.fontSize * 2,
+
+                        bold:
+                            formatting.bold,
+
+                        italics:
+                            formatting.italic
+                    })
+                ]
+            };
+
+
+            /*
+             * Use Word's bullet numbering for detected
+             * bullet lines.
+             */
+            if (
+                isBullet
+            ) {
+
+                paragraphOptions.text =
+                    paragraphText;
+
+                paragraphOptions.bullet = {
+                    level: 0
+                };
+
+                /*
+                 * Word will supply the bullet.
+                 * Remove the manually added hanging
+                 * bullet character.
+                 */
+                paragraphOptions.indent = {
+                    left:
+                        safeIndent + 360,
+
+                    hanging:
+                        360
+                };
+            }
+
+
+            children.push(
+                new Paragraph(
+                    paragraphOptions
+                )
+            );
+        }
+    }
+
+
+    /*
+     * -------------------------------------------------------
+     * CREATE VALID DOCX
+     * -------------------------------------------------------
+     */
     const wordDocument =
-        createFormattedWordDocument(
-            pages,
-            formatting
-        );
+        new Document({
+            sections: [
+                {
+                    properties: {
+                        page: {
+                            margin: {
+                                top: 720,
+                                right: 720,
+                                bottom: 720,
+                                left: 720
+                            }
+                        }
+                    },
 
-    const blob =
-        await docxLib.Packer.toBlob(
+                    children
+                }
+            ]
+        });
+
+
+    /*
+     * IMPORTANT:
+     * Generate a real DOCX Blob.
+     */
+    const outputBlob =
+        await Packer.toBlob(
             wordDocument
         );
+
+
+    if (
+        !outputBlob ||
+        outputBlob.size === 0
+    ) {
+        throw new Error(
+            "The Word document could not be generated."
+        );
+    }
+
 
     const outputName =
         `${removeExtension(file.name)}.docx`;
 
+
     setOutput(
-        blob,
+        outputBlob,
         outputName,
-        "PDF converted to Word while preserving the detected document structure."
+        "PDF converted to an editable Word document."
     );
+
 
     setStatus(
         "PDF → Word conversion completed."
@@ -8525,21 +9359,33 @@ function bindImageLayoutOptions() {
 
 function getSelectedImageIndexes() {
 
-    return Array.from(
+    const checkboxes =
         document.querySelectorAll(
-            ".image-select-checkbox:checked"
-        )
-    )
-        .map(
-            checkbox =>
-                Number(
-                    checkbox.dataset.imageIndex
-                )
-        )
-        .filter(
-            index =>
-                Number.isInteger(index)
+            ".image-operation-checkbox:checked"
         );
+
+    const indexes = [];
+
+    checkboxes.forEach(
+        checkbox => {
+
+            const index =
+                Number(
+                    checkbox.dataset.index
+                );
+
+            if (
+                Number.isInteger(index) &&
+                index >= 0
+            ) {
+                indexes.push(index);
+            }
+        }
+    );
+
+    return [
+        ...new Set(indexes)
+    ];
 }
 
 function getImagesForImageOperation() {
@@ -9721,207 +10567,353 @@ async function extractPdfStructuredPages(
     return pages;
 }
 
-function groupPdfTextItemsIntoLines(
-    items
-) {
+function groupPdfTextItemsIntoLines(items) {
 
-    const sorted =
-        [...items].sort(
+    const lines = [];
+
+    if (
+        !Array.isArray(items) ||
+        items.length === 0
+    ) {
+        return lines;
+    }
+
+    const preparedItems =
+        items
+            .filter(item => item != null)
+            .map(item => {
+
+                const transform =
+                    Array.isArray(item.transform)
+                        ? item.transform
+                        : [];
+
+                return {
+                    text:
+                        String(
+                            item.str ??
+                            ""
+                        ),
+
+                    x:
+                        Number(transform[4]) || 0,
+
+                    y:
+                        Number(transform[5]) || 0,
+
+                    width:
+                        Number(item.width) || 0,
+
+                    height:
+                        Number(item.height) ||
+                        Math.abs(
+                            Number(transform[3])
+                        ) ||
+                        10,
+
+                    fontName:
+                        String(
+                            item.fontName ??
+                            ""
+                        )
+                };
+            })
+            .filter(item =>
+                normalizePdfText(
+                    item.text
+                ) !== ""
+            );
+
+    /*
+     * IMPORTANT:
+     * Remove duplicate/overlapping PDF
+     * text layers before constructing lines.
+     */
+    const uniqueItems =
+        deduplicatePdfTextItems(
+            preparedItems
+        );
+
+    const sortedItems =
+        uniqueItems.sort(
             (a, b) => {
 
                 const yDifference =
-                    Math.abs(
-                        b.y - a.y
-                    );
+                    b.y - a.y;
 
                 if (
-                    yDifference > 4
+                    Math.abs(
+                        yDifference
+                    ) > 2
                 ) {
-                    return b.y - a.y;
+                    return yDifference;
                 }
 
                 return a.x - b.x;
             }
         );
 
-    const lines = [];
+    for (const item of sortedItems) {
 
-    for (const item of sorted) {
+        let matchingLine = null;
 
-        let line =
-            lines.find(
-                existing =>
-                    Math.abs(
-                        existing.y -
-                        item.y
-                    ) <= 4
-            );
+        for (const line of lines) {
 
-        if (!line) {
+            const tolerance =
+                Math.max(
+                    3,
+                    Math.min(
+                        7,
+                        item.height * 0.45
+                    )
+                );
 
-            line = {
+            if (
+                Math.abs(
+                    line.y - item.y
+                ) <= tolerance
+            ) {
+                matchingLine = line;
+                break;
+            }
+        }
+
+        if (!matchingLine) {
+
+            matchingLine = {
                 y: item.y,
                 items: []
             };
 
-            lines.push(line);
+            lines.push(
+                matchingLine
+            );
         }
 
-        line.items.push(item);
+        matchingLine.items.push(
+            item
+        );
     }
 
-    return lines
-        .sort(
+    for (const line of lines) {
+
+        line.items.sort(
             (a, b) =>
-                b.y - a.y
-        )
-        .map(line => {
-
-            line.items.sort(
-                (a, b) =>
-                    a.x - b.x
-            );
-
-            const first =
-                line.items[0];
-
-            const last =
-                line.items[
-                    line.items.length - 1
-                ];
-
-            const text =
-                line.items
-                    .map(
-                        item =>
-                            item.text
-                    )
-                    .join(" ")
-                    .replace(
-                        /\s+/g,
-                        " "
-                    )
-                    .trim();
-
-            return {
-
-                text,
-
-                x:
-                    first?.x || 0,
-
-                y:
-                    line.y,
-
-                width:
-                    Math.max(
-                        0,
-                        (
-                            last?.x || 0
-                        ) +
-                        (
-                            last?.width || 0
-                        ) -
-                        (
-                            first?.x || 0
-                        )
-                    ),
-
-                height:
-                    Math.max(
-                        10,
-                        ...line.items.map(
-                            item =>
-                                item.height
-                        )
-                    ),
-
-                items:
-                    line.items
-            };
-        })
-        .filter(
-            line =>
-                line.text
+                a.x - b.x
         );
+    }
+
+    lines.sort(
+        (a, b) =>
+            b.y - a.y
+    );
+
+    return lines;
 }
 
-function getPdfLineInfo(
-    line,
-    pageWidth
-) {
-
-    const text =
-        line.text.trim();
-
-    const bulletMatch =
-        text.match(
-            /^([•●▪◦‣○◉\-–—*])\s+/
-        );
-
-    const bullet =
-        Boolean(
-            bulletMatch
-        );
-
-    const cleanText =
-        bullet
-            ? text.replace(
-                /^([•●▪◦‣○◉\-–—*])\s+/,
-                ""
-            )
-            : text;
-
-    const indent =
-        Math.max(
-            0,
-            line.x
-        );
-
-    let alignment =
-        "left";
-
-    const center =
-        line.x +
-        line.width / 2;
-
-    const tolerance = 25;
+function getPdfLineInfo(line) {
 
     if (
-        Math.abs(
-            center -
-            pageWidth / 2
-        ) < tolerance
+        !line ||
+        !Array.isArray(line.items)
     ) {
-        alignment = "center";
+        return {
+            text: "",
+            x: 0,
+            y: 0
+        };
     }
 
-    else if (
-        line.x >
-        pageWidth * 0.55
-    ) {
-        alignment = "right";
+    const items =
+        line.items
+            .filter(item => item != null)
+            .map(item => ({
+                text:
+                    normalizePdfText(
+                        item.text ??
+                        item.str ??
+                        ""
+                    ),
+
+                x:
+                    Number(item.x) || 0,
+
+                y:
+                    Number(item.y) || 0,
+
+                width:
+                    Number(item.width) || 0,
+
+                height:
+                    Number(item.height) || 10
+            }))
+            .filter(item =>
+                item.text !== ""
+            );
+
+    if (items.length === 0) {
+        return {
+            text: "",
+            x: 0,
+            y: 0
+        };
+    }
+
+    items.sort(
+        (a, b) =>
+            a.x - b.x
+    );
+
+    let text = "";
+    let previous = null;
+
+    for (const item of items) {
+
+        if (!item.text) {
+            continue;
+        }
+
+        if (previous) {
+
+            const previousRight =
+                previous.x +
+                previous.width;
+
+            const gap =
+                item.x -
+                previousRight;
+
+            if (
+                gap > 1 &&
+                !text.endsWith(" ")
+            ) {
+                text += " ";
+            }
+        }
+
+        text += item.text;
+
+        previous = item;
     }
 
     return {
+        text:
+            normalizePdfText(text),
 
-        text: cleanText,
+        x:
+            Number(items[0]?.x) || 0,
 
-        bullet,
-
-        indent,
-
-        alignment,
-
-        x: line.x,
-
-        y: line.y,
-
-        width: line.width,
-
-        height: line.height
+        y:
+            Number(line.y) ||
+            Number(items[0]?.y) ||
+            0
     };
 }
+
+function extractPdfBullet(text) {
+
+    const value =
+        String(text ?? "").trim();
+
+    const match =
+        value.match(
+            /^([•●○◦▪▫‣⁃\-–—])\s+(.*)$/
+        );
+
+    if (!match) {
+        return {
+            isBullet: false,
+            text: value,
+            bullet: ""
+        };
+    }
+
+    return {
+        isBullet: true,
+        text:
+            String(
+                match[2] ?? ""
+            ).trim(),
+        bullet:
+            "•"
+    };
+}
+// function getPdfLineInfo(
+//     line,
+//     pageWidth
+// ) {
+
+//     const text =
+//         line.text.trim();
+
+//     const bulletMatch =
+//         text.match(
+//             /^([•●▪◦‣○◉\-–—*])\s+/
+//         );
+
+//     const bullet =
+//         Boolean(
+//             bulletMatch
+//         );
+
+//     const cleanText =
+//         bullet
+//             ? text.replace(
+//                 /^([•●▪◦‣○◉\-–—*])\s+/,
+//                 ""
+//             )
+//             : text;
+
+//     const indent =
+//         Math.max(
+//             0,
+//             line.x
+//         );
+
+//     let alignment =
+//         "left";
+
+//     const center =
+//         line.x +
+//         line.width / 2;
+
+//     const tolerance = 25;
+
+//     if (
+//         Math.abs(
+//             center -
+//             pageWidth / 2
+//         ) < tolerance
+//     ) {
+//         alignment = "center";
+//     }
+
+//     else if (
+//         line.x >
+//         pageWidth * 0.55
+//     ) {
+//         alignment = "right";
+//     }
+
+//     return {
+
+//         text: cleanText,
+
+//         bullet,
+
+//         indent,
+
+//         alignment,
+
+//         x: line.x,
+
+//         y: line.y,
+
+//         width: line.width,
+
+//         height: line.height
+//     };
+// }
 
 function createFormattedWordDocument(
     pages,
@@ -10327,4 +11319,186 @@ function isImageFile(file) {
     const name = String(file.name || "").toLowerCase();
 
     return /\.(jpg|jpeg|png|webp|gif|bmp|avif)$/i.test(name);
+}
+
+function normalizePdfText(text) {
+    return String(text ?? "")
+        .replace(/\u00a0/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function pdfTextItemsOverlap(a, b) {
+    const ax1 = Number(a.x) || 0;
+    const ay1 = Number(a.y) || 0;
+    const ax2 = ax1 + (Number(a.width) || 0);
+    const ay2 = ay1 + (Number(a.height) || 10);
+
+    const bx1 = Number(b.x) || 0;
+    const by1 = Number(b.y) || 0;
+    const bx2 = bx1 + (Number(b.width) || 0);
+    const by2 = by1 + (Number(b.height) || 10);
+
+    const overlapX =
+        Math.max(
+            0,
+            Math.min(ax2, bx2) -
+            Math.max(ax1, bx1)
+        );
+
+    const overlapY =
+        Math.max(
+            0,
+            Math.min(ay2, by2) -
+            Math.max(ay1, by1)
+        );
+
+    const widthA = Math.max(1, ax2 - ax1);
+    const widthB = Math.max(1, bx2 - bx1);
+
+    const heightA = Math.max(1, ay2 - ay1);
+    const heightB = Math.max(1, by2 - by1);
+
+    const overlapArea =
+        overlapX * overlapY;
+
+    const areaA =
+        widthA * heightA;
+
+    const areaB =
+        widthB * heightB;
+
+    const smallerArea =
+        Math.min(areaA, areaB);
+
+    return (
+        overlapX > 0 &&
+        overlapY > 0 &&
+        overlapArea / smallerArea > 0.65
+    );
+}
+
+function arePdfItemsDuplicates(a, b) {
+    const textA = normalizePdfText(a.text);
+    const textB = normalizePdfText(b.text);
+
+    if (!textA || !textB) {
+        return false;
+    }
+
+    if (textA !== textB) {
+        return false;
+    }
+
+    const xDifference =
+        Math.abs(
+            (Number(a.x) || 0) -
+            (Number(b.x) || 0)
+        );
+
+    const yDifference =
+        Math.abs(
+            (Number(a.y) || 0) -
+            (Number(b.y) || 0)
+        );
+
+    return (
+        xDifference <= 2 &&
+        yDifference <= 2
+    );
+}
+
+function deduplicatePdfTextItems(items) {
+    if (!Array.isArray(items)) {
+        return [];
+    }
+
+    const result = [];
+
+    for (const rawItem of items) {
+
+        if (!rawItem) {
+            continue;
+        }
+
+        const text =
+            normalizePdfText(
+                rawItem.text ??
+                rawItem.str ??
+                ""
+            );
+
+        if (!text) {
+            continue;
+        }
+
+        const item = {
+            text,
+
+            x:
+                Number(rawItem.x) || 0,
+
+            y:
+                Number(rawItem.y) || 0,
+
+            width:
+                Number(rawItem.width) || 0,
+
+            height:
+                Number(rawItem.height) ||
+                10,
+
+            fontName:
+                String(
+                    rawItem.fontName ??
+                    ""
+                )
+        };
+
+        let duplicate = false;
+
+        for (const existing of result) {
+
+            if (
+                arePdfItemsDuplicates(
+                    existing,
+                    item
+                )
+            ) {
+                duplicate = true;
+                break;
+            }
+
+            /*
+             * Some PDFs contain two text layers
+             * occupying almost exactly the same
+             * physical location.
+             */
+            if (
+                pdfTextItemsOverlap(
+                    existing,
+                    item
+                )
+            ) {
+                const sameVisualText =
+                    normalizePdfText(
+                        existing.text
+                    ) ===
+                    normalizePdfText(
+                        item.text
+                    );
+
+                if (sameVisualText) {
+                    duplicate = true;
+                    break;
+                }
+            }
+        }
+
+        if (!duplicate) {
+            result.push(item);
+        }
+    }
+
+    return result;
 }
