@@ -162,63 +162,167 @@ document
     excelToJson
 );
 
-async function excelToJson(){
 
-    const file=
+async function excelToJson() {
 
-        document
-        .getElementById("csvFile")
-        .files[0];
+    try {
 
-    if(!file){
+        const fileInput =
+            document.getElementById("csvFile");
 
-        alert("Choose an Excel file.");
+        if (!fileInput) {
 
-        return;
-
-    }
-
-    const formData=new FormData();
-
-    formData.append(
-
-        "file",
-
-        file
-
-    );
-
-    const response=await fetch(
-
-        `${API_BASE}/excel-to-json`,
-
-        {
-
-            method:"POST",
-
-            body:formData
-
+            throw new Error(
+                'File input with id="csvFile" was not found.'
+            );
         }
 
-    );
 
-    const result=await response.json();
+        const file =
+            fileInput.files[0];
 
-    if(!response.ok){
 
-        throw new Error(
+        if (!file) {
 
-            result.message
+            alert("Choose an Excel file.");
 
+            return;
+        }
+
+
+        console.log("Selected file:", file.name);
+        console.log("File type:", file.type);
+        console.log("File size:", file.size);
+
+
+        /*
+        ============================================
+        CREATE FORM DATA
+        ============================================
+        */
+
+        const formData =
+            new FormData();
+
+        formData.append(
+            "file",
+            file
         );
 
+
+        /*
+        ============================================
+        SEND REQUEST
+        ============================================
+        */
+
+        const response =
+            await fetch(
+                `${API_BASE}/excel-to-json`,
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+
+        /*
+        ============================================
+        READ RESPONSE SAFELY
+        ============================================
+        */
+
+        const responseText =
+            await response.text();
+
+        console.log(
+            "Raw server response:",
+            responseText
+        );
+
+
+        let result;
+
+        try {
+
+            result =
+                JSON.parse(
+                    responseText
+                );
+
+        } catch (error) {
+
+            console.error(
+                "Server did not return JSON:",
+                responseText
+            );
+
+            throw new Error(
+                "Server returned an invalid response. Check the CodeIgniter/PHP error log."
+            );
+        }
+
+
+        /*
+        ============================================
+        SERVER ERROR
+        ============================================
+        */
+
+        if (!response.ok) {
+
+            const message =
+                result.errors?.join("\n") ||
+                result.message ||
+                "Excel to JSON conversion failed.";
+
+            throw new Error(
+                message
+            );
+        }
+
+
+        /*
+        ============================================
+        SUCCESS
+        ============================================
+        */
+
+        if (
+            !result.data ||
+            typeof result.data.jsonContent !== "string"
+        ) {
+
+            throw new Error(
+                "Server response does not contain jsonContent."
+            );
+        }
+
+
+        outputJson.value =
+            result.data.jsonContent;
+
+
+        console.log(
+            "Generated JSON:",
+            result.data.jsonContent
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Excel to JSON error:",
+            error
+        );
+
+        alert(
+            error.message ||
+            "Excel to JSON conversion failed."
+        );
     }
-
-    outputJson.value=
-
-        result.data.jsonContent;
-
 }
+
+
 
 async function jsonToExcel() {
 

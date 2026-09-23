@@ -100,29 +100,119 @@ jsonToCsvBtn.addEventListener(
 jsonToCsv
 );
 
-async function jsonToCsv()
-{
-    const result =
+// async function jsonToCsv()
+// {
+//     const result =
 
-        await callApi(
+//         await callApi(
 
-            "json-to-csv"
+//             "json-to-csv"
 
-        );
+//         );
 
-    output.value =
-        result.data.csvContent;
-        currentDownloadType = "csv";
-        lastCsvOutput =  result.data.csvContent;
-         text = lastCsvOutput;
-        renderCsvTable(lastCsvOutput);
+//     output.value =
+//         result.data.csvContent;
+//         currentDownloadType = "csv";
+//         lastCsvOutput =  result.data.csvContent;
+//          text = lastCsvOutput;
+//         renderCsvTable(lastCsvOutput);
        
+// }
+
+async function jsonToCsv() {
+    try {
+        const blob = await callDownloadApi("json-to-csv");
+
+        // Optional: show a message in your output area
+        output.value = "CSV ZIP file generated successfully.";
+
+        // Download ZIP
+        const url = window.URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "output_csv.zip";
+
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        window.URL.revokeObjectURL(url);
+
+        currentDownloadType = "zip";
+
+    } catch (error) {
+        console.error("JSON to CSV error:", error);
+        output.value = error.message;
+    }
 }
+
+
+async function callDownloadApi(endpoint) {
+
+    const input = document
+        .getElementById("input")
+        .value;
+
+    console.log("INPUT TEXT:");
+    console.log(input);
+
+    const payload = {
+        content: input
+    };
+
+    console.log("PAYLOAD:");
+    console.log(payload);
+
+    console.log("JSON SENT:");
+    console.log(JSON.stringify(payload));
+
+    const response = await fetch(
+        `${API_BASE}/${endpoint}`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/zip"
+            },
+            body: JSON.stringify(payload)
+        }
+    );
+
+    console.log("STATUS:", response.status);
+    console.log("CONTENT TYPE:", response.headers.get("content-type"));
+
+    if (!response.ok) {
+
+        // Error responses from your API are JSON,
+        // so parse JSON only when the request failed.
+        let errorMessage = "Request failed.";
+
+        try {
+            const result = await response.json();
+
+            errorMessage =
+                result.errors?.join("\n") ||
+                result.message ||
+                errorMessage;
+
+        } catch (e) {
+            errorMessage = await response.text();
+        }
+
+        throw new Error(errorMessage);
+    }
+
+    // SUCCESS = ZIP binary data
+    return await response.blob();
+}
+
 
 const csvToJsonBtn =
 document.getElementById(
 "csvToJsonBtn"
 );
+
 
 csvToJsonBtn.addEventListener(
 "click",
@@ -342,21 +432,211 @@ async function escapeJson(){
 
 }
 
-async function unescapeJson(){
+async function unescapeJson() {
 
-    const result = await callApi("unescape");
+    try {
 
-    if(result.success){
+        const result =
+            await callUnEscapeApi("unescape");
 
-        output.value=result.data.unescapedContent;
-          text = result.data.unescapedContent;
 
-    }else{
+        console.log(
+            "Unescape result:",
+            result
+        );
 
-        alert(result.message);
 
+        if (
+            result.success &&
+            result.data &&
+            typeof result.data.unescapedContent === "string"
+        ) {
+
+            output.value =
+                result.data.unescapedContent;
+
+            text =
+                result.data.unescapedContent;
+
+            return;
+        }
+
+
+        throw new Error(
+            result.message ||
+            "Unable to unescape JSON."
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Unescape JSON error:",
+            error
+        );
+
+        alert(
+            error.message ||
+            "Unable to unescape JSON."
+        );
+    }
+}
+
+
+async function callUnEscapeApi(endpoint) {
+
+    const inputElement =
+        document.getElementById("input");
+
+
+    if (!inputElement) {
+
+        throw new Error(
+            'Input element with id="input" was not found.'
+        );
     }
 
+
+    const input =
+        inputElement.value;
+
+
+    console.log(
+        "INPUT TEXT:"
+    );
+
+    console.log(
+        input
+    );
+
+
+    console.log(
+        "INPUT LENGTH:",
+        input.length
+    );
+
+
+    const payload = {
+        content: input
+    };
+
+
+    console.log(
+        "PAYLOAD:"
+    );
+
+    console.log(
+        payload
+    );
+
+
+    console.log(
+        "JSON SENT:"
+    );
+
+    console.log(
+        JSON.stringify(payload)
+    );
+
+
+    /*
+    ============================================
+    REQUEST
+    ============================================
+    */
+
+    const response =
+        await fetch(
+            `${API_BASE}/${endpoint}`,
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type":
+                        "application/json"
+                },
+
+                body:
+                    JSON.stringify(payload)
+            }
+        );
+
+
+    /*
+    ============================================
+    READ RESPONSE
+    ============================================
+    */
+
+    const responseText =
+        await response.text();
+
+
+    console.log(
+        "RAW SERVER RESPONSE:"
+    );
+
+    console.log(
+        responseText
+    );
+
+
+    /*
+    ============================================
+    PARSE JSON
+    ============================================
+    */
+
+    let result;
+
+    try {
+
+        result =
+            JSON.parse(
+                responseText
+            );
+
+    } catch (error) {
+
+        console.error(
+            "Invalid JSON response from server:",
+            responseText
+        );
+
+        throw new Error(
+            "Server returned an invalid response."
+        );
+    }
+
+
+    console.log(
+        "SERVER RESPONSE:"
+    );
+
+    console.log(
+        result
+    );
+
+
+    /*
+    ============================================
+    HTTP ERROR
+    ============================================
+    */
+
+    if (!response.ok) {
+
+        const errorMessage =
+            result.errors?.join("\n") ||
+            result.message ||
+            "API request failed.";
+
+        throw new Error(
+            errorMessage
+        );
+    }
+
+
+    return result;
 }
 
 async function validateJson(){
