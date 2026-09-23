@@ -12,6 +12,10 @@
 
     <link rel="stylesheet"
           href="json-formatter.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
 </head>
 
@@ -146,66 +150,49 @@ CSV → JSON
     </section>
 
 </div>
-<div id="downloadModal" class="modal">
+<div id="downloadModal" class="modal" style="display: none;">
 
-    <div class="modal-content">
+<div class="modal-content">
 
-        <h2>Download Output</h2>
+    <h2>Download Output</h2>
 
-        <label>File Name</label>
+    <label>File Name</label>
 
-        <input
-            id="downloadFileName"
-            type="text"
-            value="output">
+    <input
+        id="downloadFileName"
+        type="text"
+        value="output">
 
-        <label>File Format</label>
+    <label>File Format</label>
 
-        <div class="download-grid">
+    <div class="download-grid">
 
-            <button class="download-type" data-type="json">
-                JSON
-            </button>
+        <button class="download-type" data-type="json">
+            JSON
+        </button>
 
-            <button class="download-type" data-type="csv">
-                CSV
-            </button>
+        <button class="download-type" data-type="csv">
+            CSV
+        </button>
 
-            <button class="download-type" data-type="txt">
-                TXT
-            </button>
+        <button class="download-type" data-type="txt">
+            TXT
+        </button>
 
-            <button class="download-type" data-type="pdf">
-                PDF
-            </button>
-
-            <button class="download-type" data-type="docx">
-                Word
-            </button>
-
-            <button class="download-type" data-type="xml">
-                XML
-            </button>
-
-            <button class="download-type" data-type="yaml">
-                YAML
-            </button>
-
-            <button class="download-type" data-type="xlsx">
-                Excel
-            </button>
-
-        </div>
-
-        <button id="confirmDownload">
-
-            Download
-
+        <button class="download-type" data-type="pdf">
+            PDF
         </button>
 
     </div>
 
+    <button id="confirmDownload">
+        Download
+    </button>
+
 </div>
+
+</div>
+
 <script src="json-formatter.js"></script>
 
 </body>

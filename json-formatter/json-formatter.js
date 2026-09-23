@@ -1,5 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
 let currentDownloadType = "txt";let text = "";
+const downloadModal = document.getElementById("downloadModal");
+ if (downloadModal) { downloadModal.style.display = "none"; }
+
 const inputJson = document.getElementById("input");
 const outputJson = document.getElementById("output");
 
@@ -57,6 +60,7 @@ flattenJson
 );
 async function flattenJson()
 {
+    hideDownloadModal();
     const result =
         await callApi(
             "flatten"
@@ -79,6 +83,7 @@ unflattenJson
 
 async function unflattenJson()
 {
+    hideDownloadModal();
     const result =
         await callApi(
             "unflatten"
@@ -119,34 +124,283 @@ jsonToCsv
        
 // }
 
+
+// async function jsonToCsv() {
+
+//     try {
+
+//         // Hide modal before starting conversion
+//          hideDownloadModal();
+//         /*
+//         ============================================
+//         CALL JSON TO CSV API
+//         ============================================
+//         */
+
+//         const blob =
+//             await callDownloadApi(
+//                 "json-to-csv"
+//             );
+
+
+//         /*
+//         ============================================
+//         READ ZIP CONTENT
+//         ============================================
+//         */
+
+//         const zipBlob = blob;
+
+
+//         /*
+//         IMPORTANT:
+//         The backend currently returns a ZIP.
+
+//         The ZIP contains the readable CSV.
+//         Therefore, the browser cannot directly
+//         display the CSV unless we read the ZIP.
+//         */
+
+//         const zip = await JSZip.loadAsync(
+//             zipBlob
+//         );
+
+
+//         /*
+//         ============================================
+//         FIND READABLE CSV
+//         ============================================
+//         */
+
+//         let csvFile = null;
+
+
+//         for (
+//             const filename in zip.files
+//         ) {
+
+//             if (
+//                 filename.toLowerCase().endsWith(".csv")
+//                 &&
+//                 filename.includes("readable")
+//             ) {
+
+//                 csvFile =
+//                     zip.files[filename];
+
+//                 break;
+//             }
+//         }
+
+
+//         /*
+//         ============================================
+//         CSV NOT FOUND
+//         ============================================
+//         */
+
+//         if (!csvFile) {
+
+//             throw new Error(
+//                 "Readable CSV file was not found inside the ZIP."
+//             );
+//         }
+
+
+//         /*
+//         ============================================
+//         EXTRACT CSV TEXT
+//         ============================================
+//         */
+
+//         const csvContent =
+//             await csvFile.async("text");
+
+
+//         /*
+//         ============================================
+//         SHOW RAW CSV IN OUTPUT
+//         ============================================
+//         */
+
+//         output.value =
+//             csvContent;
+
+
+//         /*
+//         ============================================
+//         STORE FOR DOWNLOAD
+//         ============================================
+//         */
+
+//         text =
+//             csvContent;
+
+//         lastCsvOutput =
+//             csvContent;
+
+//         currentDownloadType =
+//             "csv";
+
+
+//         /*
+//         ============================================
+//         RENDER TABLE
+//         ============================================
+//         */
+
+//         renderCsvTable(
+//             csvContent
+//         );
+
+
+//         /*
+//         ============================================
+//         SHOW DOWNLOAD MODAL
+//         ============================================
+//         */
+
+//         openDownloadModal();
+
+
+//     } catch (error) {
+
+//         console.error(
+//             "JSON to CSV error:",
+//             error
+//         );
+
+//         output.value =
+//             error.message ||
+//             "JSON to CSV conversion failed.";
+//     }
+// }
+
 async function jsonToCsv() {
-    try {
-        const blob = await callDownloadApi("json-to-csv");
 
-        // Optional: show a message in your output area
-        output.value = "CSV ZIP file generated successfully.";
+// Keep modal hidden while conversion is running
+hideDownloadModal();
 
-        // Download ZIP
-        const url = window.URL.createObjectURL(blob);
+try {
 
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "output_csv.zip";
+    /*
+    --------------------------------
+    CALL EXISTING BACKEND
+    --------------------------------
+    */
 
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+    const blob =
+        await callDownloadApi("json-to-csv");
 
-        window.URL.revokeObjectURL(url);
 
-        currentDownloadType = "zip";
+    /*
+    --------------------------------
+    READ ZIP
+    --------------------------------
+    */
 
-    } catch (error) {
-        console.error("JSON to CSV error:", error);
-        output.value = error.message;
+    const zip =
+        await JSZip.loadAsync(blob);
+
+
+    /*
+    Find CSV inside readable folder
+    */
+
+    let csvFile = null;
+
+    Object.keys(zip.files).forEach(
+        function (fileName) {
+
+            if (
+                fileName.startsWith("readable/") &&
+                fileName.toLowerCase().endsWith(".csv")
+            ) {
+                csvFile = zip.files[fileName];
+            }
+
+        }
+    );
+
+
+    if (!csvFile) {
+
+        throw new Error(
+            "CSV file was not found inside the ZIP."
+        );
+
     }
+
+
+    /*
+    --------------------------------
+    EXTRACT CSV TEXT
+    --------------------------------
+    */
+
+    const csvContent =
+        await csvFile.async("text");
+
+
+    if (!csvContent.trim()) {
+
+        throw new Error(
+            "Generated CSV is empty."
+        );
+
+    }
+
+
+    /*
+    --------------------------------
+    SHOW CSV IN OUTPUT TEXTAREA
+    --------------------------------
+    */
+
+    output.value = csvContent;
+
+    text = csvContent;
+
+    lastCsvOutput = csvContent;
+
+    currentDownloadType = "csv";
+
+
+    /*
+    --------------------------------
+    SHOW CSV AS TABLE
+    --------------------------------
+    */
+
+    renderCsvTable(csvContent);
+
+
+    /*
+    --------------------------------
+    NOW SHOW DOWNLOAD MODAL
+    --------------------------------
+    */
+
+    showDownloadModal();
+
+
+} catch (error) {
+
+    console.error(
+        "JSON to CSV error:",
+        error
+    );
+
+    output.value =
+        error.message ||
+        "JSON to CSV conversion failed.";
+
+    hideDownloadModal();
+
 }
 
+
+}
 
 async function callDownloadApi(endpoint) {
 
@@ -220,7 +474,8 @@ csvToJson
 );
 
 async function csvToJson()
-{
+{ 
+    hideDownloadModal();
     const result =
 
         await callApi(
@@ -261,49 +516,51 @@ function(e)
     reader.readAsText(file);
 
 });
-function renderCsvTable(csv)
-{
-    const rows = csv.trim().split(/\r?\n/);
 
-    if(rows.length===0)return;
+// function renderCsvTable(csv)
+// {
+//     const rows = csv.trim().split(/\r?\n/);
 
-    const headers=rows[0].split(",");
+//     if(rows.length===0)return;
 
-    let html="<table class='csv-table'>";
+//     const headers=rows[0].split(",");
 
-    html+="<thead><tr>";
+//     let html="<table class='csv-table'>";
 
-    headers.forEach(h=>{
+//     html+="<thead><tr>";
 
-        html+=`<th>${h}</th>`;
+//     headers.forEach(h=>{
 
-    });
+//         html+=`<th>${h}</th>`;
 
-    html+="</tr></thead>";
+//     });
 
-    html+="<tbody>";
+//     html+="</tr></thead>";
 
-    for(let i=1;i<rows.length;i++)
-    {
-        const cols=rows[i].split(",");
+//     html+="<tbody>";
 
-        html+="<tr>";
+//     for(let i=1;i<rows.length;i++)
+//     {
+//         const cols=rows[i].split(",");
 
-        cols.forEach(c=>{
+//         html+="<tr>";
 
-            html+=`<td>${c}</td>`;
+//         cols.forEach(c=>{
 
-        });
+//             html+=`<td>${c}</td>`;
 
-        html+="</tr>";
-    }
+//         });
 
-    html+="</tbody></table>";
+//         html+="</tr>";
+//     }
 
-    document.getElementById("csvTableContainer").innerHTML=html;
-}
+//     html+="</tbody></table>";
+
+//     document.getElementById("csvTableContainer").innerHTML=html;
+// }
+
 async function removeDuplicateKeys()
-{
+{ hideDownloadModal();
     const result = await callApi(
 
         "remove-duplicate-keys"
@@ -314,6 +571,7 @@ async function removeDuplicateKeys()
 }
 async function flattenJson()
 {
+    hideDownloadModal();
     const result =
         await callApi("flatten");
 
@@ -323,6 +581,7 @@ async function flattenJson()
 
 async function sortKeysJson() {
 
+    hideDownloadModal();
     const result = await callApi("sort-keys");
 
     document.getElementById("output").value =
@@ -376,6 +635,7 @@ console.log(input.length);
 
 async function formatJson(){
 
+    hideDownloadModal();
     try{
 
         const result = await callApi("format");
@@ -397,6 +657,7 @@ async function formatJson(){
 async function minifyJson(){
 
     try{
+        hideDownloadModal();
 
         const result = await callApi("minify");
 
@@ -416,6 +677,7 @@ async function minifyJson(){
 
 async function escapeJson(){
 
+    hideDownloadModal();
     const result = await callApi("escape");
 
     if(result.success){
@@ -435,6 +697,7 @@ async function escapeJson(){
 async function unescapeJson() {
 
     try {
+        hideDownloadModal();
 
         const result =
             await callUnEscapeApi("unescape");
@@ -641,6 +904,7 @@ async function callUnEscapeApi(endpoint) {
 
 async function validateJson(){
 
+    hideDownloadModal();
      const result = await callApi("validate");
     if(result.success){
 
@@ -656,6 +920,7 @@ async function validateJson(){
 
 function clearEditor() {
 
+    hideDownloadModal();
     inputJson.value = "";
 
     outputJson.value = "";
@@ -667,6 +932,7 @@ function clearEditor() {
 
 async function copyOutput() {
 
+    hideDownloadModal();
     if (outputJson.value === "") {
 
         alert("Nothing to copy.");
@@ -684,6 +950,7 @@ async function copyOutput() {
 
 function downloadJson() {
 
+    hideDownloadModal();
   //  const text = outputJson.value.trim();
 
     if (!text) {
@@ -738,4 +1005,932 @@ function downloadJson() {
 
 }
 
+// function openDownloadModal() {
+
+//     const modal =
+//         document.getElementById(
+//             "downloadModal"
+//         );
+
+//     if (!modal) {
+
+//         console.error(
+//             "downloadModal not found."
+//         );
+
+//         return;
+//     }
+
+
+//     /*
+//     Default filename
+//     */
+
+//     const filenameInput =
+//         document.getElementById(
+//             "downloadFileName"
+//         );
+
+//     if (filenameInput) {
+
+//         filenameInput.value =
+//             "output";
+//     }
+
+
+//     /*
+//     Default selected format
+//     */
+
+//     document
+//         .querySelectorAll(
+//             ".download-type"
+//         )
+//         .forEach(button => {
+
+//             button.classList.remove(
+//                 "active"
+//             );
+
+//         });
+
+
+//     const csvButton =
+//         document.querySelector(
+//             '.download-type[data-type="csv"]'
+//         );
+
+//     if (csvButton) {
+
+//         csvButton.classList.add(
+//             "active"
+//         );
+//     }
+
+
+//     /*
+//     Set current type
+//     */
+
+//     currentDownloadType =
+//         "csv";
+
+
+//     /*
+//     Show modal
+//     */
+
+//     modal.style.display =
+//         "flex";
+// }
+
+
+function closeDownloadModal() {
+
+    const modal =
+        document.getElementById(
+            "downloadModal"
+        );
+
+    if (modal) {
+
+        modal.style.display =
+            "none";
+    }
+}
+
+document
+    .querySelectorAll(
+        ".download-type"
+    )
+    .forEach(button => {
+
+        button.addEventListener(
+            "click",
+            function () {
+
+                /*
+                Remove previous selection
+                */
+
+                document
+                    .querySelectorAll(
+                        ".download-type"
+                    )
+                    .forEach(btn => {
+
+                        btn.classList.remove(
+                            "active"
+                        );
+
+                    });
+
+
+                /*
+                Select current button
+                */
+
+                this.classList.add(
+                    "active"
+                );
+
+
+                /*
+                Store selected format
+                */
+
+                currentDownloadType =
+                    this.dataset.type;
+
+
+                console.log(
+                    "Selected download type:",
+                    currentDownloadType
+                );
+            }
+        );
+
+    });
+
+document
+    .getElementById(
+        "confirmDownload"
+    )
+    .addEventListener(
+        "click",
+        async function () {
+
+            try {
+
+                if (!text) {
+
+                    alert(
+                        "Nothing to download."
+                    );
+
+                    return;
+                }
+
+
+                const filenameInput =
+                    document.getElementById(
+                        "downloadFileName"
+                    );
+
+
+                let filename =
+                    filenameInput
+                    ? filenameInput.value.trim()
+                    : "output";
+
+
+                if (!filename) {
+
+                    filename =
+                        "output";
+                }
+
+
+                /*
+                Remove existing extension
+                */
+
+                filename =
+                    filename.replace(
+                        /\.[^/.]+$/,
+                        ""
+                    );
+
+
+                /*
+                ========================================
+                CSV
+                ========================================
+                */
+
+                if (
+                    currentDownloadType === "csv"
+                ) {
+
+                    downloadBlob(
+                        text,
+                        `${filename}.csv`,
+                        "text/csv;charset=utf-8"
+                    );
+                }
+
+
+                /*
+                ========================================
+                TXT
+                ========================================
+                */
+
+                else if (
+                    currentDownloadType === "txt"
+                ) {
+
+                    downloadBlob(
+                        text,
+                        `${filename}.txt`,
+                        "text/plain;charset=utf-8"
+                    );
+                }
+
+
+                /*
+                ========================================
+                JSON
+                ========================================
+                */
+
+                else if (
+                    currentDownloadType === "json"
+                ) {
+
+                   const json = parseCsvToJson(text);
+
+
+                    downloadBlob(
+                        JSON.stringify(
+                            json,
+                            null,
+                            4
+                        ),
+                        `${filename}.json`,
+                        "application/json;charset=utf-8"
+                    );
+                }
+
+                 else if (
+                    currentDownloadType === "pdf"
+                ) {
+
+                     downloadPdf();
+
+                        return;
+                }
+                /*
+                ========================================
+                OTHER FORMATS
+                ========================================
+                */
+
+                else {
+
+                    alert(
+                        `${currentDownloadType.toUpperCase()} download is not implemented yet.`
+                    );
+
+                    return;
+                }
+
+
+                /*
+                Close modal
+                */
+
+                closeDownloadModal();
+
+            } catch (error) {
+
+                console.error(
+                    "Download error:",
+                    error
+                );
+
+                alert(
+                    error.message ||
+                    "Download failed."
+                );
+            }
+        }
+    );
+
+function downloadBlob(
+    content,
+    filename,
+    mimeType
+) {
+
+    const blob =
+        new Blob(
+            [content],
+            {
+                type: mimeType
+            }
+        );
+
+
+    const url =
+        URL.createObjectURL(
+            blob
+        );
+
+
+    const a =
+        document.createElement(
+            "a"
+        );
+
+    a.href =
+        url;
+
+    a.download =
+        filename;
+
+
+    document.body.appendChild(
+        a
+    );
+
+    a.click();
+
+
+    document.body.removeChild(
+        a
+    );
+
+
+    URL.revokeObjectURL(
+        url
+    );
+}
+
+function parseCsvLine(line) {
+
+    const result = [];
+
+    let current = "";
+
+    let insideQuotes =
+        false;
+
+
+    for (
+        let i = 0;
+        i < line.length;
+        i++
+    ) {
+
+        const char =
+            line[i];
+
+
+        /*
+        Double quote
+        */
+
+        if (
+            char === '"'
+        ) {
+
+            /*
+            Escaped quote:
+            ""
+            */
+
+            if (
+                insideQuotes &&
+                line[i + 1] === '"'
+            ) {
+
+                current += '"';
+
+                i++;
+
+            } else {
+
+                insideQuotes =
+                    !insideQuotes;
+            }
+
+            continue;
+        }
+
+
+        /*
+        Comma outside quotes
+        */
+
+        if (
+            char === "," &&
+            !insideQuotes
+        ) {
+
+            result.push(
+                current
+            );
+
+            current = "";
+
+            continue;
+        }
+
+
+        current += char;
+    }
+
+
+    result.push(
+        current
+    );
+
+
+    return result;
+}
+
+
+function renderCsvTable(csv) {
+
+    if (
+        !csv ||
+        !csv.trim()
+    ) {
+
+        return;
+    }
+
+
+    const rows =
+        csv
+            .trim()
+            .split(/\r?\n/);
+
+
+    if (
+        rows.length === 0
+    ) {
+
+        return;
+    }
+
+
+    const headers =
+        parseCsvLine(
+            rows[0]
+        );
+
+
+    let html =
+        "<table class='csv-table'>";
+
+
+    /*
+    ============================================
+    HEADER
+    ============================================
+    */
+
+    html +=
+        "<thead><tr>";
+
+
+    headers.forEach(
+        header => {
+
+            html +=
+                `<th>${escapeHtml(header)}</th>`;
+
+        }
+    );
+
+
+    html +=
+        "</tr></thead>";
+
+
+    /*
+    ============================================
+    BODY
+    ============================================
+    */
+
+    html +=
+        "<tbody>";
+
+
+    for (
+        let i = 1;
+        i < rows.length;
+        i++
+    ) {
+
+        const cols =
+            parseCsvLine(
+                rows[i]
+            );
+
+
+        html +=
+            "<tr>";
+
+
+        headers.forEach(
+            (_, index) => {
+
+                const value =
+                    cols[index] ?? "";
+
+
+                html +=
+                    `<td>${escapeHtml(value)}</td>`;
+
+            }
+        );
+
+
+        html +=
+            "</tr>";
+    }
+
+
+    html +=
+        "</tbody>";
+
+
+    html +=
+        "</table>";
+
+
+    /*
+    ============================================
+    DISPLAY
+    ============================================
+    */
+
+    const container =
+        document.getElementById(
+            "csvTableContainer"
+        );
+
+
+    if (container) {
+
+        container.innerHTML =
+            html;
+    }
+}
+
+
+function escapeHtml(value) {
+
+    return String(value)
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+        .replace(
+            /</g,
+            "&lt;"
+        )
+        .replace(
+            />/g,
+            "&gt;"
+        )
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+        .replace(
+            /'/g,
+            "&#039;"
+        );
+}
+
+function showDownloadModal() {
+
+
+const modal =
+    document.getElementById("downloadModal");
+
+if (!modal) {
+    console.error("downloadModal not found.");
+    return;
+}
+
+modal.style.display = "flex";
+
+
+}
+
+function hideDownloadModal() {
+
+
+const modal =
+    document.getElementById("downloadModal");
+
+if (!modal) {
+    return;
+}
+
+modal.style.display = "none";
+
+
+}
+
+function downloadPdf() {
+
+const container =
+    document.getElementById("csvTableContainer");
+
+if (!container) {
+
+    alert("CSV table not found.");
+
+    return;
+
+}
+
+const table =
+    container.querySelector("table");
+
+if (!table) {
+
+    alert("Nothing to download.");
+
+    return;
+
+}
+
+const fileNameInput =
+    document.getElementById("downloadFileName");
+
+let fileName =
+    fileNameInput?.value.trim() || "output";
+
+if (!fileName.toLowerCase().endsWith(".pdf")) {
+
+    fileName += ".pdf";
+
+}
+
+const {
+    jsPDF
+} = window.jspdf;
+
+const doc =
+    new jsPDF({
+        orientation: "landscape",
+        unit: "mm",
+        format: "a4"
+    });
+
+
+/*
+--------------------------------
+TITLE
+--------------------------------
+*/
+
+doc.setFontSize(16);
+
+doc.text(
+    fileName.replace(/\.pdf$/i, ""),
+    14,
+    15
+);
+
+
+/*
+--------------------------------
+CONVERT HTML TABLE TO PDF
+--------------------------------
+*/
+
+doc.autoTable({
+
+    html: table,
+
+    startY: 22,
+
+    theme: "grid",
+
+    styles: {
+        fontSize: 8,
+        cellPadding: 3,
+        overflow: "linebreak"
+    },
+
+    headStyles: {
+        fillColor: [52, 73, 94],
+        textColor: [255, 255, 255],
+        fontStyle: "bold"
+    },
+
+    alternateRowStyles: {
+        fillColor: [245, 245, 245]
+    },
+
+    margin: {
+        top: 22,
+        left: 10,
+        right: 10,
+        bottom: 10
+    },
+
+    didDrawPage: function (data) {
+
+        const pageNumber =
+            doc.internal.getNumberOfPages();
+
+        doc.setFontSize(8);
+
+        doc.text(
+            "Page " + pageNumber,
+            doc.internal.pageSize.getWidth() - 25,
+            doc.internal.pageSize.getHeight() - 8
+        );
+
+    }
+
 });
+
+
+/*
+--------------------------------
+DOWNLOAD
+--------------------------------
+*/
+
+doc.save(fileName);
+
+}
+
+function parseCsvToJson(csv) {
+
+const rows = csv
+    .trim()
+    .split(/\r?\n/);
+
+if (rows.length === 0) {
+    return [];
+}
+
+/*
+Parse a CSV line while respecting
+quoted values containing commas.
+*/
+function parseCsvLine(line) {
+
+    const values = [];
+    let value = "";
+    let insideQuotes = false;
+
+    for (let i = 0; i < line.length; i++) {
+
+        const char = line[i];
+
+        if (char === '"') {
+
+            if (
+                insideQuotes &&
+                line[i + 1] === '"'
+            ) {
+
+                value += '"';
+                i++;
+
+            } else {
+
+                insideQuotes =
+                    !insideQuotes;
+
+            }
+
+        } else if (
+            char === "," &&
+            !insideQuotes
+        ) {
+
+            values.push(value);
+            value = "";
+
+        } else {
+
+            value += char;
+
+        }
+    }
+
+    values.push(value);
+
+    return values;
+}
+
+
+const headers =
+    parseCsvLine(rows[0]);
+
+
+const result = [];
+
+
+for (
+    let i = 1;
+    i < rows.length;
+    i++
+) {
+
+    if (!rows[i].trim()) {
+        continue;
+    }
+
+    const values =
+        parseCsvLine(rows[i]);
+
+    const item = {};
+
+
+    headers.forEach(
+        (header, index) => {
+
+            let value =
+                values[index] ?? "";
+
+            /*
+            Convert JSON arrays/objects
+            stored inside CSV cells back
+            into real JSON values.
+            */
+
+            if (
+                typeof value === "string" &&
+                (
+                    value.trim().startsWith("[") ||
+                    value.trim().startsWith("{")
+                )
+            ) {
+
+                try {
+
+                    value =
+                        JSON.parse(value);
+
+                } catch (e) {
+                    // Keep as string
+                }
+
+            }
+
+            /*
+            Convert primitive values
+            */
+
+            if (
+                value === "true"
+            ) {
+
+                value = true;
+
+            } else if (
+                value === "false"
+            ) {
+
+                value = false;
+
+            } else if (
+                value !== "" &&
+                !isNaN(value)
+            ) {
+
+                value = Number(value);
+
+            }
+
+            item[header] = value;
+
+        }
+    );
+
+
+    result.push(item);
+}
+
+
+return result;
+
+
+}
+
+});
+
+document.querySelectorAll(".download-type")
+    .forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            document
+                .querySelectorAll(".download-type")
+                .forEach(btn =>
+                    btn.classList.remove("selected")
+                );
+
+            this.classList.add("selected");
+
+            currentDownloadType =
+                this.dataset.type;
+
+        });
+
+    });
