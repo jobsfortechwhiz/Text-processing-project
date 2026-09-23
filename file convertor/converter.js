@@ -19469,6 +19469,13 @@ function detectRealPdfSectionBars(
             sectionBars
         );
 
+        console.log(
+    "DIRECT BLOCK RESULT",
+    blocks,
+    Array.isArray(blocks),
+    blocks?.length
+);
+
         console.log("PDF WORD BLOCK DEBUG", {
     page: page.pageNumber,
     repairedLines: repairedLines.length,
@@ -20951,49 +20958,425 @@ function createWordParagraphFromPdfBlock(
     );
 }
 
+// function buildBulletParagraphRuns(
+//     lines,
+//     docxLib
+// ) {
+
+//     const {
+//         TextRun
+//     } = docxLib;
+
+//     const runs = [];
+
+//     if (
+//         !lines.length
+//     ) {
+//         return runs;
+//     }
+
+//     const firstLine =
+//         lines[0];
+
+//     /*
+//      * Find the PDF bullet item.
+//      */
+//     let bulletIndex = -1;
+
+//     for (
+//         let i = 0;
+//         i < firstLine.items.length;
+//         i++
+//     ) {
+
+//         const item =
+//             firstLine.items[i];
+
+//         const text =
+//             String(
+//                 item.text ?? ""
+//             );
+
+//         const font =
+//             String(
+//                 item.fontName ?? ""
+//             ).toLowerCase();
+
+//         if (
+//             text.includes("\uF0B7") ||
+//             text === "•" ||
+//             (
+//                 font.includes("symbol") &&
+//                 text.trim()
+//             )
+//         ) {
+
+//             bulletIndex = i;
+//             break;
+//         }
+//     }
+
+//     /*
+//      * REAL Unicode bullet.
+//      *
+//      * It is not a Word list.
+//      * It is not the Symbol font.
+//      */
+//     runs.push(
+//         new TextRun({
+//             text: "• ",
+//             font:
+//                 "Times New Roman",
+//             size: 20
+//         })
+//     );
+
+//     /*
+//      * Add text after the bullet.
+//      */
+//     for (
+//         const line of lines
+//     ) {
+
+//         let startedText =
+//             line !== firstLine;
+
+//         for (
+//             let i = 0;
+//             i < line.items.length;
+//             i++
+//         ) {
+
+//             const item =
+//                 line.items[i];
+
+//             /*
+//              * Skip the Symbol bullet itself.
+//              */
+//             if (
+//                 line === firstLine &&
+//                 i === bulletIndex
+//             ) {
+//                 continue;
+//             }
+
+//             let text =
+//                 String(
+//                     item.text ?? ""
+//                 );
+
+//             if (!text) {
+//                 continue;
+//             }
+
+//             /*
+//              * Convert legacy Symbol bullet if
+//              * another item happens to contain it.
+//              */
+//             text =
+//                 text.replace(
+//                     /\uF0B7/g,
+//                     "•"
+//                 );
+
+//             /*
+//              * Preserve the actual spacing between
+//              * PDF text runs.
+//              */
+//             const previous =
+//                 line.items[i - 1];
+
+//             if (
+//                 previous &&
+//                 !(
+//                     line === firstLine &&
+//                     i === bulletIndex + 1
+//                 )
+//             ) {
+
+//                 const gap =
+//                     item.x -
+//                     previous.right;
+
+//                 if (
+//                     gap >
+//                     Math.max(
+//                         1.5,
+//                         item.fontSize * 0.12
+//                     )
+//                 ) {
+
+//                     const spaces =
+//                         Math.min(
+//                             8,
+//                             Math.max(
+//                                 1,
+//                                 Math.round(
+//                                     gap /
+//                                     Math.max(
+//                                         2.4,
+//                                         item.fontSize *
+//                                         0.28
+//                                     )
+//                                 )
+//                             )
+//                         );
+
+//                     text =
+//                         " ".repeat(
+//                             spaces
+//                         ) +
+//                         text;
+//                 }
+//             }
+
+//             let font =
+//                 item.fontFamily;
+
+//             if (
+//                 font === "Symbol"
+//             ) {
+//                 font =
+//                     "Times New Roman";
+//             }
+
+//             runs.push(
+//                 new TextRun({
+//                     text,
+
+//                     font,
+
+//                     size:
+//                         Math.max(
+//                             16,
+//                             Math.round(
+//                                 item.fontSize * 2
+//                             )
+//                         ),
+
+//                     bold:
+//                         Boolean(
+//                             item.bold
+//                         ),
+
+//                     italics:
+//                         Boolean(
+//                             item.italic
+//                         )
+//                 })
+//             );
+
+//             startedText = true;
+//         }
+
+//         /*
+//          * Add a controlled line break between
+//          * wrapped PDF lines.
+//          *
+//          * This keeps continuation lines inside
+//          * the SAME Word paragraph and therefore
+//          * aligned with the bullet text.
+//          */
+//         if (
+//             line !==
+//             lines[
+//                 lines.length - 1
+//             ]
+//         ) {
+
+//             runs.push(
+//                 new TextRun({
+//                     break:
+//                         1
+//                 })
+//             );
+//         }
+//     }
+
+//     return runs;
+// }
+
+// function buildEditableRunsFromLines(
+//     lines,
+//     docxLib
+// ) {
+
+//     const {
+//         TextRun
+//     } = docxLib;
+
+//     const runs = [];
+
+//     for (
+//         let lineIndex = 0;
+//         lineIndex < lines.length;
+//         lineIndex++
+//     ) {
+
+//         const line =
+//             lines[lineIndex];
+
+//         for (
+//             let i = 0;
+//             i < line.items.length;
+//             i++
+//         ) {
+
+//             const item =
+//                 line.items[i];
+
+//             let text =
+//                 String(
+//                     item.text ?? ""
+//                 );
+
+//             if (!text) {
+//                 continue;
+//             }
+
+//             text =
+//                 text.replace(
+//                     /\uF0B7/g,
+//                     "•"
+//                 );
+
+//             const previous =
+//                 line.items[i - 1];
+
+//             if (previous) {
+
+//                 const gap =
+//                     item.x -
+//                     previous.right;
+
+//                 if (
+//                     gap >
+//                     Math.max(
+//                         1.5,
+//                         item.fontSize * 0.12
+//                     )
+//                 ) {
+
+//                     const spaces =
+//                         Math.min(
+//                             8,
+//                             Math.max(
+//                                 1,
+//                                 Math.round(
+//                                     gap /
+//                                     Math.max(
+//                                         2.4,
+//                                         item.fontSize *
+//                                         0.28
+//                                     )
+//                                 )
+//                             )
+//                         );
+
+//                     text =
+//                         " ".repeat(
+//                             spaces
+//                         ) +
+//                         text;
+//                 }
+//             }
+
+//             let font =
+//                 item.fontFamily;
+
+//             if (
+//                 font === "Symbol"
+//             ) {
+//                 font =
+//                     "Times New Roman";
+//             }
+
+//             runs.push(
+//                 new TextRun({
+//                     text,
+
+//                     font,
+
+//                     size:
+//                         Math.max(
+//                             16,
+//                             Math.round(
+//                                 item.fontSize * 2
+//                             )
+//                         ),
+
+//                     bold:
+//                         Boolean(
+//                             item.bold
+//                         ),
+
+//                     italics:
+//                         Boolean(
+//                             item.italic
+//                         )
+//                 })
+//             );
+//         }
+
+//         /*
+//          * Only add a line break if this is a
+//          * deliberately grouped multi-line block.
+//          */
+//         if (
+//             lineIndex <
+//             lines.length - 1
+//         ) {
+
+//             runs.push(
+//                 new TextRun({
+//                     break:
+//                         1
+//                 })
+//             );
+//         }
+//     }
+
+//     return runs;
+// }
+
 function buildBulletParagraphRuns(
     lines,
     docxLib
 ) {
-
     const {
         TextRun
     } = docxLib;
 
     const runs = [];
 
-    if (
-        !lines.length
-    ) {
+    if (!Array.isArray(lines) || !lines.length) {
         return runs;
     }
 
-    const firstLine =
-        lines[0];
+    const firstLine = lines[0];
+    const firstFragments = getPdfLineFragments(firstLine);
 
     /*
-     * Find the PDF bullet item.
+     * Find the PDF bullet fragment.
      */
     let bulletIndex = -1;
 
     for (
         let i = 0;
-        i < firstLine.items.length;
+        i < firstFragments.length;
         i++
     ) {
+        const item = firstFragments[i];
 
-        const item =
-            firstLine.items[i];
+        const text = String(
+            item.text ?? ""
+        );
 
-        const text =
-            String(
-                item.text ?? ""
-            );
-
-        const font =
-            String(
-                item.fontName ?? ""
-            ).toLowerCase();
+        const font = String(
+            item.fontName ??
+            item.fontFamily ??
+            ""
+        ).toLowerCase();
 
         if (
             text.includes("\uF0B7") ||
@@ -21003,48 +21386,42 @@ function buildBulletParagraphRuns(
                 text.trim()
             )
         ) {
-
             bulletIndex = i;
             break;
         }
     }
 
     /*
-     * REAL Unicode bullet.
-     *
-     * It is not a Word list.
-     * It is not the Symbol font.
+     * Always emit a real Unicode bullet.
      */
     runs.push(
         new TextRun({
             text: "• ",
-            font:
-                "Times New Roman",
+            font: "Times New Roman",
             size: 20
         })
     );
 
     /*
-     * Add text after the bullet.
+     * Add the actual PDF text.
      */
     for (
-        const line of lines
+        let lineIndex = 0;
+        lineIndex < lines.length;
+        lineIndex++
     ) {
-
-        let startedText =
-            line !== firstLine;
+        const line = lines[lineIndex];
+        const fragments = getPdfLineFragments(line);
 
         for (
             let i = 0;
-            i < line.items.length;
+            i < fragments.length;
             i++
         ) {
-
-            const item =
-                line.items[i];
+            const item = fragments[i];
 
             /*
-             * Skip the Symbol bullet itself.
+             * Skip the original Symbol bullet.
              */
             if (
                 line === firstLine &&
@@ -21053,52 +21430,50 @@ function buildBulletParagraphRuns(
                 continue;
             }
 
-            let text =
-                String(
-                    item.text ?? ""
-                );
+            let text = String(
+                item.text ?? ""
+            );
 
             if (!text) {
                 continue;
             }
 
             /*
-             * Convert legacy Symbol bullet if
-             * another item happens to contain it.
+             * Convert legacy bullet glyphs.
              */
-            text =
-                text.replace(
-                    /\uF0B7/g,
-                    "•"
-                );
+            text = text.replace(
+                /\uF0B7/g,
+                "•"
+            );
 
             /*
-             * Preserve the actual spacing between
-             * PDF text runs.
+             * Preserve visible spacing between
+             * separate PDF text fragments.
              */
             const previous =
-                line.items[i - 1];
+                fragments[i - 1];
 
-            if (
-                previous &&
-                !(
-                    line === firstLine &&
-                    i === bulletIndex + 1
-                )
-            ) {
+            if (previous) {
+                const previousRight =
+                    Number(previous.x || 0) +
+                    Number(previous.width || 0);
+
+                const currentX =
+                    Number(item.x || 0);
 
                 const gap =
-                    item.x -
-                    previous.right;
+                    currentX - previousRight;
+
+                const fontSize =
+                    Number(item.fontSize) || 10;
 
                 if (
                     gap >
                     Math.max(
                         1.5,
-                        item.fontSize * 0.12
+                        fontSize * 0.12
                     )
                 ) {
-
                     const spaces =
                         Math.min(
                             8,
@@ -21108,29 +21483,28 @@ function buildBulletParagraphRuns(
                                     gap /
                                     Math.max(
                                         2.4,
-                                        item.fontSize *
-                                        0.28
+                                        fontSize * 0.28
                                     )
                                 )
                             )
                         );
 
                     text =
-                        " ".repeat(
-                            spaces
-                        ) +
+                        " ".repeat(spaces) +
                         text;
                 }
             }
 
             let font =
-                item.fontFamily;
+                item.fontFamily ||
+                item.fontName ||
+                "Times New Roman";
 
             if (
-                font === "Symbol"
+                String(font).toLowerCase() ===
+                "symbol"
             ) {
-                font =
-                    "Times New Roman";
+                font = "Times New Roman";
             }
 
             runs.push(
@@ -21143,44 +21517,39 @@ function buildBulletParagraphRuns(
                         Math.max(
                             16,
                             Math.round(
-                                item.fontSize * 2
+                                (Number(item.fontSize) || 10) * 2
                             )
                         ),
 
                     bold:
-                        Boolean(
-                            item.bold
-                        ),
+                        Boolean(item.bold),
 
                     italics:
                         Boolean(
-                            item.italic
+                            item.italic ||
+                            item.italics
+                        ),
+
+                    superScript:
+                        Boolean(
+                            item.superscript ||
+                            item.isSuperscript
                         )
                 })
             );
-
-            startedText = true;
         }
 
         /*
-         * Add a controlled line break between
-         * wrapped PDF lines.
-         *
-         * This keeps continuation lines inside
-         * the SAME Word paragraph and therefore
-         * aligned with the bullet text.
+         * Preserve wrapped PDF lines inside the
+         * same Word paragraph.
          */
         if (
-            line !==
-            lines[
-                lines.length - 1
-            ]
+            lineIndex <
+            lines.length - 1
         ) {
-
             runs.push(
                 new TextRun({
-                    break:
-                        1
+                    break: 1
                 })
             );
         }
@@ -21189,67 +21558,89 @@ function buildBulletParagraphRuns(
     return runs;
 }
 
+
 function buildEditableRunsFromLines(
     lines,
     docxLib
 ) {
-
     const {
         TextRun
     } = docxLib;
 
     const runs = [];
 
+    if (!Array.isArray(lines) || !lines.length) {
+        return runs;
+    }
+
     for (
         let lineIndex = 0;
         lineIndex < lines.length;
         lineIndex++
     ) {
+        const line = lines[lineIndex];
 
-        const line =
-            lines[lineIndex];
+        /*
+         * IMPORTANT:
+         * New PDF line objects contain `spans`,
+         * while older code expected `items`.
+         *
+         * Use the compatibility helper instead.
+         */
+        const fragments =
+            getPdfLineFragments(line);
 
         for (
             let i = 0;
-            i < line.items.length;
+            i < fragments.length;
             i++
         ) {
+            const item = fragments[i];
 
-            const item =
-                line.items[i];
-
-            let text =
-                String(
-                    item.text ?? ""
-                );
+            let text = String(
+                item.text ?? ""
+            );
 
             if (!text) {
                 continue;
             }
 
-            text =
-                text.replace(
-                    /\uF0B7/g,
-                    "•"
-                );
+            /*
+             * Convert legacy bullet glyphs.
+             */
+            text = text.replace(
+                /\uF0B7/g,
+                "•"
+            );
 
+            /*
+             * Preserve visible spacing between
+             * PDF fragments.
+             */
             const previous =
-                line.items[i - 1];
+                fragments[i - 1];
 
             if (previous) {
+                const previousRight =
+                    Number(previous.x || 0) +
+                    Number(previous.width || 0);
+
+                const currentX =
+                    Number(item.x || 0);
 
                 const gap =
-                    item.x -
-                    previous.right;
+                    currentX - previousRight;
+
+                const fontSize =
+                    Number(item.fontSize) || 10;
 
                 if (
                     gap >
                     Math.max(
                         1.5,
-                        item.fontSize * 0.12
+                        fontSize * 0.12
                     )
                 ) {
-
                     const spaces =
                         Math.min(
                             8,
@@ -21259,29 +21650,28 @@ function buildEditableRunsFromLines(
                                     gap /
                                     Math.max(
                                         2.4,
-                                        item.fontSize *
-                                        0.28
+                                        fontSize * 0.28
                                     )
                                 )
                             )
                         );
 
                     text =
-                        " ".repeat(
-                            spaces
-                        ) +
+                        " ".repeat(spaces) +
                         text;
                 }
             }
 
             let font =
-                item.fontFamily;
+                item.fontFamily ||
+                item.fontName ||
+                "Times New Roman";
 
             if (
-                font === "Symbol"
+                String(font).toLowerCase() ===
+                "symbol"
             ) {
-                font =
-                    "Times New Roman";
+                font = "Times New Roman";
             }
 
             runs.push(
@@ -21294,36 +21684,39 @@ function buildEditableRunsFromLines(
                         Math.max(
                             16,
                             Math.round(
-                                item.fontSize * 2
+                                (Number(item.fontSize) || 10) * 2
                             )
                         ),
 
                     bold:
-                        Boolean(
-                            item.bold
-                        ),
+                        Boolean(item.bold),
 
                     italics:
                         Boolean(
-                            item.italic
+                            item.italic ||
+                            item.italics
+                        ),
+
+                    superScript:
+                        Boolean(
+                            item.superscript ||
+                            item.isSuperscript
                         )
                 })
             );
         }
 
         /*
-         * Only add a line break if this is a
-         * deliberately grouped multi-line block.
+         * Only preserve an explicit line break when
+         * this block actually contains multiple lines.
          */
         if (
             lineIndex <
             lines.length - 1
         ) {
-
             runs.push(
                 new TextRun({
-                    break:
-                        1
+                    break: 1
                 })
             );
         }
@@ -23574,74 +23967,54 @@ function buildPdfLogicalBlocks(
     originalLines,
     sectionBars
 ) {
-    /*
-     * Important:
-     * One PDF physical line can contain:
-     *
-     * - point one.- point two.
-     *
-     * Split those before building Word paragraphs.
-     */
-    /*
-     * IMPORTANT:
-     * Do not split a physical PDF line merely because
-     * it contains "-" or "–".
-     *
-     * A dash can be part of the sentence/continuation.
-     */
-    const lines = Array.isArray(originalLines)
+    console.log("USING NEW BUILD PDF LOGICAL BLOCKS");
+    // const lines =
+    //     Array.isArray(originalLines)
+    //         ? originalLines.filter(
+    //             line =>
+    //                 isMeaningfulPdfLine(line)
+    //         )
+    //         : [];
+
+    const lines =
+    Array.isArray(originalLines)
         ? originalLines.slice()
         : [];
 
     const headingLines =
         new Set(
-            sectionBars
-                .map(bar => bar.line)
-                .filter(Boolean)
+            Array.isArray(sectionBars)
+                ? sectionBars
+                    .map(bar => bar?.line)
+                    .filter(Boolean)
+                : []
         );
 
     const blocks = [];
 
     let index = 0;
 
-    while (
-        index < lines.length
-    ) {
+    while (index < lines.length) {
+        const line = lines[index];
 
-        const line =
-            lines[index];
-
-        if (
-            !isMeaningfulPdfLine(
-                line
-            )
-        ) {
+        if (!line) {
             index++;
             continue;
         }
 
         /*
-         * HEADING
-         *
-         * Exactly one block.
+         * -------------------------------
+         * SECTION HEADING
+         * -------------------------------
          */
-        if (
-            headingLines.has(
-                line
-            )
-        ) {
-
+        if (headingLines.has(line)) {
             blocks.push({
-                type:
-                    "heading",
-
-                lines: [
-                    line
-                ],
-
+                type: "heading",
+                lines: [line],
                 sectionBar:
                     sectionBars.find(
                         bar =>
+                            bar &&
                             bar.line === line
                     ) || null
             });
@@ -23651,45 +24024,37 @@ function buildPdfLogicalBlocks(
         }
 
         /*
-         * LIST ITEM
+         * -------------------------------
+         * BULLET / LIST ITEM
+         * -------------------------------
          */
-        if (
-            isPdfBulletLine(
-                line
-            )
-        ) {
+        if (isPdfBulletLine(line)) {
+            const bulletLines = [line];
 
-            const bulletLines = [
-                line
-            ];
+            let next = index + 1;
 
-            let next =
-                index + 1;
-
-            while (
-                next < lines.length
-            ) {
-
+            while (next < lines.length) {
                 const candidate =
                     lines[next];
 
+                if (!candidate) {
+                    break;
+                }
+
+                /*
+                 * A heading starts a new block.
+                 */
                 if (
-                    !isMeaningfulPdfLine(
+                    headingLines.has(
                         candidate
                     )
                 ) {
                     break;
                 }
 
-                if (
-                    !candidate ||
-                    headingLines.has(candidate)
-                ) {
-                    break;
-                }
-
                 /*
-                 * A new marker starts another item.
+                 * Another bullet starts a
+                 * new list item.
                  */
                 if (
                     isPdfBulletLine(
@@ -23699,33 +24064,54 @@ function buildPdfLogicalBlocks(
                     break;
                 }
 
-                /*
-                 * Small vertical distance =
-                 * continuation of current item.
-                 */
                 const previous =
                     bulletLines[
                         bulletLines.length - 1
                     ];
 
-                const verticalGap =
-                    candidate.top -
-                    previous.bottom;
+                const previousBottom =
+                    Number(
+                        previous.bottom
+                    ) || Number(
+                        previous.top
+                    ) || 0;
 
+                const candidateTop =
+                    Number(
+                        candidate.top
+                    ) || 0;
+
+                const verticalGap =
+                    candidateTop -
+                    previousBottom;
+
+                /*
+                 * A large vertical gap means
+                 * this is a separate paragraph.
+                 */
                 if (
                     verticalGap >
                     Math.max(
-                        5,
-                        previous.height * 0.7
+                        8,
+                        (
+                            Number(
+                                previous.height
+                            ) || 10
+                        ) * 1.5
                     )
                 ) {
                     break;
                 }
 
-                  const candidateText =
-                    getPdfLineText(candidate).trim();
-
-                if (!candidateText) {
+                /*
+                 * Only join lines that actually
+                 * contain text.
+                 */
+                if (
+                    !isMeaningfulPdfLine(
+                        candidate
+                    )
+                ) {
                     break;
                 }
 
@@ -23737,31 +24123,38 @@ function buildPdfLogicalBlocks(
             }
 
             blocks.push({
-                type:
-                    "bullet",
-
-                lines:
-                    bulletLines
+                type: "bullet",
+                lines: bulletLines
             });
 
-            index =
-                next;
-
+            index = next;
             continue;
         }
 
+        /*
+         * -------------------------------
+         * NORMAL TEXT
+         * -------------------------------
+         *
+         * IMPORTANT:
+         * Always create a block here.
+         *
+         * Do not allow a failed bullet
+         * detector or formatting detector
+         * to discard ordinary PDF text.
+         */
         blocks.push({
-            type:
-                "normal",
-
-            lines: [
-                line
-            ]
+            type: "normal",
+            lines: [line]
         });
 
         index++;
     }
 
+    console.log("NEW BUILD PDF LOGICAL BLOCKS RETURN", {
+    inputLines: lines.length,
+    outputBlocks: blocks.length
+});
     return blocks;
 }
 

@@ -612,3 +612,721 @@ MOBILE
 }
 
 }
+
+css
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+}
+
+body {
+    font-family:
+        Inter,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        Arial,
+        sans-serif;
+
+    background:
+        linear-gradient(
+            135deg,
+            #0f172a 0%,
+            #172554 50%,
+            #1e293b 100%
+        );
+
+    color: #e2e8f0;
+    min-height: 100vh;
+}
+
+
+/* =========================================================
+   MAIN CONTAINER
+========================================================= */
+
+.container {
+    width: min(1400px, 94%);
+    margin: 0 auto;
+    padding: 35px 0 50px;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    margin: 0 0 8px;
+
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+
+    color: #f8fafc;
+}
+
+header p {
+    margin: 0;
+
+    color: #94a3b8;
+    font-size: 15px;
+}
+
+
+/* =========================================================
+   EDITOR
+========================================================= */
+
+.editor {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr);
+
+    gap: 22px;
+
+    align-items: start;
+}
+
+
+/* =========================================================
+   PANELS
+========================================================= */
+
+.panel {
+    background: rgba(15, 23, 42, 0.78);
+
+    border: 1px solid #334155;
+
+    border-radius: 18px;
+
+    padding: 20px;
+
+    box-shadow:
+        0 15px 35px rgba(0, 0, 0, 0.25);
+
+    backdrop-filter: blur(10px);
+}
+
+.panel label {
+    display: block;
+
+    margin-bottom: 10px;
+
+    color: #f8fafc;
+
+    font-size: 15px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   TEXTAREAS
+========================================================= */
+
+textarea {
+    width: 100%;
+
+    min-height: 500px;
+
+    resize: vertical;
+
+    padding: 18px;
+
+    border: 2px solid #334155;
+
+    border-radius: 16px;
+
+    outline: none;
+
+    background: #020617;
+
+    color: #e2e8f0;
+
+    font-family:
+        "JetBrains Mono",
+        "Fira Code",
+        Consolas,
+        monospace;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+}
+
+textarea::placeholder {
+    color: #64748b;
+}
+
+textarea:focus {
+    border-color: #f59e0b;
+
+    background: #0b1120;
+
+    box-shadow:
+        0 0 0 4px rgba(245, 158, 11, 0.12);
+}
+
+textarea[readonly] {
+    cursor: default;
+}
+
+
+/* =========================================================
+   FILE INPUT
+========================================================= */
+
+input[type="file"] {
+    width: 100%;
+
+    margin-top: 14px;
+
+    padding: 10px;
+
+    border: 1px solid #475569;
+
+    border-radius: 10px;
+
+    background: #1e293b;
+
+    color: #cbd5e1;
+
+    cursor: pointer;
+}
+
+input[type="file"]::file-selector-button {
+    margin-right: 10px;
+
+    padding: 8px 14px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: #f59e0b;
+
+    color: #111827;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: background 0.2s ease;
+}
+
+input[type="file"]::file-selector-button:hover {
+    background: #fbbf24;
+}
+
+
+/* =========================================================
+   ACTION AREA
+========================================================= */
+
+.actions {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-width: 230px;
+}
+
+.action-buttons {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 14px;
+
+    width: 100%;
+}
+
+.button-group {
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 9px;
+
+    justify-content: center;
+
+    padding: 12px;
+
+    border-radius: 14px;
+
+    background: rgba(30, 41, 59, 0.75);
+
+    border: 1px solid #334155;
+}
+
+
+/* =========================================================
+   ALL BUTTONS
+========================================================= */
+
+button {
+    border: none;
+
+    border-radius: 10px;
+
+    padding: 10px 15px;
+
+    min-height: 40px;
+
+    background: #f59e0b;
+
+    color: #111827;
+
+    font-size: 13px;
+
+    font-weight: 650;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.15s ease,
+        box-shadow 0.2s ease;
+}
+
+button:hover {
+    background: #fbbf24;
+
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 5px 15px rgba(245, 158, 11, 0.25);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+button:focus-visible {
+    outline: 3px solid rgba(251, 191, 36, 0.35);
+
+    outline-offset: 2px;
+}
+
+
+/* =========================================================
+   PRIMARY ACTION BUTTONS
+========================================================= */
+
+#formatBtn,
+#minifyBtn,
+#validateBtn {
+    background: #f59e0b;
+    color: #111827;
+}
+
+
+/* =========================================================
+   CLEAR BUTTON
+========================================================= */
+
+#clearBtn {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+#clearBtn:hover {
+    background: #f87171;
+}
+
+
+/* =========================================================
+   COPY / DOWNLOAD
+========================================================= */
+
+#copyBtn,
+#downloadBtn {
+    background: #22c55e;
+    color: #052e16;
+}
+
+#copyBtn:hover,
+#downloadBtn:hover {
+    background: #4ade80;
+}
+
+
+/* =========================================================
+   CONVERSION BUTTONS
+========================================================= */
+
+#jsonToCsvBtn,
+#csvToJsonBtn {
+    background: #38bdf8;
+    color: #082f49;
+}
+
+#jsonToCsvBtn:hover,
+#csvToJsonBtn:hover {
+    background: #7dd3fc;
+}
+
+
+/* =========================================================
+   CSV TABLE
+========================================================= */
+
+#csvTableContainer {
+    width: 100%;
+
+    margin-top: 24px;
+
+    overflow-x: auto;
+
+    border-radius: 16px;
+
+    border: 1px solid #334155;
+
+    background: #0f172a;
+
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+.csv-table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    font-size: 14px;
+
+    color: #e2e8f0;
+}
+
+.csv-table th {
+    padding: 13px 15px;
+
+    text-align: left;
+
+    background: #1e293b;
+
+    color: #f8fafc;
+
+    font-weight: 700;
+
+    border-bottom: 2px solid #475569;
+
+    white-space: nowrap;
+}
+
+.csv-table td {
+    padding: 12px 15px;
+
+    border-bottom: 1px solid #334155;
+
+    color: #cbd5e1;
+
+    white-space: nowrap;
+}
+
+.csv-table tbody tr:nth-child(even) {
+    background: rgba(30, 41, 59, 0.45);
+}
+
+.csv-table tbody tr:hover {
+    background: rgba(245, 158, 11, 0.08);
+}
+
+
+/* =========================================================
+   DOWNLOAD MODAL
+========================================================= */
+
+.modal {
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 9999;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 20px;
+
+    background:
+        rgba(2, 6, 23, 0.78);
+
+    backdrop-filter: blur(6px);
+}
+
+
+/*
+   The modal starts hidden through:
+   style="display: none;"
+*/
+
+.modal-content {
+    width: min(460px, 100%);
+
+    padding: 28px;
+
+    border-radius: 20px;
+
+    border: 1px solid #475569;
+
+    background:
+        linear-gradient(
+            145deg,
+            #1e293b,
+            #0f172a
+        );
+
+    box-shadow:
+        0 25px 70px rgba(0, 0, 0, 0.5);
+}
+
+.modal-content h2 {
+    margin: 0 0 22px;
+
+    color: #f8fafc;
+
+    font-size: 24px;
+}
+
+.modal-content label {
+    display: block;
+
+    margin: 14px 0 7px;
+
+    color: #cbd5e1;
+
+    font-size: 14px;
+
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   DOWNLOAD FILE NAME
+========================================================= */
+
+#downloadFileName {
+    width: 100%;
+
+    padding: 12px 14px;
+
+    border: 2px solid #334155;
+
+    border-radius: 10px;
+
+    outline: none;
+
+    background: #020617;
+
+    color: #f8fafc;
+
+    font-size: 14px;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+#downloadFileName:focus {
+    border-color: #f59e0b;
+
+    box-shadow:
+        0 0 0 4px rgba(245, 158, 11, 0.1);
+}
+
+
+/* =========================================================
+   DOWNLOAD FORMAT GRID
+========================================================= */
+
+.download-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, 1fr);
+
+    gap: 10px;
+
+    margin-top: 10px;
+}
+
+.download-type {
+    background: #334155;
+
+    color: #e2e8f0;
+
+    border: 1px solid #475569;
+}
+
+.download-type:hover {
+    background: #475569;
+
+    color: #f8fafc;
+}
+
+.download-type.active {
+    background: #f59e0b;
+
+    color: #111827;
+
+    border-color: #f59e0b;
+
+    box-shadow:
+        0 5px 15px rgba(245, 158, 11, 0.25);
+}
+
+
+/* =========================================================
+   CONFIRM DOWNLOAD
+========================================================= */
+
+#confirmDownload {
+    width: 100%;
+
+    margin-top: 22px;
+
+    padding: 13px;
+
+    border-radius: 11px;
+
+    background: #22c55e;
+
+    color: #052e16;
+
+    font-size: 15px;
+
+    font-weight: 700;
+}
+
+#confirmDownload:hover {
+    background: #4ade80;
+
+    box-shadow:
+        0 8px 20px rgba(34, 197, 94, 0.25);
+}
+
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #475569;
+
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .editor {
+        grid-template-columns: 1fr;
+    }
+
+    .actions {
+        width: 100%;
+    }
+
+    .action-buttons {
+        width: 100%;
+    }
+
+    .button-group {
+        justify-content: center;
+    }
+
+    textarea {
+        min-height: 400px;
+    }
+}
+
+
+@media (max-width: 600px) {
+
+    .container {
+        width: 94%;
+        padding-top: 20px;
+    }
+
+    header h1 {
+        font-size: 27px;
+    }
+
+    .panel {
+        padding: 14px;
+        border-radius: 14px;
+    }
+
+    textarea {
+        min-height: 350px;
+
+        padding: 14px;
+
+        font-size: 13px;
+    }
+
+    .button-group {
+        padding: 9px;
+    }
+
+    button {
+        flex: 1 1 auto;
+
+        min-width: 100px;
+    }
+
+    .download-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .modal-content {
+        padding: 22px;
+    }
+}
+
