@@ -42,6 +42,13 @@ copyBtn.addEventListener("click", copyOutput);
 clearBtn2.addEventListener("click", clearEditor);
 copyBtn2.addEventListener("click", copyOutput);
 
+document
+.getElementById("csvToSqlBtn")
+.addEventListener("click",csvToSql);
+
+document
+.getElementById("sqlToCsvBtn")
+.addEventListener("click", sqlToCsv);
 
 document
 .getElementById("jsonToXmlBtn")
@@ -1321,47 +1328,48 @@ function(e)
     reader.readAsText(file);
 
 });
-function renderCsvTable(csv)
-{
-    const rows = csv.trim().split(/\r?\n/);
 
-    if(rows.length===0)return;
+// function renderCsvTable(csv)
+// {
+//     const rows = csv.trim().split(/\r?\n/);
 
-    const headers=rows[0].split(",");
+//     if(rows.length===0)return;
 
-    let html="<table class='csv-table'>";
+//     const headers=rows[0].split(",");
 
-    html+="<thead><tr>";
+//     let html="<table class='csv-table'>";
 
-    headers.forEach(h=>{
+//     html+="<thead><tr>";
 
-        html+=`<th>${h}</th>`;
+//     headers.forEach(h=>{
 
-    });
+//         html+=`<th>${h}</th>`;
 
-    html+="</tr></thead>";
+//     });
 
-    html+="<tbody>";
+//     html+="</tr></thead>";
 
-    for(let i=1;i<rows.length;i++)
-    {
-        const cols=rows[i].split(",");
+//     html+="<tbody>";
 
-        html+="<tr>";
+//     for(let i=1;i<rows.length;i++)
+//     {
+//         const cols=rows[i].split(",");
 
-        cols.forEach(c=>{
+//         html+="<tr>";
 
-            html+=`<td>${c}</td>`;
+//         cols.forEach(c=>{
 
-        });
+//             html+=`<td>${c}</td>`;
 
-        html+="</tr>";
-    }
+//         });
 
-    html+="</tbody></table>";
+//         html+="</tr>";
+//     }
 
-    document.getElementById("csvTableContainer").innerHTML=html;
-}
+//     html+="</tbody></table>";
+
+//     document.getElementById("csvTableContainer").innerHTML=html;
+// }
 
 
 async function callApi(endpoint) {
@@ -3734,350 +3742,921 @@ async function callClassApi(endpoint) {
 
     return result;
 }
-/*
-async function jsonToPhp() {
+
+let currentDownloadContent = "";
+
+async function csvToSql() {
+
     try {
-        const result = await callClassApi("json-to-php");
 
-        console.log("JSON TO PHP FULL RESULT:", result);
-        console.log("JSON TO PHP DATA:", result.data);
-        console.log("JSON TO PHP CONTENT:", result.data.phpContent);
+        const result = await callApi("csv-to-sql");
 
-        const phpCode = result.data.phpContent;
+        output.value =
+            result.data.sqlContent;
 
-        if (typeof phpCode !== "string") {
-            throw new Error(
-                "PHP converter returned an invalid response."
-            );
-        }
+        text =
+            result.data.sqlContent;
 
-        const outputElement =
-            document.getElementById("output");
-
-        if (!outputElement) {
-            throw new Error("Output element not found.");
-        }
-
-        outputElement.value = phpCode;
+        currentDownloadType = "txt";
 
     } catch (error) {
 
-        console.error(
-            "JSON TO PHP ERROR:",
-            error
-        );
+        console.error("CSV to SQL error:", error);
 
-        alert(error.message);
+        output.value =
+            error.message;
+
     }
 }
 
-async function callClassApi(endpoint) {
+// async function sqlToCsv() {
 
-    const inputElement =
-        document.getElementById("input");
+//     try {
 
-    if (!inputElement) {
-        throw new Error("Input element not found.");
-    }
+//         const result =
+//             await callApi(
+//                 "sql-to-csv"
+//             );
 
-    const input =
-        inputElement.value.trim();
+//         output.value =
+//             result.data.csvContent;
 
-    if (!input) {
-        throw new Error("Input content cannot be empty.");
-    }
+//         text =
+//             result.data.csvContent;
 
-    const payload = {
-        content: input
-    };
+//         currentDownloadType =
+//             "csv";
 
-    const url =
-        `${API_BASE}/${endpoint}`;
+//         renderCsvTable(
+//             result.data.csvContent
+//         );
 
-    console.log("INPUT TEXT:");
-    console.log(input);
+//     } catch (error) {
 
-    console.log("PAYLOAD:");
-    console.log(payload);
+//         console.error(
+//             "SQL to CSV error:",
+//             error
+//         );
 
-    console.log("JSON SENT:");
-    console.log(JSON.stringify(payload));
+//         output.value =
+//             error.message;
+//     }
+// }
 
-    console.log("POST:", url);
-
-    const response = await fetch(
-        url,
-        {
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            },
-
-            body: JSON.stringify(payload)
-        }
-    );
-
-    const rawResponse =
-        await response.text();
-         console.log("HTTP STATUS:", response.status);
-    console.log("RAW SERVER RESPONSE:",  rawResponse);
-
-    console.log(
-        "HTTP STATUS:",
-        response.status
-    );
-
-    console.log(
-        "RAW SERVER RESPONSE:",
-        rawResponse
-    );
-
-    let result = {};
+async function sqlToCsv() {
 
     try {
 
-        result =
-            rawResponse
-                ? JSON.parse(rawResponse)
-                : {};
+        hideDownloadModal();
+
+        const result = await callApi("sql-to-csv");
+
+        if (!result.success) {
+
+            alert(
+                result.message ||
+                "SQL to CSV conversion failed."
+            );
+
+            return;
+        }
+
+        /*
+        ------------------------------------
+        Get CSV returned by backend
+        ------------------------------------
+        */
+
+        const csv =
+            result.data.csvContent;
+
+        if (!csv) {
+
+            alert("No CSV data received.");
+
+            return;
+        }
+
+        /*
+        ------------------------------------
+        Store CSV for downloading
+        ------------------------------------
+        */
+
+        currentDownloadContent = csv;
+
+        currentDownloadType = "csv";
+
+        /*
+        ------------------------------------
+        Show CSV in textarea
+        ------------------------------------
+        */
+
+        output.value = csv;
+
+        /*
+        ------------------------------------
+        Render CSV as table
+        ------------------------------------
+        */
+
+        renderCsvTable(csv);
+
+        /*
+        ------------------------------------
+        Show download modal
+        ------------------------------------
+        */
+
+        showDownloadModal();
 
     } catch (error) {
 
         console.error(
-            "SERVER RESPONSE IS NOT VALID JSON:",
-            rawResponse
+            "SQL to CSV error:",
+            error
         );
 
-        throw new Error(
-            `Server returned invalid JSON. HTTP ${response.status}`
-        );
+        output.value =
+            error.message ||
+            "SQL to CSV conversion failed.";
+
+    }
+}
+
+function renderCsvTable(csv) {
+
+    const container =
+        document.getElementById("csvTableContainer");
+
+    if (!container) {
+        return;
     }
 
-    console.log(
-        "PARSED SERVER RESPONSE:",
-        result
+    container.innerHTML = "";
+
+    const lines =
+        csv.trim().split(/\r?\n/);
+
+    if (!lines.length) {
+        return;
+    }
+
+    const parseCsvLine = (line) => {
+
+        const result = [];
+        let current = "";
+        let insideQuotes = false;
+
+        for (let i = 0; i < line.length; i++) {
+
+            const char = line[i];
+
+            if (char === '"') {
+
+                if (
+                    insideQuotes &&
+                    line[i + 1] === '"'
+                ) {
+
+                    current += '"';
+                    i++;
+
+                } else {
+
+                    insideQuotes =
+                        !insideQuotes;
+                }
+
+            } else if (
+                char === "," &&
+                !insideQuotes
+            ) {
+
+                result.push(current);
+                current = "";
+
+            } else {
+
+                current += char;
+            }
+        }
+
+        result.push(current);
+
+        return result;
+    };
+
+    const headers =
+        parseCsvLine(lines[0]);
+
+    let html =
+        "<table class='csv-table'>";
+
+    html += "<thead><tr>";
+
+    headers.forEach(header => {
+
+        html +=
+            `<th>${escapeHtml(header)}</th>`;
+
+    });
+
+    html += "</tr></thead>";
+
+    html += "<tbody>";
+
+    for (
+        let i = 1;
+        i < lines.length;
+        i++
+    ) {
+
+        if (!lines[i].trim()) {
+            continue;
+        }
+
+        const columns =
+            parseCsvLine(lines[i]);
+
+        html += "<tr>";
+
+        columns.forEach(column => {
+
+            html +=
+                `<td>${escapeHtml(column)}</td>`;
+
+        });
+
+        html += "</tr>";
+    }
+
+    html += "</tbody></table>";
+
+    container.innerHTML = html;
+}
+
+
+function escapeHtml(value) {
+
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+ 
+function showDownloadModal() {
+
+    const modal =
+        document.getElementById("downloadModal");
+
+    if (!modal) {
+        return;
+    }
+
+    modal.style.display = "flex";
+
+    /*
+     * CSV is the natural output of SQL → CSV.
+     */
+    currentDownloadType = "csv";
+
+    document
+        .querySelectorAll(".download-format")
+        .forEach(button => {
+
+            button.classList.remove("active");
+
+            if (
+                button.dataset.type === "csv"
+            ) {
+
+                button.classList.add("active");
+            }
+
+        });
+}
+
+
+function hideDownloadModal() {
+
+    const modal =
+        document.getElementById("downloadModal");
+
+    if (!modal) {
+        return;
+    }
+
+    modal.style.display = "none";
+}
+document
+    .querySelectorAll(".download-format")
+    .forEach(button => {
+
+        button.addEventListener(
+            "click",
+            function () {
+
+                currentDownloadType =
+                    this.dataset.type;
+
+                document
+                    .querySelectorAll(
+                        ".download-format"
+                    )
+                    .forEach(btn => {
+
+                        btn.classList.remove(
+                            "active"
+                        );
+
+                    });
+
+                this.classList.add("active");
+            }
+        );
+
+    });
+
+  
+document
+    .getElementById("downloadConfirm")
+    .addEventListener(
+        "click",
+        function () {
+
+            if (!currentDownloadContent) {
+
+                alert(
+                    "Nothing available to download."
+                );
+
+                return;
+            }
+
+            let filename =
+                document
+                    .getElementById(
+                        "downloadFileName"
+                    )
+                    .value
+                    .trim();
+
+            if (!filename) {
+                filename = "output";
+            }
+
+            /*
+            ----------------------------------
+            CSV
+            ----------------------------------
+            */
+
+            if (
+                currentDownloadType === "csv"
+            ) {
+
+                downloadBlob(
+                    currentDownloadContent,
+                    `${filename}.csv`,
+                    "text/csv;charset=utf-8;"
+                );
+
+                return;
+            }
+
+
+            /*
+            ----------------------------------
+            TXT
+            ----------------------------------
+            */
+
+            if (
+                currentDownloadType === "txt"
+            ) {
+
+                downloadBlob(
+                    currentDownloadContent,
+                    `${filename}.txt`,
+                    "text/plain;charset=utf-8;"
+                );
+
+                return;
+            }
+
+
+            /*
+            ----------------------------------
+            JSON
+            ----------------------------------
+            */
+
+            if (
+                currentDownloadType === "json"
+            ) {
+
+                try {
+
+                    const json =
+                        csvToJsonData(
+                            currentDownloadContent
+                        );
+
+                    const jsonText =
+                        JSON.stringify(
+                            json,
+                            null,
+                            4
+                        );
+
+                    downloadBlob(
+                        jsonText,
+                        `${filename}.json`,
+                        "application/json;charset=utf-8;"
+                    );
+
+                } catch (error) {
+
+                    console.error(
+                        "CSV → JSON download error:",
+                        error
+                    );
+
+                    alert(
+                        "Unable to convert CSV to JSON."
+                    );
+                }
+
+                return;
+            }
+
+
+            /*
+            ----------------------------------
+            EXCEL
+            ----------------------------------
+            */
+
+            if (
+                currentDownloadType === "xlsx"
+            ) {
+
+                downloadCsvAsExcel(
+                    currentDownloadContent,
+                    filename
+                );
+
+                return;
+            }
+
+
+            /*
+            ----------------------------------
+            PDF
+            ----------------------------------
+            */
+
+            if (
+                currentDownloadType === "pdf"
+            ) {
+
+                downloadCsvAsPdf(
+                    currentDownloadContent,
+                    filename
+                );
+
+                return;
+            }
+
+
+            alert(
+                `${currentDownloadType.toUpperCase()} download is not implemented yet.`
+            );
+
+        }
     );
- console.log("PARSED SERVER RESPONSE:");
-    console.log(result);
-    if (!response.ok) {
 
-        throw new Error(
-            result.errors?.join("\n") ||
-            result.message ||
-            `Server error (${response.status})`
-        );
+function csvToJsonData(csv) {
+
+    const lines =
+        csv
+            .trim()
+            .split(/\r?\n/);
+
+    if (lines.length === 0) {
+        return [];
     }
 
-    if (result.success === false) {
+    const parseCsvLine = (line) => {
 
-        throw new Error(
-            result.errors?.join("\n") ||
-            result.message ||
-            "Conversion failed."
+        const result = [];
+
+        let current = "";
+        let insideQuotes = false;
+
+        for (
+            let i = 0;
+            i < line.length;
+            i++
+        ) {
+
+            const char = line[i];
+
+            if (char === '"') {
+
+                if (
+                    insideQuotes &&
+                    line[i + 1] === '"'
+                ) {
+
+                    current += '"';
+                    i++;
+
+                } else {
+
+                    insideQuotes =
+                        !insideQuotes;
+                }
+
+            } else if (
+                char === "," &&
+                !insideQuotes
+            ) {
+
+                result.push(current);
+                current = "";
+
+            } else {
+
+                current += char;
+            }
+        }
+
+        result.push(current);
+
+        return result;
+    };
+
+
+    const headers =
+        parseCsvLine(lines[0]);
+
+
+    const result = [];
+
+
+    for (
+        let i = 1;
+        i < lines.length;
+        i++
+    ) {
+
+        if (!lines[i].trim()) {
+            continue;
+        }
+
+        const columns =
+            parseCsvLine(lines[i]);
+
+        const item = {};
+
+        headers.forEach(
+            (header, index) => {
+
+                item[header] =
+                    columns[index] ?? "";
+
+            }
         );
+
+        result.push(item);
     }
+
 
     return result;
 }
 
-async function phpToJson() {
+function downloadCsvAsExcel(
+    csv,
+    filename
+) {
 
     try {
 
-        const res = await callClassApi(
-            "php-to-json"
-        );
-console.log("FULL RESPONSE:", JSON.stringify(res, null, 2));
-        outputJson.value =
-            res.data.jsonContent;
+        if (
+            typeof XLSX === "undefined"
+        ) {
 
-        currentDownloadType = "json";
-
-    } catch (error) {
-
-        console.error(
-            "PHP TO JSON ERROR:",
-            error
-        );
-
-        alert(error.message);
-    }
-}
-
-async function jsonToCPlusPlus() {
-    try {
-
-        const res = await callClassApi(
-            "json-to-cplusplus"
-        );
-console.log("FULL RESPONSE:", JSON.stringify(res, null, 2));
-        console.log("C++ RESPONSE:", res);
-        console.log("C++ DATA:", res.data);
-
-        outputJson.value = res.data.cppContent;
-
-        currentDownloadType = "cpp";
-
-    } catch (error) {
-
-        console.error("JSON TO C++ ERROR:", error);
-        alert(error.message);
-    }
-}
-
-async function cPlusPlusToJson() {
-
-    try {
-
-        const res = await callClassApi(
-            "cplusplus-to-json"
-        );
-console.log("FULL RESPONSE:", JSON.stringify(res, null, 2));
-        outputJson.value =
-            res.data.jsonContent;
-
-        currentDownloadType = "json";
-
-    } catch (error) {
-
-        console.error(
-            "C++ TO JSON ERROR:",
-            error
-        );
-
-        alert(error.message);
-    }
-}
-
-async function jsonToGo() {
-
-    try {
-
-        const res =
-            await callClassApi(
-                "json-to-go"
+            alert(
+                "Excel library is not loaded."
             );
-console.log("FULL RESPONSE:", JSON.stringify(res, null, 2));
-        const goCode =
-            res.data?.goContent ??
-            res.goContent ??
-            "";
 
-        if (!goCode.trim()) {
-            throw new Error(
-                "Conversion succeeded, but server returned empty Go code."
-            );
+            return;
         }
 
-        outputJson.value = goCode;
 
-        currentDownloadType = "go";
+        const rows =
+            csvToArray(csv);
 
-        console.log(
-            "JSON → GO OUTPUT:",
-            goCode
+
+        const worksheet =
+            XLSX.utils.aoa_to_sheet(rows);
+
+
+        /*
+        Auto-width columns
+        */
+
+        const columnWidths = [];
+
+        rows.forEach(row => {
+
+            row.forEach(
+                (cell, index) => {
+
+                    const length =
+                        String(
+                            cell ?? ""
+                        ).length;
+
+                    columnWidths[index] =
+                        Math.max(
+                            columnWidths[index] || 0,
+                            length
+                        );
+
+                }
+            );
+
+        });
+
+
+        worksheet["!cols"] =
+            columnWidths.map(
+                width => ({
+                    wch:
+                        Math.min(
+                            width + 2,
+                            40
+                        )
+                })
+            );
+
+
+        const workbook =
+            XLSX.utils.book_new();
+
+
+        XLSX.utils.book_append_sheet(
+            workbook,
+            worksheet,
+            "Data"
+        );
+
+
+        XLSX.writeFile(
+            workbook,
+            `${filename}.xlsx`
         );
 
     } catch (error) {
 
         console.error(
-            "JSON TO GO ERROR:",
+            "CSV → Excel error:",
             error
         );
 
         alert(
-            error.message ||
-            "JSON to Go conversion failed."
+            "Unable to generate Excel file."
         );
     }
 }
-async function goToJson() {
 
-    try {
+function csvToArray(csv) {
 
-        const res = await callClassApi(
-            "go-to-json"
-        );
-console.log("FULL RESPONSE:", JSON.stringify(res, null, 2));
-        outputJson.value =
-            res.data.jsonContent;
+    const lines =
+        csv
+            .trim()
+            .split(/\r?\n/);
 
-        currentDownloadType = "json";
+    const rows = [];
 
-    } catch (error) {
 
-        console.error(
-            "GO TO JSON ERROR:",
-            error
-        );
+    lines.forEach(line => {
 
-        alert(error.message);
-    }
+        const row = [];
+
+        let current = "";
+        let insideQuotes = false;
+
+
+        for (
+            let i = 0;
+            i < line.length;
+            i++
+        ) {
+
+            const char = line[i];
+
+
+            if (char === '"') {
+
+                if (
+                    insideQuotes &&
+                    line[i + 1] === '"'
+                ) {
+
+                    current += '"';
+                    i++;
+
+                } else {
+
+                    insideQuotes =
+                        !insideQuotes;
+                }
+
+
+            } else if (
+                char === "," &&
+                !insideQuotes
+            ) {
+
+                row.push(current);
+                current = "";
+
+
+            } else {
+
+                current += char;
+            }
+        }
+
+
+        row.push(current);
+
+        rows.push(row);
+
+    });
+
+
+    return rows;
 }
-async function kotlinToJson() {
+
+function downloadCsvAsPdf(
+    csv,
+    filename
+) {
+
     try {
-        const res = await callClassApi(
-            "kotlin-to-json"
-        );
-console.log("FULL RESPONSE:", JSON.stringify(res, null, 2));
-        outputJson.value = res.data.jsonContent;
-        currentDownloadType = "json";
 
-    } catch (error) {
-        console.error("KOTLIN TO JSON ERROR:", error);
-        alert(error.message);
-    }
-}
+        const {
+            jsPDF
+        } = window.jspdf;
 
-async function jsonToKotlin() {
-    try {
-        const result =
-            await callClassApi("json-to-kotlin");
 
-        console.log(
-            "JSON TO KOTLIN FULL RESULT:",
-            result
-        );
+        const rows =
+            csvToArray(csv);
 
-        console.log(
-            "JSON TO KOTLIN DATA:",
-            result.data
-        );
 
-        console.log(
-            "JSON TO KOTLIN CONTENT:",
-            result.data?.kotlinContent
-        );
+        if (!rows.length) {
 
-        const kotlinCode =
-            result.data?.kotlinContent;
-
-        if (typeof kotlinCode !== "string") {
-            throw new Error(
-                "Kotlin converter returned an invalid response."
+            alert(
+                "No CSV data available."
             );
+
+            return;
         }
 
-        const outputElement =
-            document.getElementById("output");
 
-        if (!outputElement) {
-            throw new Error("Output element not found.");
-        }
+        const headers =
+            rows[0];
 
-        outputElement.value = kotlinCode;
+
+        const body =
+            rows.slice(1);
+
+
+        const doc =
+            new jsPDF({
+                orientation:
+                    "landscape",
+                unit: "mm",
+                format: "a4"
+            });
+
+
+        doc.setFontSize(16);
+
+        doc.text(
+            filename,
+            14,
+            15
+        );
+
+
+        doc.autoTable({
+
+            head: [
+                headers
+            ],
+
+            body: body,
+
+            startY: 22,
+
+            theme: "grid",
+
+            styles: {
+                fontSize: 8,
+                cellPadding: 2,
+                overflow: "linebreak"
+            },
+
+            headStyles: {
+                fillColor: [
+                    37,
+                    99,
+                    235
+                ],
+
+                textColor: 255,
+
+                fontStyle: "bold"
+            },
+
+            alternateRowStyles: {
+                fillColor: [
+                    245,
+                    247,
+                    250
+                ]
+            }
+
+        });
+
+
+        doc.save(
+            `${filename}.pdf`
+        );
 
     } catch (error) {
 
         console.error(
-            "JSON TO KOTLIN ERROR:",
+            "CSV → PDF error:",
             error
         );
 
-        alert(error.message);
+        alert(
+            "Unable to generate PDF."
+        );
     }
 }
-    */ 
+
+    function downloadBlob(
+    content,
+    filename,
+    mimeType
+) {
+
+    const blob =
+        new Blob(
+            [content],
+            {
+                type: mimeType
+            }
+        );
+
+    const url =
+        URL.createObjectURL(blob);
+
+    const link =
+        document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
+}
+
+document
+    .getElementById("downloadCancel")
+    .addEventListener(
+        "click",
+        function () {
+
+            hideDownloadModal();
+
+        }
+    );
+
 });
