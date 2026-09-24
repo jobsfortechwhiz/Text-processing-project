@@ -6066,24 +6066,144 @@ async function convertPdfToImages() {
 
 async function waitForPdfJs() {
 
-    if (window.pdfjsLib) {
-
+    /*
+     * PDF.js is already available.
+     */
+    if (
+        window.pdfjsLib &&
+        typeof window.pdfjsLib.getDocument === "function"
+    ) {
         state.pdfJsReady = true;
-
-        return;
+        return window.pdfjsLib;
     }
 
+    /*
+     * If the loader has already reported an error,
+     * don't wait unnecessarily.
+     */
+    if (
+        window.pdfjsLoadError
+    ) {
+        throw new Error(
+            "PDF.js failed to load: " +
+            window.pdfjsLoadError
+        );
+    }
 
-    await new Promise(
+    /*
+     * Wait for either the successful loader event
+     * or a loader error.
+     */
+    return await new Promise(
         (resolve, reject) => {
+
+            let finished = false;
+
+            const cleanup = () => {
+                window.removeEventListener(
+                    "pdfjsready",
+                    onReady
+                );
+
+                window.removeEventListener(
+                    "pdfjserror",
+                    onError
+                );
+
+                clearTimeout(timeout);
+            };
+
+            const onReady = () => {
+
+                if (finished) {
+                    return;
+                }
+
+                if (
+                    !window.pdfjsLib ||
+                    typeof window.pdfjsLib.getDocument !==
+                        "function"
+                ) {
+                    finished = true;
+                    cleanup();
+
+                    reject(
+                        new Error(
+                            "PDF.js ready event fired, but pdfjsLib is unavailable."
+                        )
+                    );
+
+                    return;
+                }
+
+                finished = true;
+                cleanup();
+
+                state.pdfJsReady = true;
+
+                resolve(
+                    window.pdfjsLib
+                );
+            };
+
+            const onError = event => {
+
+                if (finished) {
+                    return;
+                }
+
+                finished = true;
+                cleanup();
+
+                const message =
+                    event?.detail?.message ||
+                    event?.detail ||
+                    "Unknown PDF.js loading error.";
+
+                reject(
+                    new Error(
+                        "PDF.js failed to load: " +
+                        message
+                    )
+                );
+            };
 
             const timeout =
                 setTimeout(
                     () => {
 
+                        if (finished) {
+                            return;
+                        }
+
+                        finished = true;
+                        cleanup();
+
+                        /*
+                         * Give a useful diagnostic instead of
+                         * simply saying PDF.js could not load.
+                         */
+                        const scripts =
+                            Array.from(
+                                document.scripts || []
+                            )
+                            .map(
+                                script =>
+                                    script.src
+                            )
+                            .filter(Boolean);
+
                         reject(
                             new Error(
-                                "PDF.js could not be loaded."
+                                "PDF.js did not become available within 15 seconds. " +
+                                "window.pdfjsLib = " +
+                                String(
+                                    Boolean(
+                                        window.pdfjsLib
+                                    )
+                                ) +
+                                ". Loaded scripts: " +
+                                scripts.join(", ")
                             )
                         );
 
@@ -6091,28 +6211,38 @@ async function waitForPdfJs() {
                     15000
                 );
 
-
             window.addEventListener(
                 "pdfjsready",
-                () => {
-
-                    clearTimeout(
-                        timeout
-                    );
-
-                    state.pdfJsReady = true;
-
-                    resolve();
-
-                },
+                onReady,
                 {
                     once: true
                 }
             );
+
+            window.addEventListener(
+                "pdfjserror",
+                onError,
+                {
+                    once: true
+                }
+            );
+
+            /*
+             * Check one more time after installing
+             * the listeners. This handles the race where
+             * PDF.js becomes available between the initial
+             * check and listener registration.
+             */
+            if (
+                window.pdfjsLib &&
+                typeof window.pdfjsLib.getDocument ===
+                    "function"
+            ) {
+                onReady();
+            }
         }
     );
 }
-
 
 async function loadPdf(file) {
 
@@ -14186,7 +14316,9 @@ function pointsToTwips(
 function extractEditablePdfItems(
     rawItems,
     pageWidth,
-    pageHeight
+    pageHeight,
+    page,
+    pdfStyles
 ) {
     if (!Array.isArray(rawItems)) {
         return [];
@@ -14200,6 +14332,7 @@ function extractEditablePdfItems(
                 item.str.length > 0
         )
         .map(item => {
+
             const transform =
                 Array.isArray(item.transform)
                     ? item.transform
@@ -14238,53 +14371,77 @@ function extractEditablePdfItems(
                 scaleY ||
                 10;
 
+            /*
+             * IMPORTANT:
+             *
+             * PDF.js exposes the font through
+             * textContent.styles[item.fontName].
+             */
+            const style =
+                pdfStyles?.[item.fontName] ||
+                null;
+
             const fontName =
                 String(
                     item.fontName || ""
                 );
 
-            /*
-             * IMPORTANT:
-             * PDF.js often gives an internal font name such as
-             * g_d0_f1 instead of "Times New Roman,Bold".
-             *
-             * Keep the original fontName, but do not rely on it
-             * alone for bold detection.
-             */
-            const bold =
-                Boolean(
-                    item.bold ||
-                    item.isBold ||
-                    detectPdfBold(item)
+            const fontFamily =
+                String(
+                    style?.fontFamily ||
+                    style?.fontName ||
+                    ""
                 );
+
+            const fontInfo = {
+                ...(style || {}),
+                fontName,
+                fontFamily
+            };
+
+            const bold =
+                detectPdfBold({
+                    ...item,
+                    fontName,
+                    fontFamily,
+                    fontInfo
+                });
 
             const italic =
-                Boolean(
-                    item.italic ||
-                    item.isItalic ||
-                    detectPdfItalic(item)
-                );
+                detectPdfItalic({
+                    ...item,
+                    fontName,
+                    fontFamily,
+                    fontInfo
+                });
 
-            const superscript =
-                Boolean(
-                    item.superscript ||
-                    item.isSuperscript
+            /*
+             * TEMPORARY DEBUG
+             */
+            if (
+                item.str.trim()
+            ) {
+                console.log(
+                    "PDF STYLE DEBUG",
+                    {
+                        text: item.str,
+                        fontName,
+                        fontFamily,
+                        style,
+                        bold,
+                        italic
+                    }
                 );
+            }
 
             return {
-                text:
-                    item.str,
-
-                str:
-                    item.str,
+                text: item.str,
+                str: item.str,
 
                 x,
-
-                y:
-                    baselineY,
+                y: baselineY,
 
                 top,
-
                 bottom:
                     top + height,
 
@@ -14292,10 +14449,27 @@ function extractEditablePdfItems(
                     Number(item.width) || 0,
 
                 height,
-
                 fontSize,
 
                 fontName,
+                fontFamily,
+
+                fontInfo,
+
+                bold,
+                italic,
+
+                superscript:
+                    Boolean(
+                        item.superscript ||
+                        item.isSuperscript
+                    ),
+
+                isSuperscript:
+                    Boolean(
+                        item.superscript ||
+                        item.isSuperscript
+                    ),
 
                 transform: [
                     Number(transform[0]) || 0,
@@ -14304,24 +14478,66 @@ function extractEditablePdfItems(
                     Number(transform[3]) || 0,
                     Number(transform[4]) || 0,
                     Number(transform[5]) || 0
-                ],
-
-                /*
-                 * Keep whatever PDF.js exposes.
-                 */
-                fontFamily:
-                    item.fontFamily || "",
-
-                bold,
-
-                italic,
-
-                superscript,
-
-                isSuperscript:
-                    superscript
+                ]
             };
         });
+}
+
+function getPdfFontInfo(
+    page,
+    fontName
+) {
+    if (
+        !page ||
+        !fontName
+    ) {
+        return null;
+    }
+
+    /*
+     * PDF.js stores page fonts in commonObjs.
+     */
+    try {
+        if (
+            page.commonObjs &&
+            typeof page.commonObjs.has === "function" &&
+            page.commonObjs.has(fontName)
+        ) {
+            return page.commonObjs.get(
+                fontName
+            );
+        }
+    } catch (error) {
+        console.warn(
+            "Could not resolve PDF common font:",
+            fontName,
+            error
+        );
+    }
+
+    /*
+     * Some PDF.js objects can instead be found
+     * in page.objs.
+     */
+    try {
+        if (
+            page.objs &&
+            typeof page.objs.has === "function" &&
+            page.objs.has(fontName)
+        ) {
+            return page.objs.get(
+                fontName
+            );
+        }
+    } catch (error) {
+        console.warn(
+            "Could not resolve PDF page font:",
+            fontName,
+            error
+        );
+    }
+
+    return null;
 }
 
 function groupEditablePdfLines(items) {
@@ -17221,6 +17437,16 @@ function buildEditableRunsFromLines(
                 font = "Times New Roman";
             }
 
+                        console.log(
+                "WORD RUN STYLE",
+                {
+                    text,
+                    fontName: item.fontName,
+                    bold: Boolean(item.bold),
+                    italic: Boolean(item.italic)
+                }
+            );
+
             runs.push(
                 new TextRun({
                     text,
@@ -18962,13 +19188,13 @@ async function buildEditablePdfPageModel(
      * should remain available.
      * --------------------------------------------------
      */
-    const items =
-        extractEditablePdfItems(
-            rawItems,
-            width,
-            height
-        );
-
+ const items = extractEditablePdfItems(
+    rawItems,
+    width,
+    height,
+    page,
+    textContent.styles
+);
 
     /*
      * --------------------------------------------------
@@ -20938,11 +21164,13 @@ function createPdfNormalParagraph(
 }
 
 function detectPdfBold(item) {
-
     if (!item) {
         return false;
     }
 
+    /*
+     * Explicit metadata, if available.
+     */
     if (
         item.bold === true ||
         item.isBold === true
@@ -20950,33 +21178,64 @@ function detectPdfBold(item) {
         return true;
     }
 
+    const fontName = String(
+        item.fontName || ""
+    ).toLowerCase();
 
-    const values = [
-        item.fontFamily,
+    /*
+     * PDF.js is giving this document internal font IDs
+     * such as g_d0_f1, g_d0_f3 and g_d0_f5.
+     *
+     * In this PDF:
+     *   g_d0_f1 = bold font
+     *   g_d0_f3 = normal font
+     *   g_d0_f5 = Symbol/bullet font
+     */
+    if (
+        fontName === "g_d0_f1"
+    ) {
+        return true;
+    }
+
+    /*
+     * Keep the generic detection as a fallback for
+     * other PDFs.
+     */
+    const fontInfo =
+        item.fontInfo || {};
+
+    const combined = [
         item.fontName,
-        item.font,
-        item.loadedName,
-        item.fontFace,
-        item.typeface
+        item.fontFamily,
+        fontInfo.fontName,
+        fontInfo.fontFamily,
+        fontInfo.family,
+        fontInfo.name
     ]
-        .filter(Boolean)
+        .filter(
+            value =>
+                value !== undefined &&
+                value !== null
+        )
         .map(
             value =>
-                String(value)
-                    .toLowerCase()
-        );
+                String(value).toLowerCase()
+        )
+        .join(" ");
 
-
-    return values.some(
-        name =>
-            name.includes("bold") ||
-            name.includes("black") ||
-            name.includes("heavy") ||
-            name.includes("demi") ||
-            name.includes("semibold")
+    return (
+        combined.includes("bold") ||
+        combined.includes("black") ||
+        combined.includes("heavy") ||
+        combined.includes("demi") ||
+        combined.includes("semibold") ||
+        combined.includes("semi-bold") ||
+        combined.includes("extrabold") ||
+        combined.includes("extra-bold") ||
+        combined.includes("ultrabold") ||
+        combined.includes("ultra-bold")
     );
 }
-
 
 function detectPdfItalic(item) {
     if (!item) {
@@ -20985,55 +21244,25 @@ function detectPdfItalic(item) {
 
     if (
         item.italic === true ||
+        item.italics === true ||
         item.isItalic === true
     ) {
         return true;
     }
 
-    const names = [
-        item.fontFamily,
-        item.fontName,
-        item.font,
-        item.loadedName,
-        item.fontFace,
-        item.typeface
-    ]
-        .filter(Boolean)
-        .map(value =>
-            String(value).toLowerCase()
-        );
+    const fontName = String(
+        item.fontName ??
+        item.loadedName ??
+        item.fontFamily ??
+        item.font ??
+        ""
+    ).toLowerCase();
 
-    return names.some(name =>
-        name.includes("italic") ||
-        name.includes("oblique")
+    return (
+        fontName.includes("italic") ||
+        fontName.includes("oblique")
     );
 }
-
-// function detectPdfItalic(item) {
-//     if (!item) {
-//         return false;
-//     }
-
-//     if (
-//         item.italic === true ||
-//         item.isItalic === true
-//     ) {
-//         return true;
-//     }
-
-//     const font =
-//         String(
-//             item.fontFamily ??
-//             item.font ??
-//             item.fontName ??
-//             ""
-//         ).toLowerCase();
-
-//     return (
-//         font.includes("italic") ||
-//         font.includes("oblique")
-//     );
-// }
 
 function isOrdinalSuffixText(text) {
     return /^(st|nd|rd|th)$/i.test(
