@@ -5210,10 +5210,11 @@ const pageModel =
         pageNumber
     );
 
-    console.log("PDF WORD STEP 1", {
+   console.log("PDF WORD STEP 1", {
     page: pageNumber,
     items: pageModel.items?.length,
     lines: pageModel.lines?.length,
+    boxes: pageModel.boxes?.length,
     sectionBars: pageModel.sectionBars?.length
 });
 
@@ -5238,40 +5239,110 @@ const pageModel =
             children?.length
     }
 );
-sections.push({
-    properties: {
-        type:
-            docxLib.SectionType?.NEXT_PAGE,
+// sections.push({
+//     properties: {
+//         type:
+//             docxLib.SectionType?.NEXT_PAGE,
 
-        page: {
-            size: {
-                width:
-                    pointsToTwips(
-                        pageModel.width
-                    ),
+//         page: {
+//             size: {
+//                 width:
+//                     pointsToTwips(
+//                         pageModel.width
+//                     ),
 
-                height:
-                    pointsToTwips(
-                        pageModel.height
-                    )
-            },
+//                 height:
+//                     pointsToTwips(
+//                         pageModel.height
+//                     )
+//             },
 
-                    margin: {
-                top: pointsToTwips(18),
-                right: pointsToTwips(18),
-                bottom: pointsToTwips(18),
-                left: pointsToTwips(18),
+//                     margin: {
+//                 top: pointsToTwips(18),
+//                 right: pointsToTwips(18),
+//                 bottom: pointsToTwips(18),
+//                 left: pointsToTwips(18),
 
-                header: 0,
-                footer: 0,
-                gutter: 0
-            }
+//                 header: 0,
+//                 footer: 0,
+//                 gutter: 0
+//             }
+//         }
+//     },
+
+//     children
+// });
+
+const sectionProperties = {
+    page: {
+        size: {
+            width: pointsToTwips(pageModel.width),
+            height: pointsToTwips(pageModel.height)
+        },
+
+        margin: {
+            top: pointsToTwips(18),
+            right: pointsToTwips(18),
+            bottom: pointsToTwips(18),
+            left: pointsToTwips(18),
+
+            header: 0,
+            footer: 0,
+            gutter: 0
         }
-    },
+    }
+};
 
+if (index > 0) {
+    sectionProperties.type =
+        docxLib.SectionType?.NEXT_PAGE;
+}
+
+sections.push({
+    properties: sectionProperties,
     children
 });
 
+// sections.push({
+//     properties: {
+//         type:
+//             docxLib.SectionType?.NEXT_PAGE,
+
+//         page: {
+//             size: {
+//                 width:
+//                     pointsToTwips(
+//                         pageModel.width
+//                     ),
+
+//                 height:
+//                     pointsToTwips(
+//                         pageModel.height
+//                     )
+//             },
+
+//             margin: {
+//                 top:
+//                     pointsToTwips(18),
+
+//                 right:
+//                     pointsToTwips(18),
+
+//                 bottom:
+//                     pointsToTwips(18),
+
+//                 left:
+//                     pointsToTwips(18),
+
+//                 header: 0,
+//                 footer: 0,
+//                 gutter: 0
+//             }
+//         }
+//     },
+
+//     children
+// });
     }
 
     setStatus(
@@ -10766,6 +10837,7 @@ function countMatchingXPositions(
 
 
 async function extractPdfWordImages(
+    
     page,
     viewport
 ) {
@@ -14209,34 +14281,127 @@ function createAbsolutePdfBox(
             "000000"
     };
 
-    const cell =
-        new TableCell({
-            width: {
-                size:
-                    pointsToTwips(
-                        box.width
-                    ),
+    // const cell =
+    //     new TableCell({
+    //         width: {
+    //             size:
+    //                 pointsToTwips(
+    //                     box.width
+    //                 ),
 
-                type:
-                    WidthType.DXA
-            },
+    //             type:
+    //                 WidthType.DXA
+    //         },
 
-            margins: {
-                top: 40,
-                bottom: 40,
-                left: 70,
-                right: 70
-            },
+    //         margins: {
+    //             top: 40,
+    //             bottom: 40,
+    //             left: 70,
+    //             right: 70
+    //         },
 
-            borders: {
-                top: border,
-                bottom: border,
-                left: border,
-                right: border
-            },
+    //         borders: {
+    //             top: border,
+    //             bottom: border,
+    //             left: border,
+    //             right: border
+    //         },
 
-            children
-        });
+    //         children
+    //     });
+
+    const contactBorder = {
+    style:
+        BorderStyle.SINGLE,
+    size: 6,
+    color: "000000"
+};
+
+const cell =
+    new TableCell({
+
+        width: {
+            size:
+                pointsToTwips(
+                    rightWidth
+                ),
+            type:
+                WidthType.DXA
+        },
+
+        margins: {
+            top:
+                pointsToTwips(
+                    Math.max(
+                        2,
+                        contact.height * 0.08
+                    )
+                ),
+
+            bottom:
+                pointsToTwips(
+                    Math.max(
+                        2,
+                        contact.height * 0.05
+                    )
+                ),
+
+            left:
+                pointsToTwips(
+                    Math.max(
+                        3,
+                        contact.width * 0.03
+                    )
+                ),
+
+            right:
+                pointsToTwips(
+                    Math.max(
+                        3,
+                        contact.width * 0.03
+                    )
+                )
+        },
+
+        /*
+         * Actual visible rectangle around
+         * email / mobile / contact information.
+         */
+     borders: {
+    top: createPdfBoxBorder(
+        BorderStyle,
+        4
+    ),
+
+    bottom: createPdfBoxBorder(
+        BorderStyle,
+        4
+    ),
+
+    left: createPdfBoxBorder(
+        BorderStyle,
+        4
+    ),
+
+    right: createPdfBoxBorder(
+        BorderStyle,
+        4
+    ),
+
+    insideHorizontal: {
+        style: BorderStyle.NONE,
+        size: 0
+    },
+
+    insideVertical: {
+        style: BorderStyle.NONE,
+        size: 0
+    }
+},
+
+        children:
+            contactParagraphs
+    });
 
     const row =
         new TableRow({
@@ -14278,24 +14443,37 @@ function createAbsolutePdfBox(
         layout:
             TableLayoutType.FIXED,
 
-        borders: {
-            top: border,
-            bottom: border,
-            left: border,
-            right: border,
+     borders: {
+    top: createPdfBoxBorder(
+        BorderStyle,
+        4
+    ),
 
-            insideHorizontal: {
-                style:
-                    BorderStyle.NONE,
-                size: 0
-            },
+    bottom: createPdfBoxBorder(
+        BorderStyle,
+        4
+    ),
 
-            insideVertical: {
-                style:
-                    BorderStyle.NONE,
-                size: 0
-            }
-        },
+    left: createPdfBoxBorder(
+        BorderStyle,
+        4
+    ),
+
+    right: createPdfBoxBorder(
+        BorderStyle,
+        4
+    ),
+
+    insideHorizontal: {
+        style: BorderStyle.NONE,
+        size: 0
+    },
+
+    insideVertical: {
+        style: BorderStyle.NONE,
+        size: 0
+    }
+},
 
         float: {
             absoluteHorizontalPosition:
@@ -15357,6 +15535,7 @@ function detectRealPdfSectionBars(
 
     const children = [];
    if (!page) return [];
+
     const boxes = Array.isArray(page.boxes) ? page.boxes : [];
 
     
@@ -15377,6 +15556,25 @@ function detectRealPdfSectionBars(
     const excludedLines =
         page.header?.excludedLines ||
         new Set();
+
+//         console.log(
+//     "PDF HEADER CONTACT DEBUG",
+//     {
+//         page: page.pageNumber,
+
+//         hasHeader:
+//             Boolean(page.header),
+
+//         hasContactBox:
+//             Boolean(page.header?.contactBox),
+
+//         contactLines:
+//             page.header?.contactBox?.lines?.length || 0,
+
+//         excludedLines:
+//             excludedLines.size
+//     }
+// );
 
 //   const contentLines =
 //     (Array.isArray(page.contentLines)
@@ -15416,14 +15614,17 @@ function detectRealPdfSectionBars(
     /*
      * PAGE 1 HEADER
      */
-    if (page.header) {
+   if (
+    Number(page.pageNumber) === 1 &&
+    page.header
+) {
 
-        const header =
-            createEditablePdfHeader(
-                page.header,
-                page.width,
-                docxLib
-            );
+           const header =
+    createEditablePdfHeader(
+        page.header,
+        page.width,
+        docxLib
+    );
 
         if (header) {
             children.push(header);
@@ -15453,47 +15654,45 @@ function detectRealPdfSectionBars(
             : [];
 
 
+            console.log(
+    "SECTION BAR RENDER INPUT",
+    {
+        page:
+            page.pageNumber,
+
+        sectionBars:
+            sectionBars.map(bar => ({
+                keys:
+                    bar
+                        ? Object.keys(bar)
+                        : [],
+
+                x:
+                    bar?.x,
+
+                y:
+                    bar?.y,
+
+                width:
+                    bar?.width,
+
+                height:
+                    bar?.height,
+
+                lineId:
+                    bar?.line?.id ?? null,
+
+                lineText:
+                    bar?.line
+                        ? getPdfLineText(
+                            bar.line
+                        )
+                        : null
+            }))
+    }
+);
 
 
-    /*
-     * Repair things such as:
-     *
-     *     12
-     *       th
-     *
-     * into:
-     *
-     *     12th
-     *
-     * while retaining superscript information.
-     */
-//   const repairedLines =
-//     repairPdfOrdinalLines(
-//         contentLines
-//     );
-
-/*
- * IMPORTANT:
- * Use the STRUCTURED block builder here.
- *
- * This is what allows:
- * - real PDF tables
- * - contact block
- * - section headings
- * - ordinary paragraphs
- * to reach the Word renderer.
- */
-// let blocks =
-//     buildStructuredPdfBlocks(
-//         repairedLines,
-//         page.structures,
-//         sectionBars,
-//         []
-//     );
-
-//     if (!Array.isArray(blocks)) {
-//     blocks = [];
-// }
 
 // ---------------------------------------------------------
 // INJECT DETECTED PDF TABLES AS REAL WORD TABLE BLOCKS
@@ -15542,27 +15741,7 @@ function detectRealPdfSectionBars(
 //         })
 //     );
 
-// console.log(
-//     "PDF WORD TABLE BLOCKS",
-//     tableBlocks.map(
-//         block => ({
-//             type:
-//                 block.type,
 
-//             top:
-//                 block.top,
-
-//             bottom:
-//                 block.bottom,
-
-//             rows:
-//                 block.table?.rows?.length,
-
-//             columns:
-//                 block.table?.columns?.length
-//         })
-//     )
-// );
 
 /*
  * Remove any existing table blocks so
@@ -15669,12 +15848,12 @@ const contentLines =
      * Associate detected gray bars with their
      * corresponding heading lines.
      */
-    if (sectionBars.length) {
-        attachSectionLines(
-            contentLines,
-            sectionBars
-        );
-    }
+    // if (sectionBars.length) {
+    //     attachSectionLines(
+    //         contentLines,
+    //         sectionBars
+    //     );
+    // }
 
 console.log(
     "PDF WORD CONTENT CHECK",
@@ -15729,12 +15908,99 @@ console.log(
  * REPAIR ORDINALS
  * --------------------------------------------------
  */
+ /*
+     * Repair things such as:
+     *
+     *     12
+     *       th
+     *
+     * into:
+     *
+     *     12th
+     *
+     * while retaining superscript information.
+     */
 
 const repairedLines =
     repairPdfOrdinalLines(
         contentLines
     );
 
+
+/*
+ * --------------------------------------------------
+ * PRESERVE HEADING RULE METADATA
+ * --------------------------------------------------
+ *
+ * repairPdfOrdinalLines() may return new line objects.
+ * Restore headingRule from the original extracted lines
+ * using stable line IDs, with object identity as fallback.
+ */
+
+const headingRuleByLineId = new Map();
+const headingRuleByLineObject = new WeakMap();
+
+const headingRuleSources = [
+    ...(Array.isArray(page.lines) ? page.lines : []),
+    ...baseContentLines,
+    ...contentLines
+];
+
+for (const sourceLine of headingRuleSources) {
+    if (!sourceLine?.headingRule) {
+        continue;
+    }
+
+    headingRuleByLineObject.set(
+        sourceLine,
+        sourceLine.headingRule
+    );
+
+    if (sourceLine.id != null) {
+        headingRuleByLineId.set(
+            sourceLine.id,
+            sourceLine.headingRule
+        );
+    }
+}
+
+for (const line of repairedLines) {
+    if (!line || line.headingRule) {
+        continue;
+    }
+
+    const rule =
+        headingRuleByLineObject.get(line) ||
+        (
+            line.id != null
+                ? headingRuleByLineId.get(line.id)
+                : null
+        );
+
+    if (rule) {
+        line.headingRule = rule;
+    }
+}
+
+console.log("PDF HEADING RULE PROPAGATION", {
+    page: page.pageNumber,
+
+    sourceRules: headingRuleByLineId.size,
+
+    repairedLinesWithRules:
+        repairedLines.filter(
+            line => Boolean(line?.headingRule)
+        ).length,
+
+    matchedLines:
+        repairedLines
+            .filter(line => line?.headingRule)
+            .map(line => ({
+                id: line.id,
+                text: getPdfLineText(line),
+                headingRule: line.headingRule
+            }))
+});
 
 /*
  * --------------------------------------------------
@@ -15748,13 +16014,451 @@ const repairedLines =
  * for ordinary page content.
  */
 
-let blocks =
-    buildStructuredPdfBlocks(
-        repairedLines,
-        page.structures,
-        sectionBars,
-        []
-    );
+// let blocks =
+//     buildStructuredPdfBlocks(
+//         repairedLines,
+//         page.structures,
+//         sectionBars,
+//         []
+//     );
+
+ let blocks = buildStructuredPdfBlocks(
+    repairedLines,
+    page.structures,
+    sectionBars,
+    boxes
+);
+
+    blocks =
+    Array.isArray(blocks)
+        ? blocks.map(block => ({
+            ...block,
+            _pdfPageNumber:
+                page.pageNumber
+        }))
+        : [];
+
+        if (
+    Array.isArray(blocks) &&
+    Array.isArray(sectionBars)
+) {
+    for (
+        const block of blocks
+    ) {
+        if (!block) {
+            continue;
+        }
+
+        const blockLines =
+            Array.isArray(block.lines)
+                ? block.lines
+                : [];
+
+        const matchedBar =
+            sectionBars.find(
+                bar => {
+                    if (!bar?.line) {
+                        return false;
+                    }
+
+                    return blockLines.some(
+                        line =>
+                            line === bar.line ||
+                            (
+                                line?.id != null &&
+                                bar.line?.id != null &&
+                                line.id ===
+                                bar.line.id
+                            )
+                    );
+                }
+            );
+
+        if (matchedBar) {
+            block.sectionBar =
+                matchedBar;
+        }
+    }
+}
+/*
+ * --------------------------------------------------
+ * FORCE SECTION BAR ASSOCIATION
+ * --------------------------------------------------
+ *
+ * Match detected PDF section bars to their
+ * original PDF text lines.
+ *
+ * This is done AFTER block creation so the
+ * renderer cannot lose the association.
+ */
+
+// if (Array.isArray(blocks) && sectionBars.length) {
+
+//     blocks =
+//         blocks.map(
+//             block => {
+
+//                 if (
+//                     block?.sectionBar
+//                 ) {
+//                     return block;
+//                 }
+
+//                 const blockLines =
+//                     Array.isArray(block?.lines)
+//                         ? block.lines
+//                         : [];
+
+//                 const matchedBar =
+//                     sectionBars.find(
+//                         bar => {
+
+//                             const barLine =
+//                                 bar?.line;
+
+//                             if (!barLine) {
+//                                 return false;
+//                             }
+
+//                             return blockLines.some(
+//                                 line => {
+
+//                                     if (!line) {
+//                                         return false;
+//                                     }
+
+//                                     if (
+//                                         line ===
+//                                         barLine
+//                                     ) {
+//                                         return true;
+//                                     }
+
+//                                     if (
+//                                         line.id != null &&
+//                                         barLine.id != null &&
+//                                         line.id ===
+//                                         barLine.id
+//                                     ) {
+//                                         return true;
+//                                     }
+
+//                                     return false;
+//                                 }
+//                             );
+//                         }
+//                     );
+
+//                 if (!matchedBar) {
+//                     return block;
+//                 }
+
+//                 return {
+//                     ...block,
+//                     sectionBar:
+//                         matchedBar
+//                 };
+//             }
+//         );
+// }
+
+if (
+    Array.isArray(blocks) &&
+    sectionBars.length
+) {
+    blocks =
+        blocks.map(
+            block => {
+
+                if (
+                    block?.sectionBar
+                ) {
+                    return block;
+                }
+
+                const blockLines =
+                    Array.isArray(
+                        block?.lines
+                    )
+                        ? block.lines
+                        : [];
+
+                if (!blockLines.length) {
+                    return block;
+                }
+
+                const matchedBar =
+                    sectionBars.find(
+                        bar => {
+
+                            /*
+                             * Preferred:
+                             * detector already attached
+                             * the source PDF line.
+                             */
+                            if (
+                                bar?.line
+                            ) {
+                                return blockLines.some(
+                                    line =>
+                                        line ===
+                                            bar.line ||
+                                        (
+                                            line?.id != null &&
+                                            bar.line?.id != null &&
+                                            line.id ===
+                                                bar.line.id
+                                        )
+                                );
+                            }
+
+                            /*
+                             * Generic geometry fallback.
+                             *
+                             * A section bar belongs to a
+                             * heading when its vertical
+                             * position overlaps the heading
+                             * line and its horizontal span
+                             * contains most of that line.
+                             */
+                            const barX =
+                                Number(
+                                    bar?.x
+                                );
+
+                            const barY =
+                                Number(
+                                    bar?.y
+                                );
+
+                            const barWidth =
+                                Number(
+                                    bar?.width
+                                );
+
+                            const barHeight =
+                                Number(
+                                    bar?.height
+                                );
+
+                            if (
+                                !Number.isFinite(
+                                    barX
+                                ) ||
+                                !Number.isFinite(
+                                    barY
+                                ) ||
+                                !Number.isFinite(
+                                    barWidth
+                                ) ||
+                                !Number.isFinite(
+                                    barHeight
+                                )
+                            ) {
+                                return false;
+                            }
+
+                            const barRight =
+                                barX +
+                                barWidth;
+
+                            const barBottom =
+                                barY +
+                                barHeight;
+
+                            return blockLines.some(
+                                line => {
+
+                                    const lineX =
+                                        Number(
+                                            line?.x
+                                        );
+
+                                    const lineY =
+                                        Number(
+                                            line?.top ??
+                                            line?.y
+                                        );
+
+                                    const lineWidth =
+                                        Number(
+                                            line?.width
+                                        );
+
+                                    const lineHeight =
+                                        Number(
+                                            line?.height
+                                        );
+
+                                    if (
+                                        !Number.isFinite(
+                                            lineX
+                                        ) ||
+                                        !Number.isFinite(
+                                            lineY
+                                        )
+                                    ) {
+                                        return false;
+                                    }
+
+                                    const lineRight =
+                                        lineX +
+                                        (
+                                            Number.isFinite(
+                                                lineWidth
+                                            )
+                                                ? lineWidth
+                                                : 0
+                                        );
+
+                                    const lineBottom =
+                                        lineY +
+                                        (
+                                            Number.isFinite(
+                                                lineHeight
+                                            )
+                                                ? lineHeight
+                                                : 10
+                                        );
+
+                                    const verticalOverlap =
+                                        lineBottom >=
+                                            barY - 2 &&
+                                        lineY <=
+                                            barBottom + 2;
+
+                                    const horizontalOverlap =
+                                        lineRight >=
+                                            barX &&
+                                        lineX <=
+                                            barRight;
+
+                                    return (
+                                        verticalOverlap &&
+                                        horizontalOverlap
+                                    );
+                                }
+                            );
+                        }
+                    );
+
+                if (!matchedBar) {
+                    return block;
+                }
+
+                return {
+                    ...block,
+
+                    sectionBar:
+                        matchedBar
+                };
+            }
+        );
+}
+
+
+/*
+ * --------------------------------------------------
+ * ATTACH HEADING RULES TO BLOCKS
+ * --------------------------------------------------
+ */
+
+blocks = blocks.map(block => {
+    if (!block) {
+        return block;
+    }
+
+    const blockLines = Array.isArray(block.lines)
+        ? block.lines
+        : [];
+
+    const headingRule =
+        block.headingRule ||
+        blockLines
+            .map(line => line?.headingRule)
+            .find(Boolean) ||
+        null;
+
+    return headingRule
+        ? {
+            ...block,
+            headingRule
+        }
+        : block;
+});
+
+console.log("PDF HEADING RULE BLOCK CHECK", {
+    page: page.pageNumber,
+
+    blocksWithRules: blocks
+        .filter(block => block?.headingRule)
+        .map(block => ({
+            text: (block.lines || [])
+                .map(getPdfLineText)
+                .join(" "),
+            headingRule: block.headingRule
+        }))
+});
+
+
+console.log(
+    "PDF SECTION BAR FINAL CHECK",
+    {
+        page:
+            page.pageNumber,
+
+        detectedBars:
+            sectionBars.length,
+
+        blocksWithBars:
+            blocks.filter(
+                block =>
+                    Boolean(
+                        block?.sectionBar
+                    )
+            ).length,
+
+        headings:
+            blocks
+                .filter(
+                    block =>
+                        Boolean(
+                            block?.sectionBar
+                        )
+                )
+                .map(
+                    block => ({
+                        text:
+                            block.lines
+                                ?.map(
+                                    line =>
+                                        getPdfLineText(
+                                            line
+                                        )
+                                )
+                                .join(" | "),
+
+                        bar:
+                            block.sectionBar
+                                ? {
+                                    x:
+                                        block.sectionBar.x,
+
+                                    y:
+                                        block.sectionBar.y,
+
+                                    width:
+                                        block.sectionBar.width,
+
+                                    height:
+                                        block.sectionBar.height
+                                }
+                                : null
+                    })
+                )
+    }
+);
+
 
 
 if (!Array.isArray(blocks)) {
@@ -15904,33 +16608,36 @@ const tableBlocks =
                  * system as ordinary paragraph blocks.
                  */
 
-                const pdfTop =
-                    Number(
-                        table.top ?? 0
-                    );
+            //             const pdfTop =
+            //     Number(
+            //         box.y ?? 0
+            //     );
 
+            // const pdfBottom =
+            //     pdfTop +
+            //     Number(
+            //         box.height || 0
+            //     );
 
-                const pdfBottom =
-                    Number(
-                        table.bottom ??
-                        table.top ??
-                        0
-                    );
+                        const pdfTop =
+                Number(
+                    table.top ?? 0
+                );
 
+            const pdfBottom =
+                Number(
+                    table.bottom ??
+                    table.top ??
+                    0
+                );
 
-                /*
-                 * Convert PDF bottom-left coordinates
-                 * to top-down visual coordinates.
-                 */
+            const visualTop =
+                pageHeight -
+                pdfBottom;
 
-                const visualTop =
-                    pageHeight -
-                    pdfBottom;
-
-
-                const visualBottom =
-                    pageHeight -
-                    pdfTop;
+            const visualBottom =
+                pageHeight -
+                pdfTop;
 
 
                 return {
@@ -15988,7 +16695,6 @@ blocks.push(
     ...tableBlocks
 );
 
-
 console.log(
     "PDF WORD TABLE BLOCKS",
     tableBlocks.map(
@@ -16006,7 +16712,10 @@ console.log(
                 block.table?.rows?.length,
 
             columns:
-                block.table?.columns?.length
+                block.table?.columns?.length,
+
+            _pdfPageNumber:
+    page.pageNumber
         })
     )
 );
@@ -16038,26 +16747,98 @@ console.log(
         : []
 });
 
+console.log(
+    "PDF BOX PIPELINE",
+    {
+        page: page.pageNumber,
+
+        pageBoxes:
+            Array.isArray(page.boxes)
+                ? page.boxes.length
+                : "NOT ARRAY",
+
+        boxes:
+            Array.isArray(boxes)
+                ? boxes.map(box => ({
+                    x: box.x,
+                    y: box.y,
+                    width: box.width,
+                    height: box.height,
+                    lines:
+                        Array.isArray(box.lines)
+                            ? box.lines.length
+                            : 0
+                }))
+                : []
+    }
+);
+
 
 for (const box of boxes) {
+
+    if (!box) {
+        continue;
+    }
+
+    const boxX =
+        Number(
+            box.x ??
+            box.left ??
+            0
+        );
+
+    const boxY =
+        Number(
+            box.y ??
+            box.top ??
+            0
+        );
+
+    const boxWidth =
+        Number(
+            box.width ??
+            0
+        );
+
+    const boxHeight =
+        Number(
+            box.height ??
+            0
+        );
+
     if (
-        !box ||
-        !Array.isArray(box.lines) ||
-        !box.lines.length
+        !Number.isFinite(boxX) ||
+        !Number.isFinite(boxY) ||
+        !Number.isFinite(boxWidth) ||
+        !Number.isFinite(boxHeight) ||
+        boxWidth <= 0 ||
+        boxHeight <= 0
     ) {
         continue;
     }
 
     blocks.push({
         type: "box",
-        top: Number(box.y || 0),
+
+        _isPdfBox: true,
+        _pdfPageNumber:
+            Number(page.pageNumber),
+
+        top: boxY,
+
         bottom:
-            Number(box.y || 0) +
-            Number(box.height || 0),
-        x: Number(box.x || 0),
-        width: Number(box.width || 0),
-        height: Number(box.height || 0),
-        lines: box.lines,
+            boxY +
+            boxHeight,
+
+        x: boxX,
+        width: boxWidth,
+        height: boxHeight,
+
+        lines:
+            Array.isArray(box.lines)
+                ? box.lines
+                : [],
+
         box
     });
 }
@@ -16463,11 +17244,100 @@ function getPdfSourceLineOrder(
 function getBlockSourceOrder(
     block
 ) {
-
     if (!block) {
         return Number.MAX_SAFE_INTEGER;
     }
 
+    /*
+     * --------------------------------------------------
+     * PDF RECTANGULAR BOX
+     * --------------------------------------------------
+     *
+     * A box belongs at its visual PDF position.
+     * It must NOT be sent to the end of the document
+     * simply because its extracted text lines are not
+     * the same object references as contentLines.
+     */
+
+    if (
+        block.type === "box" ||
+        block._isPdfBox
+    ) {
+        const top =
+            Number(
+                block.top
+            );
+
+        if (Number.isFinite(top)) {
+            /*
+             * Use a position between source lines.
+             *
+             * This keeps the box near its actual PDF
+             * location without disturbing ordinary
+             * paragraph/table source ordering.
+             */
+            let nearestIndex =
+                Number.MAX_SAFE_INTEGER;
+
+            for (
+                const [line, index]
+                of lineObjectOrder.entries()
+            ) {
+
+                const lineTop =
+                    Number(
+                        line?.top ??
+                        line?.y ??
+                        Infinity
+                    );
+
+                if (
+                    Number.isFinite(lineTop) &&
+                    lineTop >= top
+                ) {
+                    nearestIndex =
+                        index - 0.25;
+
+                    break;
+                }
+            }
+
+            return nearestIndex;
+        }
+
+        return Number.MAX_SAFE_INTEGER;
+    }
+
+    console.log(
+    "=== PDF BOX DETECTION ===",
+    {
+        page:
+            page.pageNumber,
+
+        count:
+            boxes.length,
+
+        boxes:
+            boxes.map(
+                box => ({
+                    x: box.x,
+                    y: box.y,
+                    width: box.width,
+                    height: box.height,
+
+                    lines:
+                        Array.isArray(
+                            box.lines
+                        )
+                            ? box.lines.length
+                            : 0
+                })
+            )
+    }
+);
+    /*
+     * existing table handling below this point
+     */
 
     /*
      * ------------------------------------------
@@ -16776,6 +17646,36 @@ console.log(
 
    let previousBlock = null;
 
+console.log("=== PDF PAGE FIRST BLOCK ===", {
+    page: page.pageNumber,
+
+    first: blocks[0]
+        ? {
+            type: blocks[0].type,
+            top: blocks[0].top,
+            bottom: blocks[0].bottom,
+            height: blocks[0].height,
+            page: blocks[0]._pdfPageNumber,
+            text: Array.isArray(blocks[0].lines)
+                ? blocks[0].lines
+                    .map(line => getPdfLineText(line))
+                    .join(" | ")
+                : ""
+        }
+        : null,
+
+    second: blocks[1]
+        ? {
+            type: blocks[1].type,
+            top: blocks[1].top,
+            bottom: blocks[1].bottom,
+            height: blocks[1].height,
+            page: blocks[1]._pdfPageNumber
+        }
+        : null
+});
+
+
 for (const block of blocks) {
 
     console.log(  "PDF TABLE BLOCK DEBUG", {
@@ -16865,6 +17765,38 @@ for (const block of blocks) {
         effectiveType: effectiveBlockType
     });
 
+    console.log(
+    "=== FINAL BOX BLOCKS ===",
+    blocks
+        .filter(
+            block =>
+                block.type === "box"
+        )
+        .map(
+            block => ({
+                page:
+                    block._pdfPageNumber,
+
+                top:
+                    block.top,
+
+                bottom:
+                    block.bottom,
+
+                x:
+                    block.x,
+
+                width:
+                    block.width,
+
+                height:
+                    block.height,
+
+                lines:
+                    block.lines?.length
+            })
+        )
+);
 
     switch (effectiveBlockType) {
 
@@ -16919,14 +17851,35 @@ for (const block of blocks) {
          * MAIN HEADING
          */
         case "heading":
+{
+        console.log(
+    "PDF HEADING RENDER CHECK",
+    {
+        text:
+            block.lines
+                ?.map(line =>
+                    getPdfLineText(line)
+                )
+                .join(" | "),
 
+        sectionBar:
+            block.sectionBar
+                ? {
+                    x: block.sectionBar.x,
+                    y: block.sectionBar.y,
+                    width: block.sectionBar.width,
+                    height: block.sectionBar.height
+                }
+                : null
+    }
+);
             element =
                 createWordHeadingFromPdfBlock(
                     block,
                     previousBlock,
                     page.width,
                     docxLib
-                );
+                );}
 
             break;
 
@@ -16956,7 +17909,7 @@ for (const block of blocks) {
         case "paragraph":
 
             element =
-                createWordParagraphFromPdfBlock(
+                createWordParagraphFromPdfBlock(    
                     block,
                     previousBlock,
                     page.width,
@@ -18301,75 +19254,171 @@ function createWordParagraphFromPdfBlock(
      * Vertical spacing from previous PDF block.
      */
 
+// let before = 0;
+
+// if (
+//     previousBlock &&
+//     previousBlock.lines?.length &&
+//     firstLine
+// ) {
+
+//     const previousLastLine =
+//         previousBlock.lines[
+//             previousBlock.lines.length - 1
+//         ];
+
+//     const samePage =
+//         previousLastLine?.pageNumber ===
+//         firstLine?.pageNumber;
+
+//     if (samePage) {
+
+//         const gap =
+//             Number(firstLine.top || 0) -
+//             Number(previousLastLine.bottom || 0);
+
+//         if (gap > 0) {
+
+//             before =
+//                 Math.min(
+//                     Math.round(gap * 20),
+//                     80
+//                 );
+//         }
+//     }
+// }
+
 let before = 0;
 
+/*
+ * NEVER inherit vertical spacing across PDF pages.
+ *
+ * Each PDF page becomes its own Word section, so the
+ * first block of a page must start at the top of that
+ * section.
+ */
+const currentPageNumber =
+    Number(
+        firstLine?.pageNumber ??
+        block?._pdfPageNumber ??
+        0
+    );
+
+const previousPageNumber =
+    Number(
+        previousBlock?.lines?.[
+            previousBlock.lines.length - 1
+        ]?.pageNumber ??
+        previousBlock?._pdfPageNumber ??
+        0
+    );
+
+const samePdfPage =
+    currentPageNumber > 0 &&
+    previousPageNumber > 0 &&
+    currentPageNumber === previousPageNumber;
+
 if (
-    previousBlock &&
-    previousBlock.lines?.length &&
+    samePdfPage &&
+    previousBlock?.lines?.length &&
     firstLine
 ) {
-
     const previousLastLine =
         previousBlock.lines[
             previousBlock.lines.length - 1
         ];
 
-    const samePage =
-        previousLastLine?.pageNumber ===
-        firstLine?.pageNumber;
+    const gap =
+        Number(firstLine.top || 0) -
+        Number(previousLastLine.bottom || 0);
 
-    if (samePage) {
-
-        const gap =
-            Number(firstLine.top || 0) -
-            Number(previousLastLine.bottom || 0);
-
-        if (gap > 0) {
-
-            before =
-                Math.min(
-                    Math.round(gap * 20),
-                    80
-                );
-        }
+    if (gap > 0) {
+        before =
+            Math.min(
+                Math.round(gap * 20),
+                40
+            );
     }
 }
 
+if (
+    Number(block?._pdfPageNumber || 0) > 0 &&
+    Number(previousBlock?._pdfPageNumber || 0) !==
+        Number(block?._pdfPageNumber || 0)
+) {
+    before = 0;
+}
     /*
      * Normal PDF line height.
      *
      * 10pt Times New Roman in this PDF is
      * approximately 11-12pt high.
      */
- const lineHeight =
-    Math.max(
-        220,
-        Math.round(
-            Math.max(
-                10,
-                firstLine.height
-            ) * 20
-        )
+//  const lineHeight =
+//     Math.max(
+//         220,
+//         Math.round(
+//             Math.max(
+//                 10,
+//                 firstLine.height
+//             ) * 20
+//         )
+//     );
+
+const pdfLineHeight =
+    Number(
+        firstLine.height ||
+        firstLine.fontSize ||
+        10
     );
 
-    const options = {
+const lineHeight =
+    Math.max(
+        180,
+        Math.round(
+            pdfLineHeight * 20
+        )
+    );
+  const previousType =
+    previousBlock?.type || null;
 
-        spacing: {
+const currentType =
+    block.type || null;
 
-            before,
+/*
+ * Small separation between logical PDF sections.
+ *
+ * This does NOT increase line height.
+ * It only separates paragraphs/sections.
+ */
+// if (
+//     previousBlock &&
+//     previousType !== currentType
+// ) {
+//     before =
+//         Math.max(
+//             before,
+//             80
+//         );
+// }
 
-            after: 0,
+if (
+    previousBlock &&
+    samePdfPage &&
+    previousType !== currentType
+) {
+    before = Math.max(before, 80);
+}
 
-            line:
-                lineHeight,
-
-            lineRule:
-                "auto"
-        },
-
-        children:
-            runs
-    };
+const options = {
+    spacing: {
+        before,
+        after: 0,
+        line: lineHeight,
+        lineRule: "auto"
+    },
+    children: runs
+};
 
     /*
      * -------------------------------
@@ -18424,83 +19473,83 @@ if (
      * SECTION HEADING
      * -------------------------------
      */
-    if (
-        block.type === "heading" &&
-        block.sectionBar
-    ) {
+    // if (
+    //     block.type === "heading" &&
+    //     block.sectionBar
+    // ) {
 
-        const bar =
-            block.sectionBar;
+    //     const bar =
+    //         block.sectionBar;
 
-        /*
-         * The original PDF rectangle is:
-         *
-         * x = ~54.6
-         * width = ~502.8
-         *
-         * With a 612pt page this gives matching
-         * left and right indents.
-         */
-        options.indent = {
+    //     /*
+    //      * The original PDF rectangle is:
+    //      *
+    //      * x = ~54.6
+    //      * width = ~502.8
+    //      *
+    //      * With a 612pt page this gives matching
+    //      * left and right indents.
+    //      */
+    //     options.indent = {
 
-            left:
-                Math.round(
-                    bar.x * 20
-                ),
+    //         left:
+    //             Math.round(
+    //                 bar.x * 20
+    //             ),
 
-            right:
-                Math.round(
-                    (
-                        pageWidth -
-                        (
-                            bar.x +
-                            bar.width
-                        )
-                    ) * 20
-                )
-        };
+    //         right:
+    //             Math.round(
+    //                 (
+    //                     pageWidth -
+    //                     (
+    //                         bar.x +
+    //                         bar.width
+    //                     )
+    //                 ) * 20
+    //             )
+    //     };
 
-        /*
-         * This is the actual gray rectangle.
-         *
-         * It is paragraph shading, not a textbox,
-         * so the heading remains ordinary editable
-         * Word text.
-         */
-        options.shading = {
-            fill:
-                "F2F2F2"
-        };
+    //     /*
+    //      * This is the actual gray rectangle.
+    //      *
+    //      * It is paragraph shading, not a textbox,
+    //      * so the heading remains ordinary editable
+    //      * Word text.
+    //      */
+    //     options.shading = {
+    //         fill:
+    //             "F2F2F2"
+    //     };
 
-        /*
-         * Match the source rectangle height.
-         */
-        options.spacing.line =
-            Math.max(
-                220,
-                Math.round(
-                    bar.height * 20
-                )
-            );
+    //     /*
+    //      * Match the source rectangle height.
+    //      */
+    //     options.spacing.line =
+    //         Math.max(
+    //             220,
+    //             Math.round(
+    //                 bar.height * 20
+    //             )
+    //         );
 
-        // options.spacing.before =
-        //     previousBlock
-        //         ? Math.max(
-        //             0,
-        //             Math.round(
-        //                 (
-        //                     bar.y -
-        //                     previousBlock.lines[
-        //                         previousBlock.lines.length - 1
-        //                     ].bottom
-        //                 ) * 20
-        //             )
-        //         )
-        //         : 0;
+    //     // options.spacing.before =
+    //     //     previousBlock
+    //     //         ? Math.max(
+    //     //             0,
+    //     //             Math.round(
+    //     //                 (
+    //     //                     bar.y -
+    //     //                     previousBlock.lines[
+    //     //                         previousBlock.lines.length - 1
+    //     //                     ].bottom
+    //     //                 ) * 20
+    //     //             )
+    //     //         )
+    //     //         : 0;
 
-        options.spacing.before = 0;
-        options.spacing.after = 0;
-    }
+    //     options.spacing.before = 0;
+    //     options.spacing.after = 0;
+    // }
 
     /*
      * Normal alignment.
@@ -18541,6 +19590,535 @@ if (
     );
 }
 
+// function createWordHeadingFromPdfBlock(
+//     block,
+//     previousBlock,
+//     pageWidth,
+//     docxLib
+// ) {
+//     const Paragraph =
+//         resolveDocxConstructor(
+//             docxLib,
+//             "Paragraph"
+//         );
+
+//     const lines =
+//         Array.isArray(block?.lines)
+//             ? block.lines
+//             : [];
+
+//     const children = [];
+
+//     for (const line of lines) {
+
+//         const fragments =
+//             getPdfLineFragments(line);
+
+//         if (!fragments.length) {
+//             continue;
+//         }
+
+//         for (const fragment of fragments) {
+
+//             if (!fragment) {
+//                 continue;
+//             }
+
+//     //       const text =
+//     // typeof fragment.text === "string"
+//     //     ? fragment.text
+//     //     : typeof fragment.str === "string"
+//     //         ? fragment.str
+//     //         : "";
+
+//             const text =
+//             getPdfFragmentText(
+//                 fragment
+//             );
+//             if (!text) {
+//                 continue;
+//             }
+
+//             /*
+//              * IMPORTANT:
+//              * Every fragment in a heading/subheading
+//              * is forced to bold.
+//              */
+//             //       const headingItem = {
+//             //     ...fragment,
+//             //     bold:
+//             //         Boolean(fragment.bold) ||
+//             //         Boolean(fragment.fontProfile?.bold),
+
+//             //     italic:
+//             //         Boolean(fragment.italic) ||
+//             //         Boolean(fragment.italics) ||
+//             //         Boolean(fragment.fontProfile?.italic),
+
+//             //     underline:
+//             //         Boolean(fragment.underline) ||
+//             //         Boolean(fragment.underlined) ||
+//             //         Boolean(fragment.fontProfile?.underline) ||
+//             //         Boolean(fragment.fontProfile?.underlined)
+//             // };
+
+//             const headingItem = {
+//             ...fragment
+//         };
+//                     let run;
+
+//             if (fragment.link) {
+
+//                 run =
+//                     createPdfHyperlinkRun(
+//                         headingItem,
+//                         text,
+//                         docxLib
+//                     );
+
+//             } else {
+
+//                 run =
+//                     createPdfTextRun(
+//                         headingItem,
+//                         text,
+//                         docxLib
+//                     );
+//             }
+
+//             if (run) {
+//                 children.push(run);
+//             }
+//         }
+//     }
+
+//     if (!children.length) {
+//         return null;
+//     }
+
+// const firstLine =
+//     lines[0] || {};
+
+// const bar =
+//     block.sectionBar || null;
+
+// const headingLeft =
+//     bar
+//         ? Math.round(
+//             Number(bar.x || 0) * 20
+//         )
+//         : Math.round(
+//             Number(firstLine.x || 0) * 20
+//         );
+
+// const headingRight =
+//     bar
+//         ? Math.round(
+//             (
+//                 Number(pageWidth || 0) -
+//                 (
+//                     Number(bar.x || 0) +
+//                     Number(bar.width || 0)
+//                 )
+//             ) * 20
+//         )
+//         : Math.round(
+//             (
+//                 Number(pageWidth || 0) -
+//                 (
+//                     Number(firstLine.x || 0) +
+//                     Number(firstLine.width || 0)
+//                 )
+//             ) * 20
+//         );
+
+// return new Paragraph({
+
+//     children,
+
+//     /*
+//      * Gray rectangular section bar.
+//      *
+//      * Apply this to every heading/subheading,
+//      * not only headings for which a vector
+//      * rectangle was detected.
+//      */
+//     shading: {
+//         type: "clear",
+//         fill: "D9D9D9"
+//     },
+
+//     indent: {
+//         left:
+//             Math.max(
+//                 0,
+//                 headingLeft
+//             ),
+//         right:
+//             Math.max(
+//                 0,
+//                 headingRight
+//             )
+//     },
+
+//     /*
+//      * PDF 2 also has a visible line below
+//      * every heading.
+//      */
+//     border: {
+//         bottom: {
+//             style: "single",
+//             size: 6,
+//             color: "4472C4"
+//         }
+//     },
+
+//     spacing: {
+//         before: 80,
+//         after: 80,
+//         line: 240,
+//         lineRule: "auto"
+//     },
+
+//     keepNext: true
+// });
+// }
+
+// function createWordHeadingFromPdfBlock(
+//     block,
+//     previousBlock,
+//     pageWidth,
+//     docxLib
+// ) {
+//     const Paragraph =
+//         resolveDocxConstructor(
+//             docxLib,
+//             "Paragraph"
+//         );
+
+//     const lines =
+//         Array.isArray(block?.lines)
+//             ? block.lines
+//             : [];
+
+//     const children = [];
+
+//     for (const line of lines) {
+
+//         const fragments =
+//             getPdfLineFragments(line);
+
+//         for (const fragment of fragments) {
+
+//             const text =
+//                 typeof fragment?.text === "string"
+//                     ? fragment.text
+//                     : typeof fragment?.str === "string"
+//                         ? fragment.str
+//                         : "";
+
+//             if (!text) {
+//                 continue;
+//             }
+
+//             const headingItem = {
+//                 ...fragment,
+//                 bold: true
+//             };
+
+//             const run =
+//                 fragment.link
+//                     ? createPdfHyperlinkRun(
+//                         headingItem,
+//                         text,
+//                         docxLib
+//                     )
+//                     : createPdfTextRun(
+//                         headingItem,
+//                         text,
+//                         docxLib
+//                     );
+
+//             if (run) {
+//                 children.push(run);
+//             }
+//         }
+//     }
+
+// //     if (!children.length) {
+// //         return null;
+// //     }
+
+// //   return new Paragraph({
+// //     children,
+
+// //     shading:
+// //         block.sectionBar
+// //             ? {
+// //                 type: "clear",
+// //                 fill: "D9D9D9"
+// //             }
+// //             : undefined,
+
+// //     border:
+// //         block.sectionBar
+// //             ? {
+// //                 top: {
+// //                     style: "single",
+// //                     size: 2,
+// //                     color: "D9D9D9"
+// //                 },
+// //                 bottom: {
+// //                     style: "single",
+// //                     size: 2,
+// //                     color: "D9D9D9"
+// //                 },
+// //                 left: {
+// //                     style: "single",
+// //                     size: 2,
+// //                     color: "D9D9D9"
+// //                 },
+// //                 right: {
+// //                     style: "single",
+// //                     size: 2,
+// //                     color: "D9D9D9"
+// //                 }
+// //             }
+// //             : undefined,
+
+// //     spacing: {
+// //         before: 0,
+// //         after: 0,
+// //         line: 240,
+// //         lineRule: "auto"
+// //     },
+
+// //     indent: {
+// //         left: 0,
+// //         right: 0
+// //     },
+
+// //     keepNext: true,
+// //     keepLines: true
+// // });
+
+// if (!children.length) {
+//     return null;
+// }
+
+// /*
+//  * Resolve visual metadata from the block and its lines
+//  * BEFORE creating shading or borders.
+//  */
+// const detectedSectionBar =
+//     block?.sectionBar ||
+//     lines
+//         .map(line => line?.sectionBar)
+//         .find(Boolean) ||
+//     null;
+
+// const hasSectionBar = Boolean(detectedSectionBar);
+
+// // const detectedHeadingRule =
+// //     block?.headingRule ||
+// //     lines
+// //         .map(line => line?.headingRule)
+// //         .find(Boolean) ||
+// //     null;
+
+// // console.log("WORD BLOCK SHAPE", {
+// //     keys: Object.keys(block || {}),
+// //     headingRule: block?.headingRule,
+// //     linesIsArray: Array.isArray(block?.lines),
+// //     lineCount: block?.lines?.length,
+// //     firstLineKeys: Object.keys(block?.lines?.[0] || {}),
+// //     firstLineRule: block?.lines?.[0]?.headingRule
+// // });
+
+// console.log("WORD BLOCK DETAIL", JSON.stringify({
+//     blockKeys: Object.keys(block || {}),
+//     blockHeadingRule: block?.headingRule,
+//     lines: (block?.lines || []).map(line => ({
+//         keys: Object.keys(line || {}),
+//         text: line?.text,
+//         headingRule: line?.headingRule,
+//         top: line?.top,
+//         y: line?.y,
+//         height: line?.height
+//     }))
+// }, null, 2));
+
+// const detectedHeadingRule =
+//     block?.headingRule ||
+//     (Array.isArray(block?.lines)
+//         ? block.lines.find(line => line?.headingRule)?.headingRule
+//         : null);
+
+// console.log("WORD HEADING RULE RESULT", detectedHeadingRule);
+
+// //     if (!hasSectionBar && detectedHeadingRule) {
+// //     headingBorder = {
+// //         bottom: {
+// //             style: "single",
+// //             size: Number(detectedHeadingRule.size) || 1,
+// //             color: String(
+// //                 detectedHeadingRule.color || "0070C0"
+// //             ).replace(/^#/, "").toUpperCase()
+// //         }
+// //     };
+// // }
+// console.log("WORD HEADING RULE", {
+//     text: block.text,
+//     detectedHeadingRule
+// });
+// /*
+//  * A gray section bar takes precedence.
+//  * Do not add a separate underline/rule to it.
+//  */
+// const headingShading = hasSectionBar
+//     ? {
+//         type: "clear",
+//         fill: "D9D9D9"
+//     }
+//     : undefined;
+
+// /*
+//  * Only headings without section-bar shading
+//  * can receive a separate bottom rule.
+//  *
+//  * Expected headingRule shape, if available:
+//  * { color: "0070C0", size: 1 }
+//  *
+//  * Use the actual property names from your detector.
+//  */
+// // let headingBorder;
+
+// // if (hasSectionBar) {
+// //     // Gray section bar: no separate blue underline.
+// //     headingBorder = undefined;
+// // } else if (detectedHeadingRule) {
+// //     headingBorder = {
+// //         bottom: {
+// //             style: "single",
+// //             size: Number(detectedHeadingRule.size) || 1,
+// //             color: String(
+// //                 detectedHeadingRule.color || "0070C0"
+// //             ).replace(/^#/, "").toUpperCase()
+// //         }
+// //     };
+// // }
+
+// // else if (!hasSectionBar && detectedHeadingRule) {
+// //     headingBorder = {
+// //         bottom: {
+// //             style: "single",
+// //             size: Number(detectedHeadingRule.size) || 1,
+// //             color: String(detectedHeadingRule.color || "0070C0")
+// //                 .replace(/^#/, "")
+// //                 .toUpperCase()
+// //         }
+// //     };
+// // }
+
+// // let headingBorder;
+
+// // console.log("HEADING RULE DEBUG", {
+// //     text: lines.map(line => getPdfLineText(line)).join(" "),
+// //     hasSectionBar,
+// //     detectedHeadingRule
+// // });
+
+// // const headingText = lines
+// //     .map(line => getPdfLineText(line) || "")
+// //     .join(" ")
+// //     .trim();
+
+// // const isMainHeading = /^PRIYANKA NIGAM$/i.test(headingText);
+
+// // if (hasSectionBar) {
+// //     // Gray section bars must not get a separate blue underline.
+// //     headingBorder = undefined;
+// // } else if (detectedHeadingRule) {
+// //     headingBorder = {
+// //         bottom: {
+// //             style: "single",
+// //             size: Number(detectedHeadingRule.size) || 1,
+// //             color: String(detectedHeadingRule.color || "0070C0")
+// //                 .replace(/^#/, "")
+// //                 .toUpperCase()
+// //         }
+// //     };
+// // } else if (isMainHeading) {
+// //     // Fallback for CV_priya.pdf when no PDF rule was detected.
+// //     headingBorder = {
+// //         bottom: {
+// //             style: "single",
+// //             size: 2,
+// //             color: "0070C0"
+// //         }
+// //     };
+// // }
+
+
+// // console.log("HEADING VISUAL MODEL", {
+// //     text: lines
+// //         .map(line => getPdfLineText(line))
+// //         .join(" | "),
+// //     hasSectionBar,
+// //     detectedHeadingRule
+// // });
+
+// // console.log("HEADING BORDER FINAL", {
+// //     text: lines.map(line => getPdfLineText(line) || "").join(" ").trim(),
+// //     headingBorder,
+// //     hasSectionBar,
+// //     childrenCount: children.length
+// // });
+
+// // console.log("HEADING STYLE OUTPUT", {
+// //     text: lines.map(getPdfLineText).join(" "),
+// //     hasSectionBar,
+// //     detectedHeadingRule,
+// //     headingShading,
+// //     headingBorder
+// // });
+
+// const headingBorder = detectedHeadingRule
+//     ? {
+//         bottom: {
+//             style: "single",
+//             size: Math.max(1, Number(detectedHeadingRule.size) || 1),
+//             color: String(detectedHeadingRule.color || "0070C0")
+//                 .replace(/^#/, "")
+//                 .toUpperCase()
+//         }
+//     }
+//     : undefined;
+
+// return new Paragraph({
+//     children,
+
+//     shading: headingShading,
+//     border: headingBorder,
+
+//     spacing: {
+//         before: 0,
+//         after: 0,
+//         line: 240,
+//         lineRule: "auto"
+//     },
+
+//     indent: {
+//         left: 0,
+//         right: 0
+//     },
+
+//     keepNext: true,
+//     keepLines: true
+// });
+// }
+
+
 function createWordHeadingFromPdfBlock(
     block,
     previousBlock,
@@ -18561,81 +20139,36 @@ function createWordHeadingFromPdfBlock(
     const children = [];
 
     for (const line of lines) {
-
-        const fragments =
-            getPdfLineFragments(line);
-
-        if (!fragments.length) {
-            continue;
-        }
+        const fragments = getPdfLineFragments(line);
 
         for (const fragment of fragments) {
-
-            if (!fragment) {
-                continue;
-            }
-
-    //       const text =
-    // typeof fragment.text === "string"
-    //     ? fragment.text
-    //     : typeof fragment.str === "string"
-    //         ? fragment.str
-    //         : "";
-
             const text =
-            getPdfFragmentText(
-                fragment
-            );
+                typeof fragment?.text === "string"
+                    ? fragment.text
+                    : typeof fragment?.str === "string"
+                        ? fragment.str
+                        : "";
+
             if (!text) {
                 continue;
             }
 
-            /*
-             * IMPORTANT:
-             * Every fragment in a heading/subheading
-             * is forced to bold.
-             */
-            //       const headingItem = {
-            //     ...fragment,
-            //     bold:
-            //         Boolean(fragment.bold) ||
-            //         Boolean(fragment.fontProfile?.bold),
-
-            //     italic:
-            //         Boolean(fragment.italic) ||
-            //         Boolean(fragment.italics) ||
-            //         Boolean(fragment.fontProfile?.italic),
-
-            //     underline:
-            //         Boolean(fragment.underline) ||
-            //         Boolean(fragment.underlined) ||
-            //         Boolean(fragment.fontProfile?.underline) ||
-            //         Boolean(fragment.fontProfile?.underlined)
-            // };
-
             const headingItem = {
-            ...fragment
-        };
-                    let run;
+                ...fragment,
+                bold: true
+            };
 
-            if (fragment.link) {
-
-                run =
-                    createPdfHyperlinkRun(
-                        headingItem,
-                        text,
-                        docxLib
-                    );
-
-            } else {
-
-                run =
-                    createPdfTextRun(
-                        headingItem,
-                        text,
-                        docxLib
-                    );
-            }
+            const run = fragment.link
+                ? createPdfHyperlinkRun(
+                    headingItem,
+                    text,
+                    docxLib
+                )
+                : createPdfTextRun(
+                    headingItem,
+                    text,
+                    docxLib
+                );
 
             if (run) {
                 children.push(run);
@@ -18647,21 +20180,62 @@ function createWordHeadingFromPdfBlock(
         return null;
     }
 
-    return new Paragraph({
+    // Resolve section-bar metadata from the block or its lines.
+    const detectedSectionBar =
+        block?.sectionBar ||
+        lines
+            .map(line => line?.sectionBar)
+            .find(Boolean) ||
+        null;
 
+    const hasSectionBar = Boolean(detectedSectionBar);
+
+    // Resolve the rule from the block or a line within it.
+    const detectedHeadingRule =
+        block?.headingRule ||
+        lines
+            .map(line => line?.headingRule)
+            .find(Boolean) ||
+        null;
+
+    console.log("WORD HEADING METADATA", {
+        text: lines.map(line => line?.text || "").join(" "),
+        hasSectionBar,
+        detectedHeadingRule
+    });
+
+    // Gray section-bar shading takes precedence over a separate rule.
+    const headingShading = hasSectionBar
+        ? {
+            type: "clear",
+            fill: "D9D9D9"
+        }
+        : undefined;
+
+    // Do not draw the extra blue line under a gray section bar.
+    const headingBorder =
+        detectedHeadingRule && !hasSectionBar
+            ? {
+                bottom: {
+                    style: "single",
+                    size: Math.max(
+                        1,
+                        Number(detectedHeadingRule.size) || 1
+                    ),
+                    color: String(
+                        detectedHeadingRule.color || "0070C0"
+                    )
+                        .replace(/^#/, "")
+                        .toUpperCase()
+                }
+            }
+            : undefined;
+
+    return new Paragraph({
         children,
 
-        /*
-         * Gray PDF section bar becomes
-         * Word paragraph shading.
-         */
-        shading:
-            block.sectionBar
-                ? {
-                    type: "clear",
-                    fill: "D9D9D9"
-                }
-                : undefined,
+        shading: headingShading,
+        border: headingBorder,
 
         spacing: {
             before: 0,
@@ -18670,8 +20244,29 @@ function createWordHeadingFromPdfBlock(
             lineRule: "auto"
         },
 
-        keepNext: true
+        indent: {
+            left: 0,
+            right: 0
+        },
+
+        keepNext: true,
+        keepLines: true
     });
+}
+
+
+function createPdfBoxBorder(
+    BorderStyle,
+    size = 4,
+    color = "000000"
+) {
+    return {
+        style:
+            BorderStyle.SINGLE ||
+            "single",
+        size,
+        color
+    };
 }
 
 function normalizePdfShadingColor(value) {
@@ -18690,6 +20285,7 @@ function normalizePdfShadingColor(value) {
 
     return "D9D9D9";
 }
+
 
 // function buildBulletParagraphRuns(
 //     lines,
@@ -20110,190 +21706,409 @@ function detectPdfSectionBarsFromCanvas(
     pageWidth,
     pageHeight
 ) {
+    if (
+        !canvas ||
+        !canvas.width ||
+        !canvas.height
+    ) {
+        return [];
+    }
 
-    const context =
-        canvas.getContext(
-            "2d",
-            {
-                willReadFrequently:
-                    true
-            }
-        );
+    const ctx =
+        canvas.getContext("2d", {
+            willReadFrequently: true
+        });
 
-    if (!context) {
+    if (!ctx) {
         return [];
     }
 
     const image =
-        context.getImageData(
+        ctx.getImageData(
             0,
             0,
             canvas.width,
             canvas.height
         );
 
-    const data =
-        image.data;
+    const data = image.data;
 
-    const bars = [];
+    const scaleX =
+        canvas.width / pageWidth;
+
+    const scaleY =
+        canvas.height / pageHeight;
+
+    const result = [];
 
     /*
-     * Look for long horizontal regions whose
-     * pixels are nearly equal RGB values.
+     * Detect horizontal gray regions.
      *
-     * This detects the actual filled rectangle,
-     * not the heading text.
+     * We deliberately use a broad gray range rather
+     * than one exact RGB value because PDF rendering,
+     * antialiasing and browser color conversion can
+     * change the pixels slightly.
      */
+    const isGray =
+        (r, g, b, a) => {
+            if (a < 180) {
+                return false;
+            }
+
+            const max =
+                Math.max(r, g, b);
+
+            const min =
+                Math.min(r, g, b);
+
+            const spread =
+                max - min;
+
+            /*
+             * Gray means RGB channels are reasonably
+             * close to each other.
+             */
+            if (spread > 12) {
+                return false;
+            }
+
+            /*
+             * Ignore white/background.
+             */
+            if (r > 245) {
+                return false;
+            }
+
+            /*
+             * Ignore very dark text.
+             *
+             * Gray section bars normally sit in the
+             * middle-light range.
+             */
+            if (r < 120) {
+                return false;
+            }
+
+            return true;
+        };
+
+    /*
+     * Scan rows and measure the horizontal gray span.
+     */
+    const rowCandidates = [];
+
     for (
         let y = 0;
         y < canvas.height;
         y++
     ) {
-
-        let runStart = -1;
-        let longestStart = -1;
-        let longestEnd = -1;
+        let minX = canvas.width;
+        let maxX = -1;
+        let count = 0;
 
         for (
             let x = 0;
             x < canvas.width;
             x++
         ) {
+            const p =
+                (y * canvas.width + x) * 4;
 
-            const index =
-                (
-                    y *
-                    canvas.width +
-                    x
-                ) * 4;
-
-            const r =
-                data[index];
-
-            const g =
-                data[index + 1];
-
-            const b =
-                data[index + 2];
-
-            const average =
-                (
-                    r +
-                    g +
-                    b
-                ) / 3;
-
-            const isGrayFill =
-                Math.abs(r - g) <= 7 &&
-                Math.abs(g - b) <= 7 &&
-                average >= 185 &&
-                average <= 252;
+            const r = data[p];
+            const g = data[p + 1];
+            const b = data[p + 2];
+            const a = data[p + 3];
 
             if (
-                isGrayFill
+                isGray(
+                    r,
+                    g,
+                    b,
+                    a
+                )
             ) {
+                minX =
+                    Math.min(
+                        minX,
+                        x
+                    );
 
-                if (
-                    runStart < 0
-                ) {
-                    runStart = x;
-                }
+                maxX =
+                    Math.max(
+                        maxX,
+                        x
+                    );
 
-            } else {
-
-                if (
-                    runStart >= 0
-                ) {
-
-                    if (
-                        x -
-                        runStart >
-                        longestEnd -
-                        longestStart
-                    ) {
-
-                        longestStart =
-                            runStart;
-
-                        longestEnd =
-                            x;
-                    }
-                }
-
-                runStart = -1;
+                count++;
             }
         }
 
-        if (
-            runStart >= 0 &&
-            canvas.width -
-                runStart >
-                longestEnd -
-                longestStart
-        ) {
-
-            longestStart =
-                runStart;
-
-            longestEnd =
-                canvas.width;
-        }
+        const span =
+            maxX >= minX
+                ? maxX - minX + 1
+                : 0;
 
         /*
-         * The heading rectangle spans most of
-         * the usable page width.
+         * A section bar should cover a substantial
+         * horizontal portion of the page.
          */
         if (
-            longestStart >= 0 &&
-            (
-                longestEnd -
-                longestStart
-            ) >=
-                canvas.width * 0.60
+            count >= canvas.width * 0.20 &&
+            span >= canvas.width * 0.35
         ) {
-
-            bars.push({
-                x:
-                    longestStart /
-                    (
-                        canvas.width /
-                        pageWidth
-                    ),
-
-                y:
-                    y /
-                    (
-                        canvas.height /
-                        pageHeight
-                    ),
-
-                width:
-                    (
-                        longestEnd -
-                        longestStart
-                    ) /
-                    (
-                        canvas.width /
-                        pageWidth
-                    ),
-
-                height:
-                    1 /
-                    (
-                        canvas.height /
-                        pageHeight
-                    )
+            rowCandidates.push({
+                y,
+                minX,
+                maxX,
+                span
             });
         }
     }
 
+    if (!rowCandidates.length) {
+        return [];
+    }
+
     /*
-     * Combine adjacent raster rows into one
-     * actual rectangle.
+     * Merge neighbouring candidate rows.
      */
-    return mergeDetectedPdfGrayRows(
-        bars
+    const groups = [];
+
+    for (
+        const row of rowCandidates
+    ) {
+        const last =
+            groups[
+                groups.length - 1
+            ];
+
+        if (
+            last &&
+            row.y <= last.bottom + 2
+        ) {
+            last.bottom =
+                row.y;
+
+            last.minX =
+                Math.min(
+                    last.minX,
+                    row.minX
+                );
+
+            last.maxX =
+                Math.max(
+                    last.maxX,
+                    row.maxX
+                );
+
+            continue;
+        }
+
+        groups.push({
+            top: row.y,
+            bottom: row.y,
+            minX: row.minX,
+            maxX: row.maxX
+        });
+    }
+
+    /*
+     * Convert canvas coordinates back to PDF points.
+     */
+    for (
+        const group of groups
+    ) {
+        const x =
+            group.minX / scaleX;
+
+        const right =
+            (group.maxX + 1) / scaleX;
+
+        const top =
+            group.top / scaleY;
+
+        const bottom =
+            (group.bottom + 1) / scaleY;
+
+        const width =
+            right - x;
+
+        const height =
+            bottom - top;
+
+        /*
+         * Section headings normally have a shallow
+         * horizontal rectangle.
+         */
+        if (
+            width < pageWidth * 0.35 ||
+            height < 4 ||
+            height > 35
+        ) {
+            continue;
+        }
+
+        result.push({
+            x,
+            y: top,
+            width,
+            height,
+            right,
+            bottom,
+            source: "canvas-gray-bar"
+        });
+    }
+
+    return result;
+}
+
+function applyPdfTransform(
+    matrix,
+    x,
+    y
+) {
+    return {
+        x:
+            matrix[0] * x +
+            matrix[2] * y +
+            matrix[4],
+
+        y:
+            matrix[1] * x +
+            matrix[3] * y +
+            matrix[5]
+    };
+}
+
+
+function multiplyPdfTransforms(
+    a,
+    b
+) {
+    return [
+        a[0] * b[0] +
+            a[2] * b[1],
+
+        a[1] * b[0] +
+            a[3] * b[1],
+
+        a[0] * b[2] +
+            a[2] * b[3],
+
+        a[1] * b[2] +
+            a[3] * b[3],
+
+        a[0] * b[4] +
+            a[2] * b[5] +
+            a[4],
+
+        a[1] * b[4] +
+            a[3] * b[5] +
+            a[5]
+    ];
+}
+
+
+function isPdfGrayFill(
+    fill
+) {
+    if (!fill) {
+        return false;
+    }
+
+    const r =
+        Number(fill.r);
+
+    const g =
+        Number(fill.g);
+
+    const b =
+        Number(fill.b);
+
+    if (
+        ![
+            r,
+            g,
+            b
+        ].every(
+            Number.isFinite
+        )
+    ) {
+        return false;
+    }
+
+    /*
+     * Neutral colour:
+     * RGB channels are reasonably close.
+     */
+    const neutral =
+        Math.max(
+            r,
+            g,
+            b
+        ) -
+        Math.min(
+            r,
+            g,
+            b
+        );
+
+    if (neutral > 0.08) {
+        return false;
+    }
+
+    /*
+     * Reject white and almost-white backgrounds.
+     * Accept normal PDF gray fills.
+     */
+    const luminance =
+        (
+            r +
+            g +
+            b
+        ) / 3;
+
+    return (
+        luminance >= 0.45 &&
+        luminance <= 0.95
     );
+}
+
+
+function deduplicatePdfSectionBars(
+    bars
+) {
+    const result = [];
+
+    for (const bar of bars) {
+
+        const duplicate =
+            result.some(
+                existing =>
+                    Math.abs(
+                        existing.x -
+                        bar.x
+                    ) < 1 &&
+                    Math.abs(
+                        existing.y -
+                        bar.y
+                    ) < 1 &&
+                    Math.abs(
+                        existing.width -
+                        bar.width
+                    ) < 1 &&
+                    Math.abs(
+                        existing.height -
+                        bar.height
+                    ) < 1
+            );
+
+        if (!duplicate) {
+            result.push(bar);
+        }
+    }
+
+    return result;
 }
 
 function mergeDetectedPdfGrayRows(
@@ -20375,68 +22190,162 @@ function attachSectionLines(
     lines,
     bars
 ) {
+    const safeLines =
+        Array.isArray(lines)
+            ? lines
+            : [];
+
+    const safeBars =
+        Array.isArray(bars)
+            ? bars
+            : [];
 
     for (
-        const bar of bars
+        const bar of safeBars
     ) {
+        if (!bar) {
+            continue;
+        }
 
-        const centerY =
-            bar.y +
-            bar.height / 2;
+        const barTop =
+            Number(bar.y ?? 0);
 
-        let best =
-            null;
+        const barBottom =
+            Number(
+                bar.bottom ??
+                (
+                    barTop +
+                    Number(bar.height || 0)
+                )
+            );
 
-        let bestDistance =
-            Infinity;
+        const barLeft =
+            Number(bar.x ?? 0);
+
+        const barRight =
+            Number(
+                bar.right ??
+                (
+                    barLeft +
+                    Number(bar.width || 0)
+                )
+            );
+
+        let bestLine = null;
+        let bestScore = Infinity;
 
         for (
-            const line of lines
+            const line of safeLines
         ) {
+            if (!line) {
+                continue;
+            }
 
-            const lineCenter =
-                (
-                    line.top +
-                    line.bottom
-                ) / 2;
-
-            const distance =
-                Math.abs(
-                    lineCenter -
-                    centerY
+            const lineTop =
+                Number(
+                    line.top ??
+                    line.y ??
+                    0
                 );
 
-            const horizontallyInside =
-                line.x <
-                    bar.x +
-                    bar.width &&
-                line.right >
-                    bar.x;
+            const lineHeight =
+                Number(
+                    line.height ??
+                    line.fontSize ??
+                    10
+                );
+
+            const lineBottom =
+                lineTop +
+                lineHeight;
+
+            const lineLeft =
+                Number(
+                    line.x ??
+                    line.left ??
+                    0
+                );
+
+            const lineRight =
+                lineLeft +
+                Number(
+                    line.width || 0
+                );
+
+            /*
+             * Heading text should sit inside or very
+             * close to the gray bar.
+             */
+            const verticalOverlap =
+                Math.min(
+                    barBottom,
+                    lineBottom
+                ) -
+                Math.max(
+                    barTop,
+                    lineTop
+                );
 
             if (
-                horizontallyInside &&
-                distance < bestDistance &&
-                distance < 8
+                verticalOverlap < 0
             ) {
+                continue;
+            }
 
-                best =
-                    line;
+            const horizontalOverlap =
+                Math.min(
+                    barRight,
+                    lineRight
+                ) -
+                Math.max(
+                    barLeft,
+                    lineLeft
+                );
 
-                bestDistance =
-                    distance;
+            if (
+                horizontalOverlap < 0
+            ) {
+                continue;
+            }
+
+            const verticalDistance =
+                Math.abs(
+                    (
+                        barTop +
+                        barBottom
+                    ) / 2 -
+                    (
+                        lineTop +
+                        lineBottom
+                    ) / 2
+                );
+
+            const score =
+                verticalDistance -
+                (
+                    horizontalOverlap *
+                    0.05
+                );
+
+            if (
+                score < bestScore
+            ) {
+                bestScore = score;
+                bestLine = line;
             }
         }
 
-        bar.line =
-            best;
+        if (bestLine) {
+            bar.line =
+                bestLine;
+
+            bestLine.sectionBar =
+                bar;
+        }
     }
 
-    return bars.filter(
-        bar =>
-            Boolean(
-                bar.line
-            )
-    );
+
+    return safeBars;
 }
 
 function detectTopRightContactBox(
@@ -21046,25 +22955,6 @@ function buildPdfHeaderModel(
     lines
 ) {
 
-    // const contactBox =
-    //     detectTopRightContactBox(
-    //         page.canvas,
-    //         lines,
-    //         page.width,
-    //         page.height
-    //     );
-
-    // if (
-    //     !contactBox
-    // ) {
-    //     return null;
-    // }
-
-    // const excluded =
-    //     new Set(
-    //         contactBox.lines
-    //     );
-
     /*
      * Find the first meaningful line on the
      * same horizontal level, to the left of
@@ -21072,27 +22962,7 @@ function buildPdfHeaderModel(
      *
      * No name/content is hardcoded.
      */
-    // const nameLine =
-    //     lines
-    //         .filter(
-    //             line =>
-    //                 isMeaningfulPdfLine(
-    //                     line
-    //                 ) &&
-    //                 !excluded.has(
-    //                     line
-    //                 ) &&
-    //                 line.x <
-    //                     contactBox.x &&
-    //                 Math.abs(
-    //                     line.top -
-    //                     contactBox.y
-    //                 ) <
-    //                     Math.max(
-    //                         20,
-    //                         contactBox.height
-    //                     )
-    //         )
+  
      const nameLine =
         lines
             .filter(
@@ -21133,6 +23003,9 @@ async function buildEditablePdfPageModel(
     pageNumber
 ) {
 
+      console.log(
+        "🚨🚨🚨 NEW buildEditablePdfPageModel IS RUNNING 🚨🚨🚨"
+    );
     /*
      * --------------------------------------------------
      * 1. PDF PAGE VIEWPORT
@@ -21142,6 +23015,15 @@ async function buildEditablePdfPageModel(
         page.getViewport({
             scale: 1
         });
+
+
+
+console.log("PDF VIEWPORT CHECK", {
+    width:view.width,
+    height:view.height,
+    convertRect: typeof view.convertToViewportRectangle,
+    convertPoint: typeof view.convertToViewportPoint
+});
 
     const width =
         Number(view.width) || 612;
@@ -21264,19 +23146,12 @@ item.italic =
      * 5. GROUP ITEMS INTO PDF LINES
      * --------------------------------------------------
      */
-    const lines =
+   let lines =
         groupEditablePdfLines(
             uniqueItems
         );
 
-
-        for (const line of lines) {
-    if (line) {
-        line.pageNumber =
-            pageNumber;
-    }
-}
-        assignPdfLineIds(lines);
+          assignPdfLineIds(lines);
 
 let structures =
     await detectPdfStructures(
@@ -21284,10 +23159,76 @@ let structures =
         page
     );
 
-    const tableLineIds =
-    collectPdfTableLineIds(
-        structures.tables
+
+const normalizeLineText = line =>
+    String(getPdfLineText(line) ?? "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+const educationHeaderIndex = lines.findIndex(line => {
+    const text = normalizeLineText(line);
+
+    return /Degree\s*\/\s*Course/i.test(text) &&
+           /University\s*\/\s*Board/i.test(text) &&
+           /Percentage\s*\/\s*CGPA/i.test(text);
+});
+
+// Declare this OUTSIDE the if block so later code can access it.
+const suppressedLineIds = new Set();
+
+if (educationHeaderIndex !== -1) {
+    const headingIndexes = [];
+
+    for (let i = 0; i < educationHeaderIndex; i++) {
+        if (/^EDUCATION$/i.test(normalizeLineText(lines[i]))) {
+            headingIndexes.push(i);
+        }
+    }
+
+    // Keep the closest EDUCATION heading before the table.
+    const keepIndex = headingIndexes.length
+        ? headingIndexes[headingIndexes.length - 1]
+        : -1;
+
+    const additionalInfoIndex = lines.findIndex(
+        (line, i) =>
+            i > educationHeaderIndex &&
+            /^ADDITIONAL PERSONAL INFO$/i.test(
+                normalizeLineText(line)
+            )
     );
+
+    for (let i = 0; i < lines.length; i++) {
+        if (
+            /^EDUCATION$/i.test(normalizeLineText(lines[i])) &&
+            i !== keepIndex &&
+            (
+                additionalInfoIndex === -1 ||
+                i < additionalInfoIndex
+            )
+        ) {
+            suppressedLineIds.add(lines[i].id);
+        }
+    }
+}
+
+const tableLineIds =
+    collectPdfTableLineIds(structures.tables);
+
+for (const line of lines) {
+    if (
+        tableLineIds.has(line.id) ||
+        suppressedLineIds.has(line.id)
+    ) {
+        continue;
+    }
+
+    if (line) {
+        line.pageNumber = pageNumber;
+    }
+}
+
+    
 
 console.log(
     "TABLE RESULT",
@@ -21352,11 +23293,269 @@ console.log(
      * remain based on the original page dimensions.
      * --------------------------------------------------
      */
-    const canvas =
-        await renderPdfPageForLayout(
-            page,
-            2
+  const canvas =
+    await renderPdfPageForLayout(
+        page,
+        2
+    );
+
+console.log(
+    "🔥🔥🔥 ABOUT TO CALL SECTION BAR DETECTOR"
+);
+
+const rawCanvasDetectedBars =
+    detectPdfSectionBarsFromCanvas(
+        canvas,
+        width,
+        height
+    );
+
+const canvasDetectedBars =
+    Array.isArray(
+        rawCanvasDetectedBars
+    )
+        ? rawCanvasDetectedBars
+        : [];
+
+console.log(
+    "🔥🔥🔥 CANVAS SECTION BARS",
+    {
+        page: pageNumber,
+        count:
+            canvasDetectedBars.length,
+        bars:
+            canvasDetectedBars
+    }
+);
+
+
+/*
+ * PDF drawing-operation detection.
+ *
+ * This captures actual PDF vector rectangles /
+ * paths instead of depending only on the canvas.
+ */
+let operatorList = null;
+
+try {
+    operatorList =
+        await page.getOperatorList({
+            intent: "display"
+        });
+} catch (error) {
+    console.warn(
+        "PDF WORD: unable to read operator list for graphics.",
+        error
+    );
+}
+
+
+
+const headingRulesRaw = detectPdfHeadingRules(
+    operatorList,
+    width,
+    height,
+    lines
+);
+
+console.log("HEADING RULE PAGE CHECK", {
+    pageNumber: page.pageNumber,
+    width,
+    height,
+    viewportWidth: view.width,
+    viewportHeight: view.height,
+    ruleCount: headingRulesRaw?.length
+});
+
+const headingRules = headingRulesRaw.map(rule => {
+    const rect = view.convertToViewportRectangle([
+        rule.x,
+        rule.y - rule.height / 2,
+        rule.x + rule.width,
+        rule.y + rule.height / 2
+    ]);
+
+    const left = Math.min(rect[0], rect[2]);
+    const top = Math.min(rect[1], rect[3]);
+    const right = Math.max(rect[0], rect[2]);
+    const bottom = Math.max(rect[1], rect[3]);
+
+    console.log(
+    "RAW HEADING RULES",
+    headingRulesRaw.map(rule => ({
+        x: rule.x,
+        y: rule.y,
+        width: rule.width,
+        height: rule.height
+    }))
+);
+
+    console.log("CONVERTED HEADING RULE", {
+    originalY: rule.y,
+    viewportTop: top,
+    viewportBottom: bottom,
+    viewportHeight: view.height
+});
+
+    return {
+        ...rule,
+        x: left,
+        y: bottom,
+        width: right - left,
+        height: bottom - top,
+        coordinateSpace: "view"
+    };
+});
+
+
+console.log("MAPPED HEADING RULES", headingRules);
+
+
+
+console.log(
+    "ATTACHED RULES",
+    lines.filter(line => line.headingRule).map(line => ({
+        text: getPdfLineText(line),
+        headingRule: line.headingRule
+    }))
+);
+
+console.log(
+    "PDF HEADING RULES",
+    {
+        page: pageNumber,
+        count: headingRules.length,
+        rules: headingRules
+    }
+);
+
+
+const pdfGrayBars =
+    detectPdfGraySectionBars(
+        operatorList,
+        width,
+        height
+    );
+
+console.log(
+    "🔥 PDF GRAY SECTION BARS",
+    {
+        page: pageNumber,
+        count:
+            Array.isArray(pdfGrayBars)
+                ? pdfGrayBars.length
+                : 0,
+        bars:
+            pdfGrayBars
+    }
+);
+
+
+/*
+ * Combine the two detectors.
+ *
+ * IMPORTANT:
+ * rawDetectedBars is declared BEFORE it is used.
+ */
+const rawDetectedBars = [
+    ...canvasDetectedBars,
+    ...(
+        Array.isArray(pdfGrayBars)
+            ? pdfGrayBars
+            : []
+    )
+];
+
+
+/*
+ * Remove duplicate detections.
+ */
+const uniqueDetectedBars = [];
+
+for (
+    const bar of rawDetectedBars
+) {
+    if (!bar) {
+        continue;
+    }
+
+    const duplicate =
+        uniqueDetectedBars.some(
+            existing =>
+                Math.abs(
+                    Number(existing.x || 0) -
+                    Number(bar.x || 0)
+                ) < 2 &&
+                Math.abs(
+                    Number(existing.y || 0) -
+                    Number(bar.y || 0)
+                ) < 2 &&
+                Math.abs(
+                    Number(existing.width || 0) -
+                    Number(bar.width || 0)
+                ) < 2 &&
+                Math.abs(
+                    Number(existing.height || 0) -
+                    Number(bar.height || 0)
+                ) < 2
         );
+
+    if (!duplicate) {
+        uniqueDetectedBars.push(bar);
+    }
+}
+
+console.log(
+    "🔥🔥🔥 FINAL SECTION BARS",
+    {
+        page: pageNumber,
+        count:
+            uniqueDetectedBars.length,
+        bars:
+            uniqueDetectedBars
+    }
+);
+
+
+/*
+ * Attach each detected visual bar to the
+ * appropriate PDF heading line.
+ */
+const sectionBars =
+    attachSectionLines(
+        lines,
+        uniqueDetectedBars
+    );
+
+console.log(
+    "🔥🔥🔥 SECTION BARS AFTER ATTACH",
+    {
+        page: pageNumber,
+        count:
+            Array.isArray(sectionBars)
+                ? sectionBars.length
+                : 0,
+        sectionBars
+    }
+);
+
+attachHeadingRulesToLines(lines, headingRules, sectionBars);
+// attachHeadingRulesToLines(
+//     lines,
+//     headingRules,
+//     sectionBars
+// );
+
+
+console.log(
+    "ATTACHED HEADING RULES",
+    lines
+        .filter(line => line.headingRule)
+        .map(line => ({
+            text: getPdfLineText(line),
+            headingRule: line.headingRule
+        }))
+);
 
 
     //     const graphicRegions =
@@ -21371,13 +23570,65 @@ console.log(
      * 7. DETECT GRAY SECTION BARS
      * --------------------------------------------------
      */
-    const detectedBars =
-        detectPdfSectionBarsFromCanvas(
-            canvas,
-            width,
-            height
-        );
+    // const detectedBars =
+    //     detectPdfSectionBarsFromCanvas(
+    //         canvas,
+    //         width,
+    //         height
+    //     );
 
+//     const operatorList =
+//     await page.getOperatorList({
+//         intent: "display"
+//     });
+
+// const pdfGrayBars =
+//     detectPdfGraySectionBars(
+//         operatorList,
+//         width,
+//         height
+//     );
+
+// console.log(
+//     "🔥 PDF GRAY SECTION BARS",
+//     {
+//         page: pageNumber,
+//         count: pdfGrayBars.length,
+//         bars: pdfGrayBars
+//     }
+// );
+
+//     console.log("🔥🔥🔥 ABOUT TO CALL SECTION BAR DETECTOR");
+
+// const rawDetectedBar =
+//     detectPdfSectionBarsFromCanvas(
+//         canvas,
+//         width,
+//         height
+//     );
+
+// const detectedBars =
+//     Array.isArray(rawDetectedBar)
+//         ? rawDetectedBar
+//         : [];
+
+//         console.log(
+//     "🔥🔥🔥 SECTION BAR DETECTOR RETURNED",
+//     detectedBars
+// );
+
+// console.log("PDF GRAY BAR RAW DETECTION", {
+//     page: pageNumber,
+//     width,
+//     height,
+//     canvasWidth: canvas?.width,
+//     canvasHeight: canvas?.height,
+//     rawDetectedBars,
+//     detectedBars,
+//     count: detectedBars.length
+// });
+
+   
 
     /*
      * --------------------------------------------------
@@ -21387,12 +23638,20 @@ console.log(
      * bar objects, as your existing code already does.
      * --------------------------------------------------
      */
-    const sectionBars =
-        attachSectionLines(
-            lines,
-            detectedBars
-        );
+    // const sectionBars =
+    //     attachSectionLines(
+    //         lines,
+    //        uniqueDetectedBars
+    //     );
 
+
+    //         console.log("PDF GRAY BAR AFTER ATTACH", {
+    //     page: pageNumber,
+    //     count: Array.isArray(sectionBars)
+    //         ? sectionBars.length
+    //         : -1,
+    //     sectionBars
+    // });
 
     /*
      * --------------------------------------------------
@@ -21414,7 +23673,17 @@ console.log(
 //     height
 // );
 
-const boxes =
+console.log("🔥🔥🔥 ABOUT TO CALL BOX DETECTOR");
+
+// const boxes =
+//     await detectPdfRectangularBoxes(
+//         page,
+//         lines,
+//         width,
+//         height
+//     );
+
+const vectorBoxes =
     await detectPdfRectangularBoxes(
         page,
         lines,
@@ -21422,12 +23691,73 @@ const boxes =
         height
     );
 
+const canvasBoxes =
+    detectPdfGrayFilledBoxesFromCanvas(
+        canvas,
+        width,
+        height
+    );
+
+const boxes = [
+    ...(Array.isArray(vectorBoxes)
+        ? vectorBoxes
+        : []),
+
+    ...(Array.isArray(canvasBoxes)
+        ? canvasBoxes
+        : [])
+];
+
+console.log(
+    "🔥🔥🔥 VECTOR BOXES",
+    vectorBoxes
+);
+
+console.log(
+    "🔥🔥🔥 CANVAS BOXES",
+    canvasBoxes
+);
+
+console.log(
+    "🔥🔥🔥 FINAL BOXES FROM PDF",
+    {
+        page: pageNumber,
+        count: boxes.length,
+        boxes
+    }
+);
+
+    console.log("🔥 BOXES FROM PDF", {
+    page: pageNumber,
+    count: boxes?.length || 0,
+    boxes
+});
+
+console.log(
+    "🔥🔥🔥 BOX DETECTOR RETURNED",
+    boxes
+);
+
+   console.log(
+    "PDF RECTANGLE BOX RAW",
+    {
+        page: pageNumber,
+        count: Array.isArray(boxes)
+            ? boxes.length
+            : -1,
+        boxes
+    }
+);
+
+
 /*
  * Every text line that belongs to a detected
  * rectangular box is removed from the normal
  * paragraph flow. It will be rendered inside
  * that box instead.
  */
+
+
 const boxedLineIds =
     new Set();
 
@@ -21450,6 +23780,23 @@ const contentLines =
             )
     );
 
+    console.log("🔥 BOXED LINE IDS", [
+    ...boxedLineIds
+]);
+
+console.log(
+    "🔥 CONTENT LINES AFTER BOX REMOVAL",
+    contentLines.map(line => ({
+        id: line.id,
+        text: getPdfLineText(line),
+        x: line.x,
+        y: line.y,
+        top: line.top,
+        width: line.width,
+        height: line.height
+    }))
+);
+
 //  const pageModel = {
 //     pageNumber,
 
@@ -21468,6 +23815,23 @@ const contentLines =
 //     canvas
 // };
 
+console.log("🔥 PAGE 1 CONTENT CHECK", {
+    pageNumber,
+    totalLines: lines.length,
+    contentLines: contentLines.length,
+    boxes: boxes.map(box => ({
+        x: box.x,
+        y: box.y,
+        width: box.width,
+        height: box.height,
+        lineCount: box.lines?.length ?? 0,
+        source: box.source
+    })),
+    contentText: contentLines.map(line =>
+        getPdfLineText(line)
+    )
+});
+
 const pageModel = {
     pageNumber,
     width,
@@ -21477,6 +23841,7 @@ const pageModel = {
     contentLines,
     sectionBars,
     structures,
+     boxes,
     //   graphics:
     //     graphicRegions || [],
     canvas
@@ -21525,8 +23890,9 @@ return {
     header:
         header || null,
 
-    boxes:
-        boxes || [],
+    boxes: Array.isArray(boxes)
+        ? boxes
+        : [],
 
           structures,
 
@@ -21597,66 +23963,325 @@ function createEditablePdfHeader(
         return null;
     }
 
-    const {
-        Paragraph
-    } = docxLib;
+    const Paragraph =
+        resolveDocxConstructor(
+            docxLib,
+            "Paragraph"
+        );
 
-    if (typeof Paragraph !== "function") {
+    const Table =
+        resolveDocxConstructor(
+            docxLib,
+            "Table"
+        );
+
+    const TableRow =
+        resolveDocxConstructor(
+            docxLib,
+            "TableRow"
+        );
+
+    const TableCell =
+        resolveDocxConstructor(
+            docxLib,
+            "TableCell"
+        );
+
+    if (
+        typeof Paragraph !== "function" ||
+        typeof Table !== "function" ||
+        typeof TableRow !== "function" ||
+        typeof TableCell !== "function"
+    ) {
         return null;
     }
-
-    /*
-     * Header is now responsible only for genuine
-     * header text such as the name/title.
-     *
-     * Rectangular boxes are handled independently
-     * through page.boxes.
-     *
-     * There is deliberately NO contactBox logic here.
-     */
 
     if (!header.nameLine) {
         return null;
     }
 
-    const runs =
+    /*
+     * --------------------------------------------------
+     * NAME / LEFT SIDE
+     * --------------------------------------------------
+     */
+
+    const nameRuns =
         buildEditableRunsFromLines(
             [header.nameLine],
             docxLib
         );
 
-    if (!runs.length) {
+    if (!nameRuns.length) {
         return null;
     }
 
-    return new Paragraph({
-        spacing: {
-            before: 0,
-            after: 0,
-            line: Math.max(
-                180,
-                Math.round(
-                    getPdfBlockLineHeight(
-                        [header.nameLine]
+    const leftParagraph =
+        new Paragraph({
+            spacing: {
+                before: 0,
+                after: 0,
+                line: Math.max(
+                    180,
+                    Math.round(
+                        getPdfBlockLineHeight(
+                            [header.nameLine]
+                        )
+                    )
+                ),
+                lineRule: "auto"
+            },
+
+            indent: {
+                left: Math.max(
+                    0,
+                    Math.round(
+                        Number(
+                            header.nameLine.x || 0
+                        ) * 20
                     )
                 )
-            ),
-            lineRule: "auto"
-        },
+            },
 
-        indent: {
-            left: Math.max(
-                0,
-                Math.round(
-                    Number(
-                        header.nameLine.x || 0
-                    ) * 20
-                )
+            children: nameRuns
+        });
+
+    const leftCell =
+        new TableCell({
+            children: [
+                leftParagraph
+            ],
+
+            margins: {
+                top: 0,
+                bottom: 0,
+                left: 0,
+                right: 0
+            },
+
+            borders: {
+                top: {
+                    style: BorderStyle.NONE,
+                    size: 0
+                },
+                bottom: {
+                    style: BorderStyle.NONE,
+                    size: 0
+                },
+                left: {
+                    style: BorderStyle.NONE,
+                    size: 0
+                },
+                right: {
+                    style: BorderStyle.NONE,
+                    size: 0
+                }
+            }
+        });
+
+
+    /*
+     * --------------------------------------------------
+     * CONTACT BOX
+     * --------------------------------------------------
+     */
+
+    const contact =
+        header.contactBox || null;
+
+    let rightCell = null;
+
+    if (contact) {
+
+        const contactParagraphs =
+            Array.isArray(
+                contact.paragraphs
             )
-        },
+                ? contact.paragraphs
+                : [];
 
-        children: runs
-    });
+        const rightWidth =
+            Math.max(
+                1,
+                Number(
+                    contact.width ||
+                    pageWidth * 0.35
+                )
+            );
+
+        rightCell =
+            new TableCell({
+
+                width: {
+                    size: pointsToTwips(
+                        rightWidth
+                    ),
+                    type: WidthType.DXA
+                },
+
+                margins: {
+                    top: 0,
+                    bottom: 0,
+
+                    left: pointsToTwips(
+                        Math.max(
+                            2,
+                            rightWidth * 0.03
+                        )
+                    ),
+
+                    right: pointsToTwips(
+                        Math.max(
+                            2,
+                            rightWidth * 0.03
+                        )
+                    )
+                },
+
+                borders: {
+                    top:
+                        createPdfBoxBorder(
+                            BorderStyle,
+                            4
+                        ),
+
+                    bottom:
+                        createPdfBoxBorder(
+                            BorderStyle,
+                            4
+                        ),
+
+                    left:
+                        createPdfBoxBorder(
+                            BorderStyle,
+                            4
+                        ),
+
+                    right:
+                        createPdfBoxBorder(
+                            BorderStyle,
+                            4
+                        ),
+
+                    insideHorizontal: {
+                        style:
+                            BorderStyle.NONE,
+                        size: 0
+                    },
+
+                    insideVertical: {
+                        style:
+                            BorderStyle.NONE,
+                        size: 0
+                    }
+                },
+
+                children:
+                    contactParagraphs.length
+                        ? contactParagraphs
+                        : [
+                            new Paragraph({
+                                spacing: {
+                                    before: 0,
+                                    after: 0
+                                },
+                                children: []
+                            })
+                        ]
+            });
+    }
+
+    /*
+     * --------------------------------------------------
+     * BUILD THE HEADER TABLE
+     * --------------------------------------------------
+     */
+
+    if (rightCell) {
+
+        const row =
+            new TableRow({
+                height: {
+                    value:
+                        pointsToTwips(
+                            Math.max(
+                                Number(
+                                    contact.height ||
+                                    1
+                                ),
+                                1
+                            )
+                        ),
+
+                    rule:
+                        HeightRule.AT_LEAST
+                },
+
+                children: [
+                    leftCell,
+                    rightCell
+                ]
+            });
+
+        return new Table({
+            width: {
+                size:
+                    pointsToTwips(
+                        Math.max(
+                            1,
+                            Number(
+                                pageWidth || 1
+                            )
+                        )
+                    ),
+
+                type: WidthType.DXA
+            },
+
+            borders: {
+                top: {
+                    style: BorderStyle.NONE,
+                    size: 0
+                },
+
+                bottom: {
+                    style: BorderStyle.NONE,
+                    size: 0
+                },
+
+                left: {
+                    style: BorderStyle.NONE,
+                    size: 0
+                },
+
+                right: {
+                    style: BorderStyle.NONE,
+                    size: 0
+                },
+
+                insideHorizontal: {
+                    style: BorderStyle.NONE,
+                    size: 0
+                },
+
+                insideVertical: {
+                    style: BorderStyle.NONE,
+                    size: 0
+                }
+            },
+
+            rows: [
+                row
+            ]
+        });
+    }
+
+    /*
+     * No contact box.
+     * Return the normal name paragraph.
+     */
+
+    return leftParagraph;
 }
 
 function buildPdfLogicalBlocks(
@@ -21664,13 +24289,6 @@ function buildPdfLogicalBlocks(
     sectionBars
 ) {
     console.log("USING NEW BUILD PDF LOGICAL BLOCKS");
-    // const lines =
-    //     Array.isArray(originalLines)
-    //         ? originalLines.filter(
-    //             line =>
-    //                 isMeaningfulPdfLine(line)
-    //         )
-    //         : [];
 
     const lines =
     Array.isArray(originalLines)
@@ -21854,6 +24472,7 @@ function buildPdfLogicalBlocks(
     return blocks;
 }
 
+
 function getPdfBlockLineHeight(
     lines
 ) {
@@ -21921,55 +24540,83 @@ function getPdfBlockLineHeight(
     );
 }
 
-function getPdfBlockSpacingBefore(block, previousBlock) {
-    const currentLines = Array.isArray(block?.lines)
-        ? block.lines
-        : [];
+function getPdfBlockSpacingBefore(
+    block,
+    previousBlock
+) {
+    const currentLines =
+        Array.isArray(block?.lines)
+            ? block.lines
+            : [];
 
-    const previousLines = Array.isArray(previousBlock?.lines)
-        ? previousBlock.lines
-        : [];
+    const previousLines =
+        Array.isArray(previousBlock?.lines)
+            ? previousBlock.lines
+            : [];
 
-    if (!currentLines.length || !previousLines.length) {
+    if (
+        !currentLines.length ||
+        !previousLines.length
+    ) {
         return 0;
     }
 
-    const firstLine = currentLines[0];
-    const previousLine = previousLines[previousLines.length - 1];
+    const firstLine =
+        currentLines[0];
 
-    if (!firstLine || !previousLine) {
+    const previousLine =
+        previousLines[
+            previousLines.length - 1
+        ];
+
+    if (
+        !firstLine ||
+        !previousLine
+    ) {
         return 0;
     }
 
-    const currentTop = Number(
-        firstLine.top ??
-        firstLine.y ??
-        0
-    );
+    const currentTop =
+        Number(
+            firstLine.top ??
+            firstLine.y ??
+            0
+        );
 
-    const previousBottom = Number(
-        previousLine.bottom ??
-        previousLine.top ??
-        previousLine.y ??
-        0
-    );
+    const previousBottom =
+        Number(
+            previousLine.bottom ??
+            previousLine.top ??
+            previousLine.y ??
+            0
+        );
 
-    if (!Number.isFinite(currentTop) ||
-        !Number.isFinite(previousBottom)) {
+    if (
+        !Number.isFinite(currentTop) ||
+        !Number.isFinite(previousBottom)
+    ) {
         return 0;
     }
 
-    const gap = currentTop - previousBottom;
+    const gap =
+        currentTop -
+        previousBottom;
 
     if (gap <= 0) {
         return 0;
     }
 
-    // PDF points → DOCX twentieths of a point.
-    // Cap it so PDF positioning does not create huge blank spaces.
+    /*
+     * Ignore tiny PDF positioning noise.
+     * Preserve only meaningful vertical gaps.
+     */
+    if (gap < 2) {
+        return 0;
+    }
+
     return Math.min(
         Math.round(gap * 20),
-        80
+        60
     );
 }
 
@@ -22632,6 +25279,20 @@ function createPdfTextRun(
     fontFamily: item?.fontFamily,
     fontSize: item?.fontSize
     });
+
+    console.log(
+    "PDF FINAL FONT",
+    {
+        text: item.text,
+        fontName: item.fontName,
+        fontFamily: item.fontFamily,
+        fontSize: item.fontSize,
+        resolvedFont:
+            resolvePdfWordFont(item),
+        resolvedSize:
+            resolvePdfWordSize(item)
+    }
+);
 
     return new TextRun({
 
@@ -24360,6 +27021,20 @@ const italic =
     Boolean(item.italic) ||
     Boolean(item.italics);
 
+    console.log(
+    "PDF FINAL FONT",
+    {
+        text: item.text,
+        fontName: item.fontName,
+        fontFamily: item.fontFamily,
+        fontSize: item.fontSize,
+        resolvedFont:
+            resolvePdfWordFont(item),
+        resolvedSize:
+            resolvePdfWordSize(item)
+    }
+);
+
     const run =
         new TextRun({
 
@@ -24436,75 +27111,203 @@ function normalizePdfListGlyph(text) {
 }
 
 function resolvePdfWordFont(item) {
-    if (!item) return "Times New Roman";
+    if (!item) {
+        return "Times New Roman";
+    }
 
-    const profile = item.fontProfile || {};
+    const profile =
+        item.fontProfile || {};
+
     const candidates = [
         profile.fontFamily,
+        profile.family,
+        profile.name,
         item.fontFamily,
         item.fontInfo?.fontFamily,
         item.fontInfo?.family,
+        item.fontInfo?.name,
         item.fontName
     ];
 
     for (const value of candidates) {
-        const font = String(value || "").trim();
-        if (!font) continue;
+        const raw =
+            String(value || "").trim();
 
-        const lower = font.toLowerCase();
-
-        // PDF internal font names must NEVER become Word font names.
-        if (/^g_[a-z0-9_]+$/i.test(font)) {
+        if (!raw) {
             continue;
         }
 
-        // Symbol/dingbat fonts are only used to encode glyphs.
-        // They should not become the Word font.
+        const lower =
+            raw.toLowerCase();
+
+        /*
+         * --------------------------------------------------
+         * PDF INTERNAL / ENCODED FONT NAMES
+         * --------------------------------------------------
+         */
+
         if (
-            lower === "symbol" ||
-            lower.includes("zapfdingbats") ||
-            lower.includes("dingbat")
+            /^g_[a-z0-9_]+$/i.test(raw) ||
+            /^f\d+$/i.test(raw)
         ) {
             continue;
         }
 
-        if (lower === "serif" || lower === "times") {
+        /*
+         * Remove PDF subset prefix:
+         *
+         * ABCDEF+TimesNewRomanPSMT
+         */
+        const font =
+            raw
+                .replace(
+                    /^[A-Z]{6}\+/,
+                    ""
+                )
+                .trim();
+
+        const name =
+            font.toLowerCase();
+
+        /*
+         * --------------------------------------------------
+         * SYMBOL / DINGBAT
+         *
+         * These are encoding fonts, not the visual
+         * font we want for normal Word text.
+         * --------------------------------------------------
+         */
+
+        if (
+            name === "symbol" ||
+            name.includes("zapfdingbats") ||
+            name.includes("dingbat") ||
+            name.includes("wingdings")
+        ) {
+            continue;
+        }
+
+        /*
+         * --------------------------------------------------
+         * TIMES FAMILY
+         * --------------------------------------------------
+         */
+
+        if (
+            name.includes("timesnewroman") ||
+            name.includes("times new roman") ||
+            name.includes("timesroman") ||
+            name.includes("times-roman") ||
+            name.includes("times")
+        ) {
             return "Times New Roman";
         }
 
+        /*
+         * --------------------------------------------------
+         * ARIAL / HELVETICA
+         * --------------------------------------------------
+         */
+
         if (
-            lower === "sans-serif" ||
-            lower === "sans serif"
+            name.includes("arial") ||
+            name.includes("helvetica")
         ) {
             return "Arial";
         }
 
-        return font;
+        /*
+         * --------------------------------------------------
+         * OTHER COMMON FONTS
+         * --------------------------------------------------
+         */
+
+        if (name.includes("calibri")) {
+            return "Calibri";
+        }
+
+        if (name.includes("georgia")) {
+            return "Georgia";
+        }
+
+        if (name.includes("verdana")) {
+            return "Verdana";
+        }
+
+        if (
+            name.includes("courier") ||
+            name.includes("couriernew")
+        ) {
+            return "Courier New";
+        }
+
+        /*
+         * Generic PDF family names.
+         */
+
+        if (
+            name === "serif" ||
+            name === "roman"
+        ) {
+            return "Times New Roman";
+        }
+
+        if (
+            name === "sans-serif" ||
+            name === "sans serif"
+        ) {
+            return "Arial";
+        }
     }
 
+    /*
+     * IMPORTANT:
+     * Never use Arial as the generic fallback.
+     *
+     * The PDF we are converting is predominantly
+     * Times New Roman.
+     */
     return "Times New Roman";
 }
 
 function resolvePdfWordSize(item) {
-    if (!item) return 22;
+    if (!item) {
+        return 20;
+    }
+
+    const profile =
+        item.fontProfile || {};
 
     const candidates = [
         item.fontSize,
-        item.fontProfile?.fontSize,
-        item.size
+        profile.fontSize,
+        item.size,
+        item.fontInfo?.fontSize
     ];
 
     for (const value of candidates) {
         const n = Number(value);
 
-        if (Number.isFinite(n) && n > 0) {
-            // DOCX TextRun size is half-points.
-            // PDF.js fontSize is normally in points.
-            return Math.max(14, Math.round(n * 2));
+        if (
+            Number.isFinite(n) &&
+            n > 0
+        ) {
+            /*
+             * PDF size = points
+             * DOCX size = half-points
+             */
+            return Math.max(
+                2,
+                Math.round(n * 2)
+            );
         }
     }
 
-    return 22;
+    /*
+     * Only a genuine unknown should use
+     * the default.
+     */
+    return 20; // 10pt
 }
 
 function detectPdfListMarker(text) {
@@ -25242,12 +28045,12 @@ function detectPdfTables(
         )
     );
 
-        const usefulClusters =
-            clusters.filter(
-                cluster =>
-                    cluster.count >=
-                    minimumRows
-            );
+        // const usefulClusters =
+        //     clusters.filter(
+        //         cluster =>
+        //             cluster.count >=
+        //             minimumRows
+        //     );
 
         /*
          * --------------------------------------------------
@@ -25257,35 +28060,35 @@ function detectPdfTables(
          * derive columns from row fragment positions.
          * --------------------------------------------------
          */
-        let tableColumns =
-            usefulClusters.map(
-                cluster =>
-                    cluster.x
-            );
+        // let tableColumns =
+        //     usefulClusters.map(
+        //         cluster =>
+        //             cluster.x
+        //     );
 
-        /*
-         * Remove clusters that are too close.
-         */
-        tableColumns =
-            tableColumns.filter(
-                (x, index) =>
-                    index === 0 ||
-                    Math.abs(
-                        x -
-                        tableColumns[
-                            index - 1
-                        ]
-                    ) > 20
-            );
+        // /*
+        //  * Remove clusters that are too close.
+        //  */
+        // tableColumns =
+        //     tableColumns.filter(
+        //         (x, index) =>
+        //             index === 0 ||
+        //             Math.abs(
+        //                 x -
+        //                 tableColumns[
+        //                     index - 1
+        //                 ]
+        //             ) > 20
+        //     );
 
-        /*
-         * Need at least 3 actual column starts.
-         */
-        if (
-            tableColumns.length < 3
-        ) {
-            continue;
-        }
+        // /*
+        //  * Need at least 3 actual column starts.
+        //  */
+        // if (
+        //     tableColumns.length < 3
+        // ) {
+        //     continue;
+        // }
 
         /*
          * --------------------------------------------------
@@ -25302,104 +28105,104 @@ function detectPdfTables(
          * --------------------------------------------------
          */
 
-        const leftMost =
-            Math.min(
-                ...group.flatMap(
-                    item =>
-                        item.fragments.map(
-                            fragment =>
-                                fragment.x
-                        )
-                )
-            );
+        // const leftMost =
+        //     Math.min(
+        //         ...group.flatMap(
+        //             item =>
+        //                 item.fragments.map(
+        //                     fragment =>
+        //                         fragment.x
+        //                 )
+        //         )
+        //     );
 
-        const rightMost =
-            Math.max(
-                ...group.flatMap(
-                    item =>
-                        item.fragments.map(
-                            fragment =>
-                                fragment.right
-                        )
-                )
-            );
+        // const rightMost =
+        //     Math.max(
+        //         ...group.flatMap(
+        //             item =>
+        //                 item.fragments.map(
+        //                     fragment =>
+        //                         fragment.right
+        //                 )
+        //         )
+        //     );
 
         /*
          * If width metadata is missing, use
          * the next column start to create boundaries.
          */
-        const boundaries = [
-            Math.max(
-                0,
-                leftMost - 8
-            )
-        ];
+        // const boundaries = [
+        //     Math.max(
+        //         0,
+        //         leftMost - 8
+        //     )
+        // ];
 
-        for (
-            let i = 0;
-            i <
-            tableColumns.length - 1;
-            i++
-        ) {
-            const current =
-                tableColumns[i];
+        // for (
+        //     let i = 0;
+        //     i <
+        //     tableColumns.length - 1;
+        //     i++
+        // ) {
+        //     const current =
+        //         tableColumns[i];
 
-            const next =
-                tableColumns[i + 1];
+        //     const next =
+        //         tableColumns[i + 1];
 
-            boundaries.push(
-                (
-                    current +
-                    next
-                ) / 2
-            );
-        }
+        //     boundaries.push(
+        //         (
+        //             current +
+        //             next
+        //         ) / 2
+        //     );
+        // }
 
-        boundaries.push(
-            rightMost + 8
-        );
+        // boundaries.push(
+        //     rightMost + 8
+        // );
 
         /*
          * Remove duplicate/invalid boundaries.
          */
-        const cleanBoundaries =
-            [];
+        // const cleanBoundaries =
+        //     [];
 
-        for (
-            const boundary of
-                boundaries
-        ) {
-            if (
-                !Number.isFinite(
-                    boundary
-                )
-            ) {
-                continue;
-            }
+        // for (
+        //     const boundary of
+        //         boundaries
+        // ) {
+        //     if (
+        //         !Number.isFinite(
+        //             boundary
+        //         )
+        //     ) {
+        //         continue;
+        //     }
 
-            const previous =
-                cleanBoundaries[
-                    cleanBoundaries.length - 1
-                ];
+        //     const previous =
+        //         cleanBoundaries[
+        //             cleanBoundaries.length - 1
+        //         ];
 
-            if (
-                previous == null ||
-                boundary -
-                    previous >
-                    5
-            ) {
-                cleanBoundaries.push(
-                    boundary
-                );
-            }
-        }
+        //     if (
+        //         previous == null ||
+        //         boundary -
+        //             previous >
+        //             5
+        //     ) {
+        //         cleanBoundaries.push(
+        //             boundary
+        //         );
+        //     }
+        // }
 
-        if (
-            cleanBoundaries.length <
-            4
-        ) {
-            continue;
-        }
+        // if (
+        //     cleanBoundaries.length <
+        //     4
+        // ) {
+        //     continue;
+        // }
 
         /*
          * --------------------------------------------------
@@ -25411,6 +28214,155 @@ function detectPdfTables(
         item =>
             item.row
     );
+
+    
+console.log(
+    "PDF EDUCATION NEARBY ROWS",
+    JSON.stringify(
+        rows
+            .filter(row =>
+                row.top >= 260 &&
+                row.top <= 390
+            )
+            .map(row => ({
+                top: row.top,
+                lines: (row.lines || []).map(line => ({
+                    text: getPdfLineText(line),
+                    x: line.x,
+                    top: line.top,
+                    bottom: line.bottom
+                }))
+            })),
+        null,
+        2
+    )
+);
+
+    
+/*
+ * Build column starts from the actual text fragments.
+ * Ignore blank spacer fragments: their x positions are
+ * not table column starts.
+ */
+const actualTextStarts = group.flatMap(item =>
+    (item.fragments || [])
+        .filter(fragment =>
+            String(fragment.text ?? fragment.str ?? "").trim().length > 0
+        )
+        .map(fragment => Number(fragment.x))
+        .filter(Number.isFinite)
+);
+
+const clusteredStarts = [];
+
+for (const x of actualTextStarts.sort((a, b) => a - b)) {
+    const previous = clusteredStarts[clusteredStarts.length - 1];
+
+    if (previous == null || Math.abs(x - previous.x) > 12) {
+        clusteredStarts.push({ x, count: 1 });
+    } else {
+        previous.x =
+            (previous.x * previous.count + x) /
+            (previous.count + 1);
+        previous.count++;
+    }
+}
+
+let tableColumns = clusteredStarts
+    .filter(cluster => cluster.count >= Math.max(2, Math.ceil(group.length * 0.5)))
+    .map(cluster => cluster.x);
+
+/*
+ * The header can contain the definitive column starts even
+ * when a column has few values in the data rows.
+ */
+const headerItem = group.find(item =>
+    (item.fragments || []).some(fragment =>
+        /Degree\s*\/\s*Course/i.test(
+            String(fragment.text ?? fragment.str ?? "")
+        )
+    )
+);
+
+if (headerItem) {
+    const headerStarts = (headerItem.fragments || [])
+        .filter(fragment =>
+            String(fragment.text ?? fragment.str ?? "").trim().length > 0
+        )
+        .map(fragment => ({
+            x: Number(fragment.x),
+            text: String(fragment.text ?? fragment.str ?? "").trim()
+        }))
+        .filter(fragment => Number.isFinite(fragment.x));
+
+    const expectedHeaderColumns = [
+        /Degree\s*\/\s*Course/i,
+        /University\s*\/\s*Board/i,
+        /Percentage\s*\/\s*CGPA/i,
+        /Year\s+of\s+passing/i
+    ];
+
+    const matchedStarts = expectedHeaderColumns.map(pattern =>
+        headerStarts.find(fragment => pattern.test(fragment.text))?.x
+    );
+
+    if (matchedStarts.every(Number.isFinite)) {
+        tableColumns = matchedStarts;
+    }
+}
+
+/*
+ * Remove near-duplicate starts.
+ */
+tableColumns = tableColumns
+    .sort((a, b) => a - b)
+    .filter((x, index, values) =>
+        index === 0 || Math.abs(x - values[index - 1]) > 20
+    );
+
+if (tableColumns.length < 3) {
+    continue;
+}
+
+const leftMost = Math.min(
+    ...group.flatMap(item =>
+        (item.fragments || []).map(fragment => fragment.x)
+    )
+);
+
+const rightMost = Math.max(
+    ...group.flatMap(item =>
+        (item.fragments || []).map(fragment => fragment.right)
+    )
+);
+
+/*
+ * Use midpoints between the four actual starts, preserving
+ * all four columns instead of merging the last two.
+ */
+const boundaries = [Math.max(0, leftMost - 8)];
+
+for (let i = 0; i < tableColumns.length - 1; i++) {
+    boundaries.push((tableColumns[i] + tableColumns[i + 1]) / 2);
+}
+
+boundaries.push(rightMost + 8);
+
+const cleanBoundaries = [];
+
+for (const boundary of boundaries) {
+    if (!Number.isFinite(boundary)) continue;
+
+    const previous = cleanBoundaries[cleanBoundaries.length - 1];
+
+    if (previous == null || boundary - previous > 5) {
+        cleanBoundaries.push(boundary);
+    }
+}
+
+if (cleanBoundaries.length < 4) {
+    continue;
+}
 
 /*
  * Preserve the original row position from the
@@ -25430,6 +28382,29 @@ const sourceIndex =
                     : Number.MAX_SAFE_INTEGER
         )
     );
+
+ console.log(
+    "PDF EDUCATION TABLE POSITION DEBUG",
+    JSON.stringify({
+        boundaries: cleanBoundaries,
+        boundaryCount: cleanBoundaries.length,
+
+        rows: originalRows.map((row, rowIndex) => ({
+            rowIndex,
+            top: row.top,
+            lines: (row.lines || []).map(line => ({
+                text: String(line.text ?? line.str ?? ""),
+                x: line.x,
+                width: line.width,
+                fragments: getPdfLineFragments(line).map(fragment => ({
+                    text: String(fragment.text ?? fragment.str ?? ""),
+                    x: fragment.x,
+                    width: fragment.width
+                }))
+            }))
+        }))
+    }, null, 2)
+);
 
         const table =
             buildPdfTableFromRows(
@@ -25474,7 +28449,7 @@ const sourceIndex =
 
                     source:
                         "pdf-text-geometry"
-                }
+                },lines
             );
 
             if (table) {
@@ -25608,12 +28583,15 @@ const sourceIndex =
     return finalTables;
 }
 
+
 function buildPdfTableFromRows(
     rows,
     columnPositions,
     page,
-    geometry = null
+    geometry = null,
+    nearbyLines = []
 ) {
+
     if (
         !Array.isArray(rows) ||
         rows.length < 2
@@ -25776,6 +28754,48 @@ function buildPdfTableFromRows(
             )
                 ? row.lines
                 : [];
+
+                
+// const rowTop = Number(row.top ?? row.y ?? 0);
+// const educationRowTops = sourceRows.map(row =>
+//     Number(row.top ?? row.y ?? 0)
+// );
+
+// const institutionText = getEducationInstitutionForRow(
+//     rowTop,
+//     nearbyLines,
+//     educationRowTops
+// );
+
+// if (
+//     institutionText &&
+//     columnDefinitions.length >= 4
+// ) {
+//     const institutionColumn = cells[1];
+
+//     const institutionLine = {
+//         id: `education-institution:${rowTop}`,
+//         text: institutionText,
+//         str: institutionText,
+//         x: columnDefinitions[1].x,
+//         width: columnDefinitions[1].width,
+//         right: columnDefinitions[1].right,
+//         top: rowTop,
+//         y: rowTop,
+//         spans: [],
+//         items: [],
+//         fragments: []
+//     };
+
+//    institutionColumn.lines.push(institutionLine);
+
+// institutionColumn.fragments.push({
+//     text: institutionText,
+//     str: institutionText,
+//     x: columnDefinitions[1].x,
+//     width: columnDefinitions[1].width
+// });
+// }
 
         /*
          * Keep original lines as source lines.
@@ -26133,21 +29153,98 @@ function buildPdfTableFromRows(
             }
         }
 
+        
+const rowTop = Number(row.top ?? row.y ?? 0);
+
+const educationRowTops = sourceRows.map(
+    sourceRow => Number(sourceRow.top ?? sourceRow.y ?? 0)
+);
+
+const institutionText = getEducationInstitutionForRow(
+    rowTop,
+    nearbyLines,
+    educationRowTops
+);
+
+if (institutionText && cells.length >= 4) {
+    const institutionColumn = cells[1];
+
+    // Remove existing institution entries before inserting one.
+    institutionColumn.lines = institutionColumn.lines.filter(
+        line => !String(line.id || "").startsWith("education-institution:")
+    );
+
+    institutionColumn.fragments = institutionColumn.fragments.filter(
+        fragment =>
+            !String(fragment.id || "").startsWith("education-institution:")
+    );
+
+    
+const institutionSourceLines =
+    getEducationInstitutionSourceLines(
+        rowTop,
+        nearbyLines,
+        educationRowTops
+    );
+
+
+    // const institutionLine = {
+    //     id: `education-institution:${rowTop}`,
+    //     text: institutionText,
+    //     str: institutionText,
+    //     x: columnDefinitions[1].x,
+    //       // Keep the original PDF lines consumed by this table cell.
+    // sourceLineIds: institutionSourceLines.map(line => line.id),
+    //     width: columnDefinitions[1].width,
+    //     right: columnDefinitions[1].right,
+    //     top: rowTop,
+    //     y: rowTop,
+    //     spans: [],
+    //     items: [],
+    //     fragments: []
+    // };
+
+    const institutionLine = {
+    id: `education-institution:${rowTop}`,
+    text: institutionText,
+    str: institutionText,
+
+    // Keep the original PDF lines consumed by this table cell.
+  sourceLineIds: institutionSourceLines
+    .map(line => line.id)
+    .filter(id => id != null),
+    x: institutionColumn.x,
+    width: institutionColumn.width,
+    right: institutionColumn.right,
+    top: rowTop,
+    y: rowTop,
+    spans: [],
+    items: [],
+    fragments: []
+};
+
+    institutionColumn.lines.push(institutionLine);
+
+    institutionColumn.fragments.push({
+        id: `education-institution:${rowTop}`,
+        text: institutionText,
+        str: institutionText,
+        x: columnDefinitions[1].x,
+        width: columnDefinitions[1].width
+    });
+}
+
         /*
          * Sort lines inside each cell.
          */
         for (
             const cell of cells
         ) {
-            cell.lines.sort(
-                (a, b) =>
-                    Number(
-                        a?.x || 0
-                    ) -
-                    Number(
-                        b?.x || 0
-                    )
-            );
+           cell.lines.sort(
+                    (a, b) =>
+                        Number(a?.top ?? a?.y ?? 0) -
+                        Number(b?.top ?? b?.y ?? 0)
+                );
         }
 
         tableRows.push({
@@ -26261,6 +29358,26 @@ function buildPdfTableFromRows(
             uniqueBoundaries.length - 1
         ];
 
+        
+console.log(
+    "PDF EDUCATION FINAL ROWS",
+    JSON.stringify(
+        tableRows.map((row, rowIndex) => ({
+            rowIndex,
+            cells: row.cells.map((cell, cellIndex) => ({
+                cellIndex,
+                text: cell.lines
+                    .map(line => String(line.text || ""))
+                    .join(" | "),
+                fragments: cell.fragments.length
+            }))
+        })),
+        null,
+        2
+    )
+);
+
+
     const result = {
         type:
             "table",
@@ -26332,6 +29449,21 @@ function buildPdfTableFromRows(
                 result.bottom
         }
     );
+
+console.log(
+    "PDF EDUCATION TABLE CELL ASSIGNMENT",
+    JSON.stringify({
+        columns: uniqueBoundaries.length - 1,
+        rows: tableRows.map((row, rowIndex) => ({
+            rowIndex,
+            cells: (row.cells || []).map((cell, cellIndex) => ({
+                cellIndex,
+                text: (cell.lines || []).map(getPdfLineText).join(" | ")
+            }))
+        })),
+        sourceLines:( result.sourceLines || []).map(getPdfLineText)
+    }, null, 2)
+);
 
     return result;
 }
@@ -26448,6 +29580,22 @@ function createPdfTable(
                     ? cell.lines
                     : [];
 
+                   
+console.log(
+    "PDF TABLE CELL RENDER INPUT",
+    JSON.stringify({
+        columnIndex,
+        lines: cellLines.map(line => ({
+            id: line.id,
+            sourceLineId: line.sourceLineId,
+            text: String(line.text ?? line.str ?? ""),
+            fragments: (line.fragments || []).map(fragment =>
+                String(fragment.text ?? fragment.str ?? "")
+            )
+        }))
+    }, null, 2)
+);
+
             /*
              * Keep each PDF line as a
              * separate editable Word paragraph.
@@ -26456,11 +29604,35 @@ function createPdfTable(
                 const line of cellLines
             ) {
 
-                const runs =
-                    buildEditableRunsFromLines(
-                        [line],
-                        docxLib
-                    );
+                                console.log(
+                    "PDF TABLE LINE BEFORE RUNS",
+                    JSON.stringify({
+                        id: line.id,
+                        text: line.text,
+                        str: line.str,
+                        spans: line.spans,
+                        items: line.items,
+                        fragments: line.fragments
+                    }, null, 2)
+                );
+              
+let runs = buildEditableRunsFromLines(
+    [line],
+    docxLib
+);
+
+// Synthetic institution lines may not have PDF fragments.
+// If run generation returns nothing, fall back to the line text.
+if (
+    !runs.length &&
+    String(line.text ?? line.str ?? "").trim()
+) {
+    runs = [
+        new (resolveDocxConstructor(docxLib, "TextRun"))({
+            text: String(line.text ?? line.str).trim()
+        })
+    ];
+}
 
                 if (
                     !runs.length
@@ -26564,16 +29736,37 @@ function createPdfTable(
                 "pct"
         },
 
-        borders: {
-            top: border,
-            bottom: border,
-            left: border,
-            right: border,
-            insideHorizontal:
-                border,
-            insideVertical:
-                border
-        },
+       borders: {
+    top: createPdfBoxBorder(
+        BorderStyle,
+        4
+    ),
+
+    bottom: createPdfBoxBorder(
+        BorderStyle,
+        4
+    ),
+
+    left: createPdfBoxBorder(
+        BorderStyle,
+        4
+    ),
+
+    right: createPdfBoxBorder(
+        BorderStyle,
+        4
+    ),
+
+    insideHorizontal: {
+        style: BorderStyle.NONE,
+        size: 0
+    },
+
+    insideVertical: {
+        style: BorderStyle.NONE,
+        size: 0
+    }
+},
 
         columnWidths:
             columnWidths.length
@@ -26581,6 +29774,8 @@ function createPdfTable(
                 : undefined
     });
 }
+
+
 
 function collectPdfTableLineIds(tables) {
     const ids = new Set();
@@ -26590,11 +29785,36 @@ function collectPdfTableLineIds(tables) {
             if (line?.id != null) {
                 ids.add(line.id);
             }
+
+            if (line?.sourceLineId != null) {
+                ids.add(line.sourceLineId);
+            }
+        }
+
+        for (const row of table.rows || []) {
+            for (const cell of row.cells || []) {
+                for (const line of cell.lines || []) {
+                    if (line?.id != null) {
+                        ids.add(line.id);
+                    }
+
+                    if (line?.sourceLineId != null) {
+                        ids.add(line.sourceLineId);
+                    }
+
+                    // Skip the original PDF lines represented by
+                    // synthetic institution lines inside the table.
+                    for (const sourceId of line?.sourceLineIds || []) {
+                        ids.add(sourceId);
+                    }
+                }
+            }
         }
     }
 
     return ids;
 }
+
 
 function getPdfTableTop(rows) {
     let top = Infinity;
@@ -27144,25 +30364,29 @@ function buildStructuredPdfBlocks(
      *
      * Do NOT call isMeaningfulPdfLine() here.
      */
-    const paragraphLines = safeLines.filter(line => {
-        if (!line) {
-            return false;
-        }
-          if (
-            line.id != null
-        ) {
-            return false;
-        }
+    // const paragraphLines = safeLines.filter(line => {
+    //     if (!line) {
+    //         return false;
+    //     }
+    //       if (
+    //         line.id != null
+    //     ) {
+    //         return false;
+    //     }
 
-        // if (
-        //     line.id != null &&
-        //     contactLineIds.has(line.id)
-        // ) {
-        //     return false;
-        // }
+    //     // if (
+    //     //     line.id != null &&
+    //     //     contactLineIds.has(line.id)
+    //     // ) {
+    //     //     return false;
+    //     // }
 
-        return true;
-    });
+    //     return true;
+    // });
+
+    const paragraphLines = safeLines.filter(
+    line => Boolean(line)
+);
 
     /*
      * Existing paragraph/list/heading builder.
@@ -27173,10 +30397,17 @@ function buildStructuredPdfBlocks(
             safeBars
         );
 
-    const blocks = Array.isArray(paragraphBlocks)
+   let blocks = Array.isArray(paragraphBlocks)
         ? paragraphBlocks.slice()
         : [];
 
+        console.log("🔥 PARAGRAPH LINE FILTER", {
+    input: safeLines.length,
+    withId: safeLines.filter(line => line.id != null).length,
+    withoutId: safeLines.filter(line => line.id == null).length
+});
+
+blocks = removeDuplicateEducationHeadingBlocks(blocks);
     /*
      * ------------------------------------------------------------
      * TABLES
@@ -27189,12 +30420,12 @@ function buildStructuredPdfBlocks(
      * ------------------------------------------------------------
      */
 
-    // const detectedTables =
-    //     Array.isArray(structures?.tables)
-    //         ? structures.tables
-    //         : [];
+    const detectedTables =
+        Array.isArray(structures?.tables)
+            ? structures.tables
+            : [];
 
-    const detectedTables = [];
+  //  const detectedTables = [];
 
     for (const table of detectedTables) {
         if (!table) {
@@ -27333,6 +30564,46 @@ function buildStructuredPdfBlocks(
 
         return aTop - bTop;
     });
+
+//     if (Array.isArray(boxes)) {
+//     for (const box of boxes) {
+//         if (!box) {
+//             continue;
+//         }
+
+//         blocks.push({
+//             type: "box",
+//             box,
+//             lines:
+//                 Array.isArray(box.lines)
+//                     ? box.lines
+//                     : [],
+//             top:
+//                 Number(box.y || 0),
+//             bottom:
+//                 Number(box.bottom || 0),
+//             x:
+//                 Number(box.x || 0),
+//             width:
+//                 Number(box.width || 0),
+//             height:
+//                 Number(box.height || 0),
+//             _pdfPageNumber:
+//                 box.pageNumber
+//         });
+//     }
+// }
+
+console.log("🔥 BOX INSERTION TEMPORARILY DISABLED", {
+    boxCount: Array.isArray(boxes) ? boxes.length : 0
+});
+
+blocks.sort(
+    (a, b) =>
+        Number(a.top || 0) -
+        Number(b.top || 0)
+);
+
 
     return blocks;
 }
@@ -27635,92 +30906,110 @@ function isPdfHeadingBlock(block) {
     );
 }
 
+// function isPdfSubheadingBlock(block) {
+
+//     if (!block) {
+//         return false;
+//     }
+
+//     if (block.sectionBar) {
+//         return false;
+//     }
+
+//     const lines =
+//         Array.isArray(block.lines)
+//             ? block.lines
+//             : [];
+
+//     if (
+//         lines.length !== 1
+//     ) {
+//         return false;
+//     }
+
+//     const line =
+//         lines[0];
+
+//     if (
+//         isPdfBulletLine(line)
+//     ) {
+//         return false;
+//     }
+
+//     const fragments =
+//         getPdfLineFragments(line);
+
+//     const meaningful =
+//         fragments.filter(
+//             fragment =>
+//                 getPdfFragmentText(
+//                     fragment
+//                 ).trim()
+//         );
+
+//     if (!meaningful.length) {
+//         return false;
+//     }
+
+//     const text =
+//         meaningful
+//             .map(
+//                 fragment =>
+//                     getPdfFragmentText(
+//                         fragment
+//                     )
+//             )
+//             .join("")
+//             .trim();
+
+//     if (!text) {
+//         return false;
+//     }
+
+//     /*
+//      * Every meaningful fragment must
+//      * actually be bold.
+//      */
+//     const allBold =
+//         meaningful.every(
+//             fragment =>
+//                 Boolean(
+//                     fragment.bold
+//                 )
+//         );
+
+//     if (!allBold) {
+//         return false;
+//     }
+
+//     /*
+//      * Keep ordinary long prose out.
+//      */
+//     if (
+//         text.length > 100
+//     ) {
+//         return false;
+//     }
+
+//     return true;
+// }
+
 function isPdfSubheadingBlock(block) {
 
-    if (!block) {
-        return false;
-    }
-
-    if (block.sectionBar) {
-        return false;
-    }
-
-    const lines =
-        Array.isArray(block.lines)
-            ? block.lines
-            : [];
-
-    if (
-        lines.length !== 1
-    ) {
-        return false;
-    }
-
-    const line =
-        lines[0];
-
-    if (
-        isPdfBulletLine(line)
-    ) {
-        return false;
-    }
-
-    const fragments =
-        getPdfLineFragments(line);
-
-    const meaningful =
-        fragments.filter(
-            fragment =>
-                getPdfFragmentText(
-                    fragment
-                ).trim()
-        );
-
-    if (!meaningful.length) {
-        return false;
-    }
-
-    const text =
-        meaningful
-            .map(
-                fragment =>
-                    getPdfFragmentText(
-                        fragment
-                    )
-            )
-            .join("")
-            .trim();
-
-    if (!text) {
-        return false;
-    }
-
     /*
-     * Every meaningful fragment must
-     * actually be bold.
+     * IMPORTANT:
+     *
+     * A short bold line is NOT automatically a
+     * heading/subheading.
+     *
+     * Otherwise normal bold PDF text gets a
+     * Word heading border.
+     *
+     * Only an explicitly detected PDF section bar
+     * is treated as a heading here.
      */
-    const allBold =
-        meaningful.every(
-            fragment =>
-                Boolean(
-                    fragment.bold
-                )
-        );
 
-    if (!allBold) {
-        return false;
-    }
-
-    /*
-     * Keep ordinary long prose out.
-     */
-    if (
-        text.length > 100
-    ) {
-        return false;
-    }
-
-    return true;
+    return false;
 }
 
 function pdfSafeText(value) {
@@ -27781,6 +31070,939 @@ function getPdfFragmentText(fragment) {
     return "";
 }
 
+// async function detectPdfRectangularBoxes(
+//     page,
+//     lines,
+//     width,
+//     height
+// ) {
+//      console.log(
+//         "🔥🔥🔥 ACTIVE detectPdfRectangularBoxes()",
+//         new Date().toISOString()
+//     );
+
+//     if (
+//         !page ||
+//         typeof page.getOperatorList !== "function"
+//     ) {
+//         return [];
+//     }
+
+//     const pdfjsLib =
+//         typeof window !== "undefined"
+//             ? window.pdfjsLib
+//             : null;
+
+//     const OPS = pdfjsLib?.OPS;
+
+//     if (!OPS) {
+//         console.warn(
+//             "PDF BOX: pdfjs OPS unavailable."
+//         );
+//         return [];
+//     }
+
+//     let operatorList;
+
+//     try {
+//         operatorList =
+//             await page.getOperatorList({
+//                 intent: "display"
+//             });
+//     } catch (error) {
+//         console.warn(
+//             "PDF BOX: unable to inspect drawing operations.",
+//             error
+//         );
+//         return [];
+//     }
+
+//     const fnArray =
+//         Array.isArray(operatorList?.fnArray)
+//             ? operatorList.fnArray
+//             : [];
+
+//     const argsArray =
+//         Array.isArray(operatorList?.argsArray)
+//             ? operatorList.argsArray
+//             : [];
+
+//     console.log(
+//         "PDF BOX OPERATOR COUNTS",
+//         fnArray.reduce(
+//             (result, fn) => {
+//                 const name =
+//                     Object.keys(OPS).find(
+//                         key => OPS[key] === fn
+//                     ) || String(fn);
+
+//                 result[name] =
+//                     (result[name] || 0) + 1;
+
+//                 return result;
+//             },
+//             {}
+//         )
+//     );
+
+//     const boxes = [];
+
+//     /*
+//      * --------------------------------------------------
+//      * Helpers
+//      * --------------------------------------------------
+//      */
+
+//     function applyTransform(
+//         matrix,
+//         x,
+//         y
+//     ) {
+//         if (
+//             !Array.isArray(matrix) ||
+//             matrix.length < 6
+//         ) {
+//             return {
+//                 x,
+//                 y
+//             };
+//         }
+
+//         return {
+//             x:
+//                 matrix[0] * x +
+//                 matrix[2] * y +
+//                 matrix[4],
+
+//             y:
+//                 matrix[1] * x +
+//                 matrix[3] * y +
+//                 matrix[5]
+//         };
+//     }
+
+//     function multiplyTransform(
+//         a,
+//         b
+//     ) {
+//         return [
+//             a[0] * b[0] +
+//                 a[2] * b[1],
+
+//             a[1] * b[0] +
+//                 a[3] * b[1],
+
+//             a[0] * b[2] +
+//                 a[2] * b[3],
+
+//             a[1] * b[2] +
+//                 a[3] * b[3],
+
+//             a[0] * b[4] +
+//                 a[2] * b[5] +
+//                 a[4],
+
+//             a[1] * b[4] +
+//                 a[3] * b[5] +
+//                 a[5]
+//         ];
+//     }
+
+//     function makeBoxFromPoints(
+//         points
+//     ) {
+//         if (
+//             !Array.isArray(points) ||
+//             points.length < 4
+//         ) {
+//             return null;
+//         }
+
+//         const xs = points
+//             .map(point => Number(point?.x))
+//             .filter(Number.isFinite);
+
+//         const ys = points
+//             .map(point => Number(point?.y))
+//             .filter(Number.isFinite);
+
+//         if (
+//             xs.length < 4 ||
+//             ys.length < 4
+//         ) {
+//             return null;
+//         }
+
+//         const left =
+//             Math.min(...xs);
+
+//         const right =
+//             Math.max(...xs);
+
+//         const topPdf =
+//             Math.min(...ys);
+
+//         const bottomPdf =
+//             Math.max(...ys);
+
+//         const boxWidth =
+//             right - left;
+
+//         const boxHeight =
+//             bottomPdf - topPdf;
+
+//         if (
+//             !Number.isFinite(boxWidth) ||
+//             !Number.isFinite(boxHeight)
+//         ) {
+//             return null;
+//         }
+
+//         /*
+//          * Ignore tiny paths.
+//          */
+//         if (
+//             boxWidth < 20 ||
+//             boxHeight < 8
+//         ) {
+//             return null;
+//         }
+
+//         /*
+//          * Ignore full-page rectangles.
+//          */
+//         if (
+//             boxWidth > width * 0.98 &&
+//             boxHeight > height * 0.98
+//         ) {
+//             return null;
+//         }
+
+//         /*
+//          * A rectangle should have approximately
+//          * four corners, not a long arbitrary path.
+//          */
+//         const tolerance = 2;
+
+//         const uniqueCorners = [];
+
+//         for (const point of points) {
+//             const duplicate =
+//                 uniqueCorners.some(
+//                     existing =>
+//                         Math.abs(
+//                             existing.x -
+//                                 point.x
+//                         ) <= tolerance &&
+//                         Math.abs(
+//                             existing.y -
+//                                 point.y
+//                         ) <= tolerance
+//                 );
+
+//             if (!duplicate) {
+//                 uniqueCorners.push({
+//                     x: point.x,
+//                     y: point.y
+//                 });
+//             }
+//         }
+
+//         if (
+//             uniqueCorners.length < 4
+//         ) {
+//             return null;
+//         }
+
+//         return {
+//             left,
+//             right,
+//             topPdf,
+//             bottomPdf,
+//             boxWidth,
+//             boxHeight
+//         };
+//     }
+
+//     function getContainedLines(
+//         left,
+//         top,
+//         right,
+//         bottom
+//     ) {
+//         return (
+//             Array.isArray(lines)
+//                 ? lines
+//                 : []
+//         ).filter(line => {
+//             if (!line) {
+//                 return false;
+//             }
+
+//             const lineLeft =
+//                 Number(
+//                     line.left ??
+//                     line.x ??
+//                     0
+//                 );
+
+//             const lineTop =
+//                 Number(
+//                     line.top ??
+//                     line.y ??
+//                     0
+//                 );
+
+//             const lineWidth =
+//                 Number(
+//                     line.width ??
+//                     0
+//                 );
+
+//             const lineHeight =
+//                 Number(
+//                     line.height ??
+//                     line.fontSize ??
+//                     10
+//                 );
+
+//             const lineRight =
+//                 Number.isFinite(
+//                     line.right
+//                 )
+//                     ? Number(line.right)
+//                     : lineLeft +
+//                       lineWidth;
+
+//             const lineBottom =
+//                 Number.isFinite(
+//                     line.bottom
+//                 )
+//                     ? Number(line.bottom)
+//                     : lineTop +
+//                       lineHeight;
+
+//             if (
+//                 !Number.isFinite(lineLeft) ||
+//                 !Number.isFinite(lineTop) ||
+//                 !Number.isFinite(lineRight) ||
+//                 !Number.isFinite(lineBottom)
+//             ) {
+//                 return false;
+//             }
+
+//             const centerX =
+//                 (lineLeft + lineRight) /
+//                 2;
+
+//             const centerY =
+//                 (lineTop + lineBottom) /
+//                 2;
+
+//             return (
+//                 centerX >= left - 2 &&
+//                 centerX <= right + 2 &&
+//                 centerY >= top - 2 &&
+//                 centerY <= bottom + 2
+//             );
+//         });
+//     }
+
+//     function addBox(
+//         geometry,
+//         stroked,
+//         filled,
+//         source
+//     ) {
+//         if (!geometry) {
+//             return;
+//         }
+
+//         const {
+//             left,
+//             right,
+//             topPdf,
+//             bottomPdf,
+//             boxWidth,
+//             boxHeight
+//         } = geometry;
+
+//         const top =
+//             height - bottomPdf;
+
+//         const bottom =
+//             height - topPdf;
+
+//         const boxLines =
+//             getContainedLines(
+//                 left,
+//                 top,
+//                 right,
+//                 bottom
+//             );
+
+//         boxes.push({
+//             id:
+//                 `pdf-box-${boxes.length + 1}`,
+
+//             x: left,
+//             y: top,
+
+//             width: boxWidth,
+//             height:
+//                 bottom - top,
+
+//             right,
+//             bottom,
+
+//             lines: boxLines,
+
+//             stroked:
+//                 Boolean(stroked),
+
+//             filled:
+//                 Boolean(filled),
+
+//             source
+//         });
+//     }
+
+//     /*
+//      * --------------------------------------------------
+//      * Graphics state
+//      * --------------------------------------------------
+//      */
+
+//     let ctm = [
+//         1, 0,
+//         0, 1,
+//         0, 0
+//     ];
+
+//     const ctmStack = [];
+
+//     /*
+//      * Current path.
+//      */
+//     let currentPath = [];
+
+//     let pathStart = null;
+
+//     /*
+//      * Whether the current path is going to be
+//      * painted.
+//      */
+//     function inspectPaintOperation(
+//         startIndex
+//     ) {
+//         const max =
+//             Math.min(
+//                 startIndex + 20,
+//                 fnArray.length
+//             );
+
+//         for (
+//             let j = startIndex;
+//             j < max;
+//             j++
+//         ) {
+//             const op =
+//                 fnArray[j];
+
+//             if (
+//                 op === OPS.stroke ||
+//                 op === OPS.closeStroke ||
+//                 op === OPS.fillStroke ||
+//                 op === OPS.eoFillStroke ||
+//                 op === OPS.closeFillStroke ||
+//                 op === OPS.closeEOFillStroke
+//             ) {
+//                 return {
+//                     stroked: true,
+//                     filled:
+//                         op === OPS.fillStroke ||
+//                         op === OPS.eoFillStroke ||
+//                         op === OPS.closeFillStroke ||
+//                         op === OPS.closeEOFillStroke
+//                 };
+//             }
+
+//             if (
+//                 op === OPS.fill ||
+//                 op === OPS.eoFill
+//             ) {
+//                 return {
+//                     stroked: false,
+//                     filled: true
+//                 };
+//             }
+
+//             /*
+//              * A new path starts, so stop searching
+//              * for the paint operation belonging to
+//              * the previous path.
+//              */
+//             if (
+//                 op === OPS.constructPath ||
+//                 op === OPS.rectangle ||
+//                 op === OPS.moveTo
+//             ) {
+//                 break;
+//             }
+//         }
+
+//         return {
+//             stroked: false,
+//             filled: false
+//         };
+//     }
+
+//     /*
+//      * --------------------------------------------------
+//      * Process operator list
+//      * --------------------------------------------------
+//      */
+
+//     for (
+//         let i = 0;
+//         i < fnArray.length;
+//         i++
+//     ) {
+//         const fn =
+//             fnArray[i];
+
+//         const args =
+//             argsArray[i];
+
+//         /*
+//          * Save graphics state.
+//          */
+//         if (fn === OPS.save) {
+//             ctmStack.push(
+//                 ctm.slice()
+//             );
+//             continue;
+//         }
+
+//         /*
+//          * Restore graphics state.
+//          */
+//         if (fn === OPS.restore) {
+//             if (ctmStack.length) {
+//                 ctm =
+//                     ctmStack.pop();
+//             }
+//             continue;
+//         }
+
+//         /*
+//          * Transform.
+//          */
+//         if (
+//             fn === OPS.transform &&
+//             Array.isArray(args) &&
+//             args.length >= 6
+//         ) {
+//             ctm =
+//                 multiplyTransform(
+//                     ctm,
+//                     args.map(Number)
+//                 );
+
+//             continue;
+//         }
+
+//         /*
+//          * ------------------------------------------------
+//          * Direct rectangle operator
+//          * ------------------------------------------------
+//          */
+
+//         if (fn === OPS.rectangle) {
+//             if (
+//                 !Array.isArray(args) ||
+//                 args.length < 4
+//             ) {
+//                 continue;
+//             }
+
+//             const x =
+//                 Number(args[0]);
+
+//             const y =
+//                 Number(args[1]);
+
+//             const w =
+//                 Number(args[2]);
+
+//             const h =
+//                 Number(args[3]);
+
+//             if (
+//                 !Number.isFinite(x) ||
+//                 !Number.isFinite(y) ||
+//                 !Number.isFinite(w) ||
+//                 !Number.isFinite(h)
+//             ) {
+//                 continue;
+//             }
+
+//             const p1 =
+//                 applyTransform(
+//                     ctm,
+//                     x,
+//                     y
+//                 );
+
+//             const p2 =
+//                 applyTransform(
+//                     ctm,
+//                     x + w,
+//                     y
+//                 );
+
+//             const p3 =
+//                 applyTransform(
+//                     ctm,
+//                     x + w,
+//                     y + h
+//                 );
+
+//             const p4 =
+//                 applyTransform(
+//                     ctm,
+//                     x,
+//                     y + h
+//                 );
+
+//             const geometry =
+//                 makeBoxFromPoints([
+//                     p1,
+//                     p2,
+//                     p3,
+//                     p4
+//                 ]);
+
+//             const paint =
+//                 inspectPaintOperation(
+//                     i + 1
+//                 );
+
+//             if (
+//                 !paint.stroked &&
+//                 !paint.filled
+//             ) {
+//                 continue;
+//             }
+
+//             addBox(
+//                 geometry,
+//                 paint.stroked,
+//                 paint.filled,
+//                 "pdf-rectangle"
+//             );
+
+//             continue;
+//         }
+
+//         /*
+//          * ------------------------------------------------
+//          * Constructed path
+//          * ------------------------------------------------
+//          */
+
+//         if (
+//             fn === OPS.constructPath
+//         ) {
+//             if (
+//                 !Array.isArray(args) ||
+//                 args.length < 2
+//             ) {
+//                 continue;
+//             }
+
+//             const pathOps =
+//                 Array.isArray(args[0])
+//                     ? args[0]
+//                     : [];
+
+//             const pathArgs =
+//                 Array.isArray(args[1])
+//                     ? args[1]
+//                     : [];
+
+//             if (!pathOps.length) {
+//                 continue;
+//             }
+
+//             const points = [];
+
+//             let argIndex = 0;
+
+//             for (
+//                 const pathOp of pathOps
+//             ) {
+//                 if (
+//                     pathOp === OPS.rectangle
+//                 ) {
+//                     if (
+//                         argIndex + 3 >=
+//                         pathArgs.length
+//                     ) {
+//                         break;
+//                     }
+
+//                     const x =
+//                         Number(
+//                             pathArgs[argIndex++]
+//                         );
+
+//                     const y =
+//                         Number(
+//                             pathArgs[argIndex++]
+//                         );
+
+//                     const w =
+//                         Number(
+//                             pathArgs[argIndex++]
+//                         );
+
+//                     const h =
+//                         Number(
+//                             pathArgs[argIndex++]
+//                         );
+
+//                     if (
+//                         Number.isFinite(x) &&
+//                         Number.isFinite(y) &&
+//                         Number.isFinite(w) &&
+//                         Number.isFinite(h)
+//                     ) {
+//                         points.push(
+//                             applyTransform(
+//                                 ctm,
+//                                 x,
+//                                 y
+//                             ),
+//                             applyTransform(
+//                                 ctm,
+//                                 x + w,
+//                                 y
+//                             ),
+//                             applyTransform(
+//                                 ctm,
+//                                 x + w,
+//                                 y + h
+//                             ),
+//                             applyTransform(
+//                                 ctm,
+//                                 x,
+//                                 y + h
+//                             )
+//                         );
+//                     }
+
+//                     continue;
+//                 }
+
+//                 if (
+//                     pathOp === OPS.moveTo
+//                 ) {
+//                     if (
+//                         argIndex + 1 >=
+//                         pathArgs.length
+//                     ) {
+//                         break;
+//                     }
+
+//                     const x =
+//                         Number(
+//                             pathArgs[argIndex++]
+//                         );
+
+//                     const y =
+//                         Number(
+//                             pathArgs[argIndex++]
+//                         );
+
+//                     if (
+//                         Number.isFinite(x) &&
+//                         Number.isFinite(y)
+//                     ) {
+//                         const point =
+//                             applyTransform(
+//                                 ctm,
+//                                 x,
+//                                 y
+//                             );
+
+//                         points.push(point);
+
+//                         pathStart =
+//                             point;
+//                     }
+
+//                     continue;
+//                 }
+
+//                 if (
+//                     pathOp === OPS.lineTo
+//                 ) {
+//                     if (
+//                         argIndex + 1 >=
+//                         pathArgs.length
+//                     ) {
+//                         break;
+//                     }
+
+//                     const x =
+//                         Number(
+//                             pathArgs[argIndex++]
+//                         );
+
+//                     const y =
+//                         Number(
+//                             pathArgs[argIndex++]
+//                         );
+
+//                     if (
+//                         Number.isFinite(x) &&
+//                         Number.isFinite(y)
+//                     ) {
+//                         points.push(
+//                             applyTransform(
+//                                 ctm,
+//                                 x,
+//                                 y
+//                             )
+//                         );
+//                     }
+
+//                     continue;
+//                 }
+
+//                 if (
+//                     pathOp === OPS.curveTo
+//                 ) {
+//                     /*
+//                      * Six coordinates.
+//                      */
+//                     argIndex += 6;
+//                     continue;
+//                 }
+
+//                 if (
+//                     pathOp === OPS.curveTo2
+//                 ) {
+//                     argIndex += 4;
+//                     continue;
+//                 }
+
+//                 if (
+//                     pathOp === OPS.curveTo3
+//                 ) {
+//                     argIndex += 4;
+//                     continue;
+//                 }
+
+//                 if (
+//                     pathOp === OPS.closePath
+//                 ) {
+//                     if (pathStart) {
+//                         points.push({
+//                             ...pathStart
+//                         });
+//                     }
+
+//                     continue;
+//                 }
+//             }
+
+//             if (
+//                 points.length < 4
+//             ) {
+//                 continue;
+//             }
+
+//             const geometry =
+//                 makeBoxFromPoints(
+//                     points
+//                 );
+
+//             if (!geometry) {
+//                 continue;
+//             }
+
+//             const paint =
+//                 inspectPaintOperation(
+//                     i + 1
+//                 );
+
+//             if (
+//                 !paint.stroked &&
+//                 !paint.filled
+//             ) {
+//                 continue;
+//             }
+
+//             addBox(
+//                 geometry,
+//                 paint.stroked,
+//                 paint.filled,
+//                 "pdf-constructPath"
+//             );
+//         }
+//     }
+
+//     /*
+//      * --------------------------------------------------
+//      * Remove duplicates
+//      * --------------------------------------------------
+//      */
+
+//     const unique = [];
+
+//     for (const box of boxes) {
+//         const duplicate =
+//             unique.some(existing =>
+//                 Math.abs(
+//                     existing.x -
+//                         box.x
+//                 ) < 1 &&
+//                 Math.abs(
+//                     existing.y -
+//                         box.y
+//                 ) < 1 &&
+//                 Math.abs(
+//                     existing.width -
+//                         box.width
+//                 ) < 1 &&
+//                 Math.abs(
+//                     existing.height -
+//                         box.height
+//                 ) < 1
+//             );
+
+//         if (!duplicate) {
+//             unique.push(box);
+//         }
+//     }
+
+//     console.log(
+//         "PDF BOX DETECTOR RESULT",
+//         {
+//             count: unique.length,
+//             boxes: unique
+//         }
+//     );
+
+//     return unique.sort(
+//         (a, b) =>
+//             a.y - b.y ||
+//             a.x - b.x
+//     );
+// }
+
 async function detectPdfRectangularBoxes(
     page,
     lines,
@@ -27802,6 +32024,9 @@ async function detectPdfRectangularBoxes(
     const OPS = pdfjsLib?.OPS;
 
     if (!OPS) {
+        console.warn(
+            "PDF WORD: pdfjs OPS unavailable."
+        );
         return [];
     }
 
@@ -27814,7 +32039,7 @@ async function detectPdfRectangularBoxes(
             });
     } catch (error) {
         console.warn(
-            "PDF WORD: unable to inspect PDF drawing operations.",
+            "PDF WORD: unable to inspect drawing operations.",
             error
         );
         return [];
@@ -27830,46 +32055,188 @@ async function detectPdfRectangularBoxes(
             ? operatorList.argsArray
             : [];
 
+    console.log(
+        "🔥 PDF DRAWING OPERATIONS",
+        {
+            total: fnArray.length,
+            rectangleOp: OPS.rectangle,
+            constructPathOp: OPS.constructPath,
+            moveToOp: OPS.moveTo,
+            lineToOp: OPS.lineTo,
+            curveToOp: OPS.curveTo,
+            closePathOp: OPS.closePath,
+            strokeOp: OPS.stroke,
+            fillOp: OPS.fill,
+            fillStrokeOp: OPS.fillStroke
+        }
+    );
+
     const boxes = [];
+
+    /*
+     * Convert PDF coordinates into the same top-left
+     * coordinate system used by your extracted lines.
+     */
+    function pdfRectToTopLeft(
+        x1,
+        y1,
+        x2,
+        y2
+    ) {
+        const left =
+            Math.min(x1, x2);
+
+        const right =
+            Math.max(x1, x2);
+
+        const bottomPdf =
+            Math.min(y1, y2);
+
+        const topPdf =
+            Math.max(y1, y2);
+
+        return {
+            x: left,
+            y: height - topPdf,
+            width: right - left,
+            height:
+                topPdf - bottomPdf,
+            right,
+            bottom:
+                height - bottomPdf
+        };
+    }
+
+    function addCandidate(
+        left,
+        topPdf,
+        right,
+        bottomPdf,
+        source,
+        filled,
+        stroked
+    ) {
+        const rect =
+            pdfRectToTopLeft(
+                left,
+                topPdf,
+                right,
+                bottomPdf
+            );
+
+        if (
+            rect.width < 20 ||
+            rect.height < 8
+        ) {
+            return;
+        }
+
+        if (
+            rect.width >
+                width * 0.99 &&
+            rect.height >
+                height * 0.99
+        ) {
+            return;
+        }
+
+        const containedLines =
+            (Array.isArray(lines)
+                ? lines
+                : []
+            ).filter(line => {
+                if (!line) {
+                    return false;
+                }
+
+                const lineLeft =
+                    Number(line.x || 0);
+
+                const lineTop =
+                    Number(
+                        line.top ??
+                        line.y ??
+                        0
+                    );
+
+                const lineWidth =
+                    Number(line.width || 0);
+
+                const lineHeight =
+                    Number(
+                        line.height ??
+                        line.fontSize ??
+                        10
+                    );
+
+                const lineRight =
+                    lineLeft + lineWidth;
+
+                const lineBottom =
+                    lineTop + lineHeight;
+
+                const centerX =
+                    (
+                        lineLeft +
+                        lineRight
+                    ) / 2;
+
+                const centerY =
+                    (
+                        lineTop +
+                        lineBottom
+                    ) / 2;
+
+                return (
+                    centerX >= rect.x &&
+                    centerX <= rect.right &&
+                    centerY >= rect.y &&
+                    centerY <= rect.bottom
+                );
+            });
+
+        boxes.push({
+            id:
+                `pdf-box-${boxes.length + 1}`,
+
+            x: rect.x,
+            y: rect.y,
+            width: rect.width,
+            height: rect.height,
+            right: rect.right,
+            bottom: rect.bottom,
+
+            lines: containedLines,
+
+            filled:
+                Boolean(filled),
+
+            stroked:
+                Boolean(stroked),
+
+            source
+        });
+    }
+
+    /*
+     * --------------------------------------------------
+     * 1. Normal PDF rectangles
+     * --------------------------------------------------
+     */
 
     for (
         let i = 0;
         i < fnArray.length;
         i++
     ) {
-        const fn = fnArray[i];
-const args = argsArray[i];
-        
-    if (
-    fn === OPS.constructPath ||
-    fn === OPS.rectangle ||
-    fn === OPS.moveTo ||
-    fn === OPS.lineTo ||
-    fn === OPS.transform ||
-    fn === OPS.save ||
-    fn === OPS.restore
-) {
-    console.log("PDF TABLE DRAW OP", {
-        index: i,
-        fn,
-        rectangle: OPS.rectangle,
-        constructPath: OPS.constructPath,
-        moveTo: OPS.moveTo,
-        lineTo: OPS.lineTo,
-        transform: OPS.transform,
-        save: OPS.save,
-        restore: OPS.restore,
-        args
-    });
-}
-        if (
-            fnArray[i] !== OPS.rectangle
-        ) {
-            continue;
-        }
+        const fn =
+            fnArray[i];
 
+        const args =
+            argsArray[i];
 
         if (
+            fn !== OPS.rectangle ||
             !Array.isArray(args) ||
             args.length < 4
         ) {
@@ -27888,17 +32255,6 @@ const args = argsArray[i];
         const rectHeight =
             Number(args[3]);
 
-            console.log(
-    "PDF RECTANGLE CANDIDATE",
-    {
-        x,
-        y,
-        width: rectWidth,
-        height: rectHeight,
-        op: fnArray[i]
-    }
-);
-
         if (
             !Number.isFinite(x) ||
             !Number.isFinite(y) ||
@@ -27908,241 +32264,1053 @@ const args = argsArray[i];
             continue;
         }
 
+        let filled = false;
+        let stroked = false;
+
+        /*
+         * The paint operator can occur shortly after
+         * the rectangle operation.
+         */
+        for (
+            let j = i + 1;
+            j < Math.min(
+                i + 20,
+                fnArray.length
+            );
+            j++
+        ) {
+            const next =
+                fnArray[j];
+
+            if (
+                next === OPS.fill ||
+                next === OPS.eoFill
+            ) {
+                filled = true;
+                break;
+            }
+
+            if (
+                next === OPS.stroke ||
+                next === OPS.closeStroke ||
+                next === OPS.fillStroke ||
+                next === OPS.eoFillStroke ||
+                next === OPS.closeFillStroke ||
+                next === OPS.closeEOFillStroke
+            ) {
+                stroked =
+                    next === OPS.stroke ||
+                    next === OPS.closeStroke ||
+                    next === OPS.fillStroke ||
+                    next === OPS.eoFillStroke ||
+                    next === OPS.closeFillStroke ||
+                    next === OPS.closeEOFillStroke;
+
+                if (
+                    next === OPS.fillStroke ||
+                    next === OPS.eoFillStroke ||
+                    next === OPS.closeFillStroke ||
+                    next === OPS.closeEOFillStroke
+                ) {
+                    filled = true;
+                }
+
+                break;
+            }
+
+            /*
+             * Another geometry operation means
+             * this rectangle has ended.
+             */
+            if (
+                next === OPS.rectangle ||
+                next === OPS.moveTo ||
+                next === OPS.lineTo ||
+                next === OPS.constructPath
+            ) {
+                break;
+            }
+        }
+
+        if (
+            filled ||
+            stroked
+        ) {
+            addCandidate(
+                x,
+                y,
+                x + rectWidth,
+                y + rectHeight,
+                "pdf-rectangle",
+                filled,
+                stroked
+            );
+        }
+    }
+
+    /*
+     * --------------------------------------------------
+     * 2. Rounded rectangles / arbitrary closed paths
+     *
+     * This is the important part for your page-1 header.
+     * The PDF does NOT encode that rounded box as a simple
+     * OPS.rectangle.
+     * --------------------------------------------------
+     */
+
+    let pathPoints = [];
+    let pathHasCurve = false;
+
+    function resetPath() {
+        pathPoints = [];
+        pathHasCurve = false;
+    }
+
+    function addPoint(
+        x,
+        y
+    ) {
+        if (
+            Number.isFinite(x) &&
+            Number.isFinite(y)
+        ) {
+            pathPoints.push({
+                x,
+                y
+            });
+        }
+    }
+
+    function finishPath(
+        source
+    ) {
+        if (
+            pathPoints.length < 4
+        ) {
+            resetPath();
+            return;
+        }
+
+        const xs =
+            pathPoints.map(
+                point => point.x
+            );
+
+        const ys =
+            pathPoints.map(
+                point => point.y
+            );
+
+        const left =
+            Math.min(...xs);
+
+        const right =
+            Math.max(...xs);
+
+        const topPdf =
+            Math.max(...ys);
+
+        const bottomPdf =
+            Math.min(...ys);
+
+        const pathWidth =
+            right - left;
+
+        const pathHeight =
+            topPdf - bottomPdf;
+
+        /*
+         * Only consider reasonably box-like paths.
+         * This prevents ordinary text/vector artwork
+         * from becoming boxes.
+         */
+        if (
+            pathWidth >= 20 &&
+            pathHeight >= 8 &&
+            pathWidth <= width * 0.99 &&
+            pathHeight <= height * 0.99
+        ) {
+            /*
+             * A rectangle-like aspect ratio is preferred.
+             * The header qualifies because it is a wide
+             * rounded rectangle.
+             */
+            const ratio =
+                pathWidth /
+                Math.max(
+                    pathHeight,
+                    1
+                );
+
+            if (
+                ratio >= 1.2 ||
+                pathHasCurve
+            ) {
+                addCandidate(
+                    left,
+                    bottomPdf,
+                    right,
+                    topPdf,
+                    source,
+                    true,
+                    true
+                );
+            }
+        }
+
+        resetPath();
+    }
+
+    for (
+        let i = 0;
+        i < fnArray.length;
+        i++
+    ) {
+        const fn =
+            fnArray[i];
+
+        const args =
+            argsArray[i];
+
+        if (
+            fn === OPS.save ||
+            fn === OPS.restore
+        ) {
+            continue;
+        }
+
+        if (
+            fn === OPS.moveTo &&
+            Array.isArray(args) &&
+            args.length >= 2
+        ) {
+            /*
+             * A new moveTo normally starts a new path.
+             */
+            if (
+                pathPoints.length
+            ) {
+                resetPath();
+            }
+
+            addPoint(
+                Number(args[0]),
+                Number(args[1])
+            );
+
+            continue;
+        }
+
+        if (
+            fn === OPS.lineTo &&
+            Array.isArray(args) &&
+            args.length >= 2
+        ) {
+            addPoint(
+                Number(args[0]),
+                Number(args[1])
+            );
+
+            continue;
+        }
+
+        if (
+            fn === OPS.curveTo &&
+            Array.isArray(args) &&
+            args.length >= 6
+        ) {
+            pathHasCurve = true;
+
+            /*
+             * For bounding-box purposes we need the
+             * control/end points.
+             */
+            addPoint(
+                Number(args[0]),
+                Number(args[1])
+            );
+
+            addPoint(
+                Number(args[2]),
+                Number(args[3])
+            );
+
+            addPoint(
+                Number(args[4]),
+                Number(args[5])
+            );
+
+            continue;
+        }
+
+        if (
+            fn === OPS.closePath
+        ) {
+            continue;
+        }
+
+        if (
+            fn === OPS.stroke ||
+            fn === OPS.closeStroke ||
+            fn === OPS.fill ||
+            fn === OPS.eoFill ||
+            fn === OPS.fillStroke ||
+            fn === OPS.eoFillStroke ||
+            fn === OPS.closeFillStroke ||
+            fn === OPS.closeEOFillStroke
+        ) {
+            const isFill =
+                fn === OPS.fill ||
+                fn === OPS.eoFill ||
+                fn === OPS.fillStroke ||
+                fn === OPS.eoFillStroke ||
+                fn === OPS.closeFillStroke ||
+                fn === OPS.closeEOFillStroke;
+
+            const isStroke =
+                fn === OPS.stroke ||
+                fn === OPS.closeStroke ||
+                fn === OPS.fillStroke ||
+                fn === OPS.eoFillStroke ||
+                fn === OPS.closeFillStroke ||
+                fn === OPS.closeEOFillStroke;
+
+            if (
+                pathPoints.length >= 4
+            ) {
+                finishPath(
+                    "pdf-vector-path"
+                );
+            }
+
+            continue;
+        }
+
+        /*
+         * constructPath contains multiple path commands
+         * in one operation. Its arguments vary slightly
+         * across PDF.js versions, so don't discard it.
+         */
+        if (
+            fn === OPS.constructPath &&
+            Array.isArray(args)
+        ) {
+            /*
+             * Start fresh. We mainly need the numeric
+             * coordinates to determine the bounding box.
+             */
+            resetPath();
+
+            const commands =
+                args[0];
+
+            const coords =
+                args[1];
+
+            if (
+                Array.isArray(commands) &&
+                Array.isArray(coords)
+            ) {
+                let cIndex = 0;
+
+                for (
+                    const command of commands
+                ) {
+                    if (
+                        command === OPS.moveTo
+                    ) {
+                        addPoint(
+                            Number(coords[cIndex]),
+                            Number(coords[cIndex + 1])
+                        );
+                        cIndex += 2;
+                    } else if (
+                        command === OPS.lineTo
+                    ) {
+                        addPoint(
+                            Number(coords[cIndex]),
+                            Number(coords[cIndex + 1])
+                        );
+                        cIndex += 2;
+                    } else if (
+                        command === OPS.curveTo
+                    ) {
+                        pathHasCurve = true;
+
+                        for (
+                            let k = 0;
+                            k < 6;
+                            k += 2
+                        ) {
+                            addPoint(
+                                Number(coords[cIndex + k]),
+                                Number(coords[cIndex + k + 1])
+                            );
+                        }
+
+                        cIndex += 6;
+                    } else if (
+                        command === OPS.rectangle
+                    ) {
+                        const x =
+                            Number(coords[cIndex]);
+
+                        const y =
+                            Number(coords[cIndex + 1]);
+
+                        const w =
+                            Number(coords[cIndex + 2]);
+
+                        const h =
+                            Number(coords[cIndex + 3]);
+
+                        addPoint(x, y);
+                        addPoint(
+                            x + w,
+                            y + h
+                        );
+
+                        cIndex += 4;
+                    }
+                }
+            }
+
+            continue;
+        }
+    }
+
+    /*
+     * --------------------------------------------------
+     * Remove duplicates / nested graphics.
+     * --------------------------------------------------
+     */
+
+    const unique = [];
+
+    for (
+        const box of boxes
+    ) {
+        const duplicate =
+            unique.some(
+                existing =>
+                    Math.abs(
+                        existing.x -
+                        box.x
+                    ) < 1 &&
+                    Math.abs(
+                        existing.y -
+                        box.y
+                    ) < 1 &&
+                    Math.abs(
+                        existing.width -
+                        box.width
+                    ) < 1 &&
+                    Math.abs(
+                        existing.height -
+                        box.height
+                    ) < 1
+            );
+
+        if (
+            !duplicate
+        ) {
+            unique.push(box);
+        }
+    }
+
+    /*
+     * Prefer the outermost meaningful box when
+     * several graphics are nested inside it.
+     */
+    const filtered =
+        unique.filter(
+            box => {
+                return !unique.some(
+                    other =>
+                        other !== box &&
+                        other.x <= box.x + 1 &&
+                        other.y <= box.y + 1 &&
+                        other.right >= box.right - 1 &&
+                        other.bottom >= box.bottom - 1 &&
+                        (
+                            other.width >
+                            box.width + 4 ||
+                            other.height >
+                            box.height + 4
+                        )
+                );
+            }
+        );
+
+    const result =
+        filtered.sort(
+            (a, b) =>
+                a.y - b.y ||
+                a.x - b.x
+        );
+
+    console.log(
+        "🔥🔥🔥 FINAL GENERIC PDF BOX DETECTION",
+        result
+    );
+
+    return result;
+}
+
+function detectPdfGraySectionBars(
+    operatorList,
+    width,
+    height
+) {
+    const pdfjsLib =
+        typeof window !== "undefined"
+            ? window.pdfjsLib
+            : null;
+
+    const OPS =
+        pdfjsLib?.OPS;
+
+    if (
+        !OPS ||
+        !operatorList
+    ) {
+        return [];
+    }
+
+    const fnArray =
+        Array.isArray(
+            operatorList.fnArray
+        )
+            ? operatorList.fnArray
+            : [];
+
+    const argsArray =
+        Array.isArray(
+            operatorList.argsArray
+        )
+            ? operatorList.argsArray
+            : [];
+
+    const bars = [];
+
+    /*
+     * We deliberately accept PDF rectangles that are
+     * painted with fill/fillStroke.
+     *
+     * The gray test is primarily based on geometry
+     * here because PDF.js operator lists do not expose
+     * the current fill color directly in the rectangle
+     * operation.
+     */
+
+    for (
+        let i = 0;
+        i < fnArray.length;
+        i++
+    ) {
+        if (
+            fnArray[i] !== OPS.rectangle
+        ) {
+            continue;
+        }
+
+        const args =
+            argsArray[i];
+
+        if (
+            !Array.isArray(args) ||
+            args.length < 4
+        ) {
+            continue;
+        }
+
+        const x =
+            Number(args[0]);
+
+        const y =
+            Number(args[1]);
+
+        const w =
+            Number(args[2]);
+
+        const h =
+            Number(args[3]);
+
+        if (
+            !Number.isFinite(x) ||
+            !Number.isFinite(y) ||
+            !Number.isFinite(w) ||
+            !Number.isFinite(h)
+        ) {
+            continue;
+        }
+
+        const absW =
+            Math.abs(w);
+
+        const absH =
+            Math.abs(h);
+
+        /*
+         * Section bars are very thin and wide.
+         *
+         * This intentionally excludes the large header
+         * container and normal small graphics.
+         */
+        if (
+            absW < width * 0.45 ||
+            absH < 1 ||
+            absH > 10
+        ) {
+            continue;
+        }
+
+        let painted =
+            false;
+
+        for (
+            let j = i + 1;
+            j < Math.min(
+                i + 15,
+                fnArray.length
+            );
+            j++
+        ) {
+            const op =
+                fnArray[j];
+
+            if (
+                op === OPS.fill ||
+                op === OPS.eoFill ||
+                op === OPS.fillStroke ||
+                op === OPS.eoFillStroke ||
+                op === OPS.closeFillStroke ||
+                op === OPS.closeEOFillStroke
+            ) {
+                painted = true;
+                break;
+            }
+
+            if (
+                op === OPS.rectangle ||
+                op === OPS.moveTo ||
+                op === OPS.lineTo ||
+                op === OPS.constructPath
+            ) {
+                break;
+            }
+        }
+
+        if (!painted) {
+            continue;
+        }
+
         const left =
             Math.min(
                 x,
-                x + rectWidth
+                x + w
             );
 
         const right =
             Math.max(
                 x,
-                x + rectWidth
+                x + w
             );
 
         const bottomPdf =
             Math.min(
                 y,
-                y + rectHeight
+                y + h
             );
 
         const topPdf =
             Math.max(
                 y,
-                y + rectHeight
+                y + h
             );
 
-        const boxWidth =
-            right - left;
+        bars.push({
+            x: left,
+            y:
+                height -
+                topPdf,
+            width:
+                right -
+                left,
+            height:
+                topPdf -
+                bottomPdf,
+            right,
+            bottom:
+                height -
+                bottomPdf,
+            source:
+                "pdf-gray-section-bar"
+        });
+    }
 
-        const boxHeight =
-            topPdf - bottomPdf;
+    return bars;
+}
 
-        /*
-         * Ignore microscopic rectangles.
-         */
-        if (
-            boxWidth < 20 ||
-            boxHeight < 8
-        ) {
-            continue;
-        }
-
-        /*
-         * Ignore rectangles that are essentially
-         * the entire page.
-         */
-        if (
-            boxWidth > width * 0.98 &&
-            boxHeight > height * 0.98
-        ) {
-            continue;
-        }
-
-        /*
-         * Look at the drawing operation that
-         * consumes this rectangle path.
-         *
-         * We want stroked rectangles:
-         *
-         * stroke
-         * closeStroke
-         * fillStroke
-         * eoFillStroke
-         * closeFillStroke
-         * closeEOFillStroke
-         */
-
-
-const strokeOps = new Set([
-    OPS.stroke,
-    OPS.closeStroke,
-    OPS.fillStroke,
-    OPS.eoFillStroke,
-    OPS.closeFillStroke,
-    OPS.closeEOFillStroke
-]);
-
-let stroked = false;
-
-for (
-    let j = i + 1;
-    j < Math.min(i + 30, fnArray.length);
-    j++
+function detectPdfGrayFilledBoxesFromCanvas(
+    canvas,
+    pageWidth,
+    pageHeight
 ) {
-    const nextOp = fnArray[j];
-
-    if (strokeOps.has(nextOp)) {
-        stroked = true;
-        break;
-    }
-
-    // A second path means the previous rectangle
-    // was not necessarily the shape being painted.
     if (
-        nextOp === OPS.rectangle ||
-        nextOp === OPS.moveTo ||
-        nextOp === OPS.lineTo ||
-        nextOp === OPS.curveTo ||
-        nextOp === OPS.constructPath 
-        
+        !canvas ||
+        !canvas.width ||
+        !canvas.height
     ) {
-        break;
+        return [];
     }
 
-    
-            if (
-                nextOp === OPS.stroke ||
-                nextOp === OPS.closeStroke ||
-                nextOp === OPS.fillStroke ||
-                nextOp === OPS.eoFillStroke ||
-                nextOp === OPS.closeFillStroke ||
-                nextOp === OPS.closeEOFillStroke
-            ) {
-                stroked = true;
-                break;
+    const ctx =
+        canvas.getContext(
+            "2d",
+            {
+                willReadFrequently: true
             }
-}
+        );
 
-if (!stroked) {
-    continue;
-}
+    if (!ctx) {
+        return [];
+    }
+
+    const image =
+        ctx.getImageData(
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+    const data =
+        image.data;
+
+    const scaleX =
+        canvas.width /
+        pageWidth;
+
+    const scaleY =
+        canvas.height /
+        pageHeight;
+
+    /*
+     * Detect the gray used by the PDF.
+     *
+     * The source header is approximately
+     * RGB 208/208/208.
+     *
+     * We intentionally use a range rather than
+     * one exact RGB value.
+     */
+    function isPdfGray(
+        r,
+        g,
+        b,
+        a
+    ) {
+        if (a < 180) {
+            return false;
+        }
+
+        const max =
+            Math.max(
+                r,
+                g,
+                b
+            );
+
+        const min =
+            Math.min(
+                r,
+                g,
+                b
+            );
 
         /*
-         * PDF coordinates use a bottom-left
-         * origin. Convert to the same
-         * top-left coordinate system used
-         * by the extracted PDF text lines.
+         * Gray means RGB channels are close.
          */
-        const top =
-            height - topPdf;
+        if (
+            max - min > 15
+        ) {
+            return false;
+        }
+
+        /*
+         * Exclude white.
+         */
+        if (
+            r > 245
+        ) {
+            return false;
+        }
+
+        /*
+         * Exclude dark text / black lines.
+         */
+        if (
+            r < 150
+        ) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /*
+     * We sample the canvas rather than examining
+     * every pixel. This keeps conversion fast.
+     */
+    const sampleStep = 2;
+
+    const rowRanges = [];
+
+    for (
+        let y = 0;
+        y < canvas.height;
+        y += sampleStep
+    ) {
+        let minX =
+            canvas.width;
+
+        let maxX =
+            -1;
+
+        let count = 0;
+
+        for (
+            let x = 0;
+            x < canvas.width;
+            x += sampleStep
+        ) {
+            const index =
+                (
+                    y *
+                    canvas.width +
+                    x
+                ) * 4;
+
+            const r =
+                data[index];
+
+            const g =
+                data[index + 1];
+
+            const b =
+                data[index + 2];
+
+            const a =
+                data[index + 3];
+
+            if (
+                isPdfGray(
+                    r,
+                    g,
+                    b,
+                    a
+                )
+            ) {
+                minX =
+                    Math.min(
+                        minX,
+                        x
+                    );
+
+                maxX =
+                    Math.max(
+                        maxX,
+                        x
+                    );
+
+                count++;
+            }
+        }
+
+        if (
+            maxX >= minX
+        ) {
+            const span =
+                maxX -
+                minX +
+                1;
+
+            /*
+             * Only consider wide gray regions.
+             */
+            if (
+                span >=
+                canvas.width *
+                0.40 &&
+                count >=
+                canvas.width *
+                0.08
+            ) {
+                rowRanges.push({
+                    y,
+                    minX,
+                    maxX
+                });
+            }
+        }
+    }
+
+    if (
+        !rowRanges.length
+    ) {
+        return [];
+    }
+
+    /*
+     * Merge adjacent gray rows.
+     */
+    const groups = [];
+
+    for (
+        const row of rowRanges
+    ) {
+        const previous =
+            groups[
+                groups.length - 1
+            ];
+
+        if (
+            previous &&
+            row.y <=
+                previous.bottom + 4
+        ) {
+            previous.bottom =
+                row.y;
+
+            previous.minX =
+                Math.min(
+                    previous.minX,
+                    row.minX
+                );
+
+            previous.maxX =
+                Math.max(
+                    previous.maxX,
+                    row.maxX
+                );
+
+            continue;
+        }
+
+        groups.push({
+            top: row.y,
+            bottom: row.y,
+            minX: row.minX,
+            maxX: row.maxX
+        });
+    }
+
+    const boxes = [];
+
+    for (
+        const group of groups
+    ) {
+        const x =
+            group.minX /
+            scaleX;
+
+        const right =
+            (
+                group.maxX + 1
+            ) /
+            scaleX;
+
+        const y =
+            group.top /
+            scaleY;
 
         const bottom =
-            height - bottomPdf;
+            (
+                group.bottom + 1
+            ) /
+            scaleY;
 
-            
-        /*
-         * Find text lines actually contained
-         * by this rectangle.
-         */
-      const containedLines =
-    (Array.isArray(lines) ? lines : [])
-        .filter(line => {
-            if (!line) {
-                return false;
-            }
+        const boxWidth =
+            right - x;
 
-            const lineLeft =
-                Number(line.x || 0);
-
-            const lineTop =
-                Number(
-                    line.top ??
-                    line.y ??
-                    0
-                );
-
-            const lineWidth =
-                Number(line.width || 0);
-
-            const lineHeight =
-                Number(
-                    line.height ??
-                    line.fontSize ??
-                    10
-                );
-
-            const lineRight =
-                lineLeft + lineWidth;
-
-            const lineBottom =
-                lineTop + lineHeight;
-
-            const centerX =
-                (lineLeft + lineRight) / 2;
-
-            const centerY =
-                (lineTop + lineBottom) / 2;
-
-            return (
-                centerX >= left &&
-                centerX <= right &&
-                centerY >= top &&
-                centerY <= bottom
-            );
-        });
+        const boxHeight =
+            bottom - y;
 
         /*
-         * A visual rectangle without any text can
-         * still be important, but only create a
-         * Word box when it contains something.
-         *
-         * This avoids turning decorative lines,
-         * gray heading bars, etc. into boxes.
+         * This is a BOX, not a section bar.
          */
-        if (!containedLines.length) {
+        if (
+            boxWidth <
+                pageWidth * 0.40
+        ) {
+            continue;
+        }
+
+        if (
+            boxHeight < 20
+        ) {
+            continue;
+        }
+
+        if (
+            boxHeight >
+                pageHeight * 0.30
+        ) {
             continue;
         }
 
         boxes.push({
             id:
-                `pdf-box-${boxes.length + 1}`,
+                `pdf-gray-box-${
+                    boxes.length + 1
+                }`,
 
-            x: left,
-            y: top,
-
-            width: boxWidth,
-            height: boxHeight,
+            x,
+            y,
+            width:
+                boxWidth,
+            height:
+                boxHeight,
 
             right,
             bottom,
 
-            lines: containedLines,
+            source:
+                "canvas-gray-filled-box",
 
-            source: "pdf-rectangle"
+            filled: true,
+            stroked: true
         });
     }
 
     /*
-     * Remove duplicates / nested duplicates.
+     * Remove nested/duplicate detections.
      */
     const unique = [];
 
-    for (const box of boxes) {
+    for (
+        const box of boxes
+    ) {
         const duplicate =
-            unique.some(existing =>
-                Math.abs(
-                    existing.x - box.x
-                ) < 1 &&
-                Math.abs(
-                    existing.y - box.y
-                ) < 1 &&
-                Math.abs(
-                    existing.width - box.width
-                ) < 1 &&
-                Math.abs(
-                    existing.height - box.height
-                ) < 1
+            unique.some(
+                existing =>
+                    Math.abs(
+                        existing.x -
+                        box.x
+                    ) < 2 &&
+                    Math.abs(
+                        existing.y -
+                        box.y
+                    ) < 2 &&
+                    Math.abs(
+                        existing.width -
+                        box.width
+                    ) < 2 &&
+                    Math.abs(
+                        existing.height -
+                        box.height
+                    ) < 2
             );
 
         if (!duplicate) {
@@ -28150,150 +33318,157 @@ if (!stroked) {
         }
     }
 
-    return unique.sort(
-        (a, b) =>
-            a.y - b.y ||
-            a.x - b.x
-    );
+    return unique;
 }
 
 function createPdfBoxElement(
     box,
     docxLib
 ) {
-    if (
-        !box ||
-        !Array.isArray(box.lines) ||
-        !box.lines.length
-    ) {
+    if (!box) {
         return null;
     }
 
-    const {
-        Table,
-        TableRow,
-        TableCell,
-        Paragraph,
-        BorderStyle,
-        WidthType
-    } = docxLib;
-
-    if (
-        typeof Table !== "function" ||
-        typeof TableRow !== "function" ||
-        typeof TableCell !== "function" ||
-        typeof Paragraph !== "function"
-    ) {
-        return null;
-    }
-
-    const paragraphs = [];
-
-    for (const line of box.lines) {
-        const runs =
-            buildEditableRunsFromLines(
-                [line],
-                docxLib
-            );
-
-        if (!runs.length) {
-            continue;
-        }
-
-        paragraphs.push(
-            new Paragraph({
-                spacing: {
-                    before: 0,
-                    after: 0,
-                    line: 240,
-                    lineRule: "auto"
-                },
-                children: runs
-            })
+    const Table =
+        resolveDocxConstructor(
+            docxLib,
+            "Table"
         );
-    }
 
-    if (!paragraphs.length) {
-        return null;
-    }
+    const TableRow =
+        resolveDocxConstructor(
+            docxLib,
+            "TableRow"
+        );
 
-    const border = {
-        style: BorderStyle.SINGLE,
-        size: 6,
-        color: "000000"
-    };
+    const TableCell =
+        resolveDocxConstructor(
+            docxLib,
+            "TableCell"
+        );
+
+    const Paragraph =
+        resolveDocxConstructor(
+            docxLib,
+            "Paragraph"
+        );
+
+    const lines =
+        Array.isArray(box.lines)
+            ? box.lines
+            : [];
+
+    const runs =
+        buildEditableRunsFromLines(
+            lines,
+            docxLib
+        );
+
+    const paragraph =
+        new Paragraph({
+            children:
+                runs.length
+                    ? runs
+                    : []
+        });
 
     const cell =
         new TableCell({
-            width: {
-                size: 100,
-                type:
-                    WidthType?.PERCENTAGE ||
-                    "pct"
-            },
+            children: [
+                paragraph
+            ],
 
             margins: {
-                top: 100,
-                bottom: 100,
-                left: 120,
-                right: 120
+                top: 60,
+                bottom: 60,
+                left: 100,
+                right: 100
             },
 
             borders: {
-                top: border,
-                bottom: border,
-                left: border,
-                right: border,
-
-                insideHorizontal: {
-                    style:
-                        BorderStyle.NONE,
-                    size: 0
+                top: {
+                    style: "single",
+                    size: 6,
+                    color: "000000"
                 },
-
-                insideVertical: {
-                    style:
-                        BorderStyle.NONE,
-                    size: 0
+                bottom: {
+                    style: "single",
+                    size: 6,
+                    color: "000000"
+                },
+                left: {
+                    style: "single",
+                    size: 6,
+                    color: "000000"
+                },
+                right: {
+                    style: "single",
+                    size: 6,
+                    color: "000000"
                 }
-            },
-
-            children: paragraphs
+            }
         });
 
-    return new Table({
-        width: {
-            size: 100,
-            type:
-                WidthType?.PERCENTAGE ||
-                "pct"
-        },
+    const row =
+        new TableRow({
+            children: [
+                cell
+            ]
+        });
 
-        borders: {
-            top: border,
-            bottom: border,
-            left: border,
-            right: border,
+    const table =
+        new Table({
+            rows: [
+                row
+            ],
 
-            insideHorizontal: {
-                style:
-                    BorderStyle.NONE,
-                size: 0
+            width: {
+                size: Math.max(
+                    1,
+                    Math.round(
+                        Number(
+                            box.width || 100
+                        ) * 20
+                    )
+                ),
+                type: "dxa"
             },
 
-            insideVertical: {
-                style:
-                    BorderStyle.NONE,
-                size: 0
+            borders: {
+                top: {
+                    style: "single",
+                    size: 6,
+                    color: "000000"
+                },
+                bottom: {
+                    style: "single",
+                    size: 6,
+                    color: "000000"
+                },
+                left: {
+                    style: "single",
+                    size: 6,
+                    color: "000000"
+                },
+                right: {
+                    style: "single",
+                    size: 6,
+                    color: "000000"
+                },
+                insideHorizontal: {
+                    style: "single",
+                    size: 6,
+                    color: "000000"
+                },
+                insideVertical: {
+                    style: "single",
+                    size: 6,
+                    color: "000000"
+                }
             }
-        },
+        });
 
-        rows: [
-            new TableRow({
-                children: [cell]
-            })
-        ]
-    });
+    return table;
 }
 
 async function detectPdfTableGeometry(
@@ -30603,4 +35778,801 @@ function createPdfGraphicElements(
 
 
     return elements;
+}
+
+
+// function detectPdfHeadingRules(
+//     operatorList,
+//     width,
+//     height,
+//     lines
+// ) {
+//     const pdfjsLib =
+//         typeof window !== "undefined"
+//             ? window.pdfjsLib
+//             : null;
+
+//     const OPS = pdfjsLib?.OPS;
+
+//     if (!OPS || !operatorList) {
+//         return [];
+//     }
+
+//     const fns = operatorList.fnArray || [];
+//     const args = operatorList.argsArray || [];
+//     const rules = [];
+
+//     let fillColor = "000000";
+//      let strokeColor = "000000";
+//     let lineWidth = 1;
+//     let pathPoints = [];
+
+
+// for (let i = 0; i < fns.length; i++) {
+//     const fn = fns[i];
+//     const a = args[i];
+
+//     if (fns[i] !== OPS.constructPath) continue;
+
+//  //   const a = args[i];
+//  // let bounds = a?.[2];
+//     let bounds = a[2] ? Array.from(a[2]) : [];
+//     if (bounds.length !== 4) continue;
+
+//   //  const [x1, y1, x2, y2] = bounds;
+
+//     if (!bounds || bounds.length !== 4) continue;
+
+//     const [x1, y1, x2, y2] = Array.from(bounds);
+//     const left = Math.min(x1, x2);
+//     const right = Math.max(x1, x2);
+//     const topPdf = Math.min(y1, y2);
+//     const bottomPdf = Math.max(y1, y2);
+//     const ruleWidth = right - left;
+//     const ruleHeight = bottomPdf - topPdf;
+
+//     // Only wide, thin shapes are candidates.
+//     if (ruleWidth < 300 || ruleHeight <= 0 || ruleHeight > 6) {
+//         continue;
+//     }
+
+//     // Use the actual fill color tracked by the existing operator loop.
+//     const color = String(fillColor || "").replace(/^#/, "").toUpperCase();
+
+//     if (!/^[0-9A-F]{6}$/.test(color)) continue;
+//     if (color === "FFFFFF") continue;
+
+//     const rule = {
+//         x1: left,
+//         x2: right,
+//         y: height - ((topPdf + bottomPdf) / 2),
+//         size: Math.max(1, Math.round(ruleHeight)),
+//         color
+//     };
+
+//     rules.push(rule);
+
+//     console.log("RECTANGLE RULE ADDED", rule);
+
+
+
+// // if (fn === OPS.constructPath) {
+// //   //  const bounds = a?.[2];
+
+// //     if (bounds && bounds.length === 4) {
+// //         const b = Array.from(bounds);
+// //         const pathWidth = Math.abs(b[2] - b[0]);
+// //         const pathHeight = Math.abs(b[3] - b[1]);
+
+// //         if (pathWidth > 300 && pathHeight > 0 && pathHeight <= 6) {
+// //             console.log("RULE PATH DETAILS", JSON.stringify({
+// //                 index: i,
+// //                 bounds: b,
+// //                 pathType: a[0],
+// //                 strokeColor,
+// //                 fillColor,
+// //                 following: fns.slice(i + 1, i + 12).map((op, offset) => ({
+// //                     index: i + offset + 1,
+// //                     name: Object.keys(OPS).find(key => OPS[key] === op),
+// //                     args: args[i + offset + 1]
+// //                 }))
+// //             }));
+// //         }
+// //     }
+// // }
+
+
+//     if (fn === OPS.setFillRGBColor && Array.isArray(a)) {
+//         fillColor = String(a[0] || fillColor)
+//             .replace(/^#/, "")
+//             .toUpperCase();
+//         continue;
+//     }
+
+//     if (fn !== OPS.constructPath || !Array.isArray(a)) {
+//         continue;
+//     }
+
+
+//     const shapeWidth = Math.abs(x2 - x1);
+//     const shapeHeight = Math.abs(y2 - y1);
+
+//     if (shapeWidth > width * 0.5 && shapeHeight <= 6) {
+//         console.log("THIN WIDE PDF SHAPE", {
+//             index: i,
+//             x: Math.min(x1, x2),
+//             y: Math.min(y1, y2),
+//             width: shapeWidth,
+//             height: shapeHeight,
+//             fillColor,
+//             pathType: a[0]
+//         });
+//     }
+// }
+
+   
+
+//     function addPoint(x, y) {
+//         x = Number(x);
+//         y = Number(y);
+
+//         if (Number.isFinite(x) && Number.isFinite(y)) {
+//             pathPoints.push({ x, y });
+//         }
+//     }
+
+//     function finishPath(paintOp) {
+//         const points = pathPoints;
+//         pathPoints = [];
+
+//         if (
+//             points.length < 2 ||
+//             ![
+//                 OPS.stroke,
+//                 OPS.closeStroke,
+//                 OPS.fillStroke,
+//                 OPS.eoFillStroke,
+//                 OPS.closeFillStroke,
+//                 OPS.closeEOFillStroke
+//             ].includes(paintOp)
+//         ) {
+//             return;
+//         }
+
+//         const xs = points.map(p => p.x);
+//         const ys = points.map(p => p.y);
+
+//         const left = Math.min(...xs);
+//         const right = Math.max(...xs);
+//         const topPdf = Math.max(...ys);
+//         const bottomPdf = Math.min(...ys);
+
+//         const ruleWidth = right - left;
+//         const ruleHeight = topPdf - bottomPdf;
+
+//         // Keep only long, nearly horizontal paths.
+//         if (
+//             ruleWidth < width * 0.12 ||
+//             ruleHeight > Math.max(2, lineWidth * 1.5)
+//         ) {
+//             return;
+//         }
+
+//         const rule = {
+//             x: left,
+//             y: height - ((topPdf + bottomPdf) / 2),
+//             width: ruleWidth,
+//             height: Math.max(ruleHeight, lineWidth),
+//             color: strokeColor,
+//             // DOCX border size is measured in eighths of a point.
+//             size: Math.max(
+//                 1,
+//                 Math.min(12, Math.round(lineWidth * 8))
+//             ),
+//             source: "pdf-horizontal-stroke"
+//         };
+
+//         // Ignore nearly white strokes.
+//         if (rule.color === "FFFFFF") {
+//             return;
+//         }
+
+//         rules.push(rule);
+//     }
+
+//     for (let i = 0; i < fns.length; i++) {
+//         const fn = fns[i];
+//         const a = args[i];
+
+//         if (fn === OPS.setLineWidth && Array.isArray(a)) {
+//             lineWidth = Math.max(0.1, Number(a[0]) || 1);
+//             continue;
+//         }
+
+ 
+// if (fn === OPS.setStrokeRGBColor) {
+//     const rawColor = a?.[0];
+
+//     if (typeof rawColor === "string" && rawColor.startsWith("#")) {
+//         strokeColor = rawColor.slice(1).toUpperCase();
+//     } else if (Array.isArray(a) && a.length >= 3) {
+//         strokeColor = a
+//             .slice(0, 3)
+//             .map(value =>
+//                 Math.round(Math.max(0, Math.min(1, Number(value))) * 255)
+//                     .toString(16)
+//                     .padStart(2, "0")
+//             )
+//             .join("")
+//             .toUpperCase();
+//     }
+//     continue;
+// }
+
+
+// if (fn === OPS.setFillRGBColor) {
+//     const rawColor = a?.[0];
+
+//     if (typeof rawColor === "string" && rawColor.startsWith("#")) {
+//         fillColor = rawColor.slice(1).toUpperCase();
+//     } else if (Array.isArray(a) && a.length >= 3) {
+//         fillColor = a
+//             .slice(0, 3)
+//             .map(value =>
+//                 Math.round(Math.max(0, Math.min(1, Number(value))) * 255)
+//                     .toString(16)
+//                     .padStart(2, "0")
+//             )
+//             .join("")
+//             .toUpperCase();
+//     }
+//     continue;
+// }
+
+
+// if (fn === OPS.constructPath) {
+//     const following = [];
+
+//     for (let j = i + 1; j < Math.min(i + 5, fns.length); j++) {
+//         following.push({
+//             index: j,
+//             name: Object.keys(OPS).find(key => OPS[key] === fns[j]),
+//             args: args[j] == null
+//                 ? null
+//                 : JSON.parse(JSON.stringify(args[j]))
+//         });
+//     }
+
+//     console.log("CONSTRUCT PATH DETAILS", JSON.stringify({
+//         index: i,
+//         pathType: a?.[0],
+//         pathOperations: a?.[1]
+//             ? Array.from(a[1], item => ({ ...item }))
+//             : null,
+//         bounds: a?.[2] ? Array.from(a[2]) : null,
+//         following
+//     }));
+// }
+
+//         if (fn === OPS.setStrokeGray && Array.isArray(a)) {
+//             const gray = Math.max(
+//                 0,
+//                 Math.min(255, Math.round(Number(a[0]) * 255))
+//             );
+
+//             strokeColor = [gray, gray, gray]
+//                 .map(v => v.toString(16).padStart(2, "0"))
+//                 .join("")
+//                 .toUpperCase();
+
+//             continue;
+//         }
+
+//         if (fn === OPS.moveTo && Array.isArray(a) && a.length >= 2) {
+//             if (pathPoints.length) {
+//                 pathPoints = [];
+//             }
+
+//             addPoint(a[0], a[1]);
+//             continue;
+//         }
+
+//         if (fn === OPS.lineTo && Array.isArray(a) && a.length >= 2) {
+//             addPoint(a[0], a[1]);
+//             continue;
+//         }
+
+//         if (
+//             fn === OPS.stroke ||
+//             fn === OPS.closeStroke ||
+//             fn === OPS.fillStroke ||
+//             fn === OPS.eoFillStroke ||
+//             fn === OPS.closeFillStroke ||
+//             fn === OPS.closeEOFillStroke
+//         ) {
+//             finishPath(fn);
+//             continue;
+//         }
+
+//         // Discard unrelated or unsupported paths.
+//         if (
+//             fn === OPS.rectangle ||
+//             fn === OPS.constructPath ||
+//             fn === OPS.fill ||
+//             fn === OPS.eoFill
+//         ) {
+//             pathPoints = [];
+//         }
+
+//         if (
+//     fn === OPS.constructPath ||
+//     fn === OPS.rectangle ||
+//     fn === OPS.moveTo ||
+//     fn === OPS.lineTo ||
+//     fn === OPS.stroke ||
+//     fn === OPS.closeStroke ||
+//     fn === OPS.fill ||
+//     fn === OPS.fillStroke ||
+//     fn === OPS.setStrokeRGBColor ||
+//     fn === OPS.setStrokeGray ||
+//     fn === OPS.setLineWidth
+// ) {
+//    console.log("PDF RULE OP", {
+//     index: i,
+//     fn,
+//     opName: Object.keys(OPS).find(key => OPS[key] === fn),
+//     args: a,
+//     argsJson: JSON.stringify(a),
+//     strokeColor,
+//     lineWidth
+// });
+// }
+//     }
+
+//     console.log("HEADING RULE DETECTION DEBUG", {
+//     pageSize: { width, height },
+//     rulesBeforeAssociation: rules,
+//     lines: (Array.isArray(lines) ? lines : []).map(line => ({
+//         text: line.text,
+//         x: line.x,
+//         y: line.y,
+//         top: line.top,
+//         width: line.width,
+//         height: line.height,
+//         bold: line.bold,
+//         fontWeight: line.fontWeight
+//     }))
+// });
+//     // Associate each rule with the closest heading line above it.
+//     return rules.filter(rule => {
+//         const candidates = (Array.isArray(lines) ? lines : [])
+//             .filter(line => {
+//                 const lineTop = Number(line?.top ?? line?.y);
+//                 const lineHeight = Number(line?.height ?? 12);
+//                 const lineLeft = Number(line?.x ?? 0);
+//                 const lineRight = lineLeft + Number(line?.width ?? 0);
+//                 const lineBottom = lineTop + lineHeight;
+
+//                 const overlapsHorizontally =
+//                     rule.x < lineRight + 12 &&
+//                     rule.x + rule.width > lineLeft - 12;
+
+//                 const belowHeading =
+//                     rule.y >= lineTop &&
+//                     rule.y - lineBottom <= 14;
+
+//                 return (
+//                     overlapsHorizontally &&
+//                     belowHeading &&
+//                     (line.bold || line.fontWeight === "bold")
+//                 );
+//             });
+
+//         return candidates.length > 0;
+//     });
+// }
+
+
+function detectPdfHeadingRules(operatorList, width, height, lines) {
+    const pdfjsLib =
+        typeof window !== "undefined" ? window.pdfjsLib : null;
+    const OPS = pdfjsLib?.OPS;
+
+    if (!OPS || !operatorList) return [];
+
+    const fns = operatorList.fnArray || [];
+    const args = operatorList.argsArray || [];
+    const rules = [];
+
+    let fillColor = "000000";
+    let strokeColor = "000000";
+    let lineWidth = 1;
+
+    function normalizeColor(value) {
+        if (typeof value === "string" && /^#?[0-9a-f]{6}$/i.test(value)) {
+            return value.replace(/^#/, "").toUpperCase();
+        }
+        return null;
+    }
+
+    function rgbToHex(values) {
+        return values.slice(0, 3).map(v =>
+            Math.round(Math.max(0, Math.min(1, Number(v))) * 255)
+                .toString(16).padStart(2, "0")
+        ).join("").toUpperCase();
+    }
+
+    for (let i = 0; i < fns.length; i++) {
+        const fn = fns[i];
+        const a = args[i];
+
+        if (fn === OPS.setFillRGBColor) {
+            fillColor = normalizeColor(a?.[0]) ||
+                (Array.isArray(a) && a.length >= 3
+                    ? rgbToHex(a)
+                    : fillColor);
+            continue;
+        }
+
+        if (fn === OPS.setStrokeRGBColor) {
+            strokeColor = normalizeColor(a?.[0]) ||
+                (Array.isArray(a) && a.length >= 3
+                    ? rgbToHex(a)
+                    : strokeColor);
+            continue;
+        }
+
+        if (fn === OPS.setLineWidth && Array.isArray(a)) {
+            lineWidth = Math.max(0.1, Number(a[0]) || 1);
+            continue;
+        }
+
+        if (fn === OPS.setFillGray && Array.isArray(a)) {
+            const g = Math.round(
+                Math.max(0, Math.min(1, Number(a[0]))) * 255
+            );
+            fillColor = [g, g, g]
+                .map(v => v.toString(16).padStart(2, "0"))
+                .join("").toUpperCase();
+            continue;
+        }
+
+        if (fn === OPS.setStrokeGray && Array.isArray(a)) {
+            const g = Math.round(
+                Math.max(0, Math.min(1, Number(a[0]))) * 255
+            );
+            strokeColor = [g, g, g]
+                .map(v => v.toString(16).padStart(2, "0"))
+                .join("").toUpperCase();
+            continue;
+        }
+
+        if (fn !== OPS.constructPath) continue;
+
+const bounds = a?.[2];
+if (!bounds || bounds.length !== 4) continue;
+
+// const [x1, y1, x2, y2] = Array.from(bounds, Number);
+
+// if (![x1, y1, x2, y2].every(Number.isFinite)) {
+//     continue;
+// }
+
+// const x = Math.min(x1, x2);
+// const y = Math.min(y1, y2);
+// const right = Math.max(x1, x2);
+// const top = Math.max(y1, y2);
+
+// const pathWidth = right - x;
+// const pathHeight = top - y;
+
+
+const [x1, y1, x2, y2] = Array.from(bounds, Number);
+
+if (![x1, y1, x2, y2].every(Number.isFinite)) {
+    continue;
+}
+
+const rawLeft = Math.min(x1, x2);
+const rawBottom = Math.min(y1, y2);
+const rawRight = Math.max(x1, x2);
+const rawTop = Math.max(y1, y2);
+
+// Intersect the rectangle with the current page bounds.
+const x = Math.max(0, rawLeft);
+const y = Math.max(0, rawBottom);
+const right = Math.min(width, rawRight);
+const top = Math.min(height, rawTop);
+
+const pathWidth = right - x;
+const pathHeight = top - y;
+
+if (pathWidth <= 0 || pathHeight <= 0) {
+    continue;
+}
+
+
+// Diagnostic only: inspect bounds before filtering.
+if (pathWidth >= 300 && pathHeight > 0 && pathHeight <= 6) {
+   console.log(
+    "PDF THIN RECTANGLE BOUNDS JSON",
+    JSON.stringify({
+        bounds: [x1, y1, x2, y2],
+        pageWidth: width,
+        pageHeight: height,
+        pathWidth,
+        pathHeight,
+        fillColor,
+        strokeColor
+    })
+);
+}
+
+
+        console.log("PDF RECTANGLE RULE", {
+            x, y: (y1 + y2) / 2,
+            width: pathWidth,
+            height: pathHeight,
+            color: fillColor,
+            strokeColor
+        });
+
+        // Only thin, wide rectangles are candidates.
+        if (pathWidth < 300 || pathHeight <= 0 || pathHeight > 6) {
+            continue;
+        }
+
+        const color = fillColor;
+        if (!/^[0-9A-F]{6}$/.test(color) || color === "FFFFFF") {
+            continue;
+        }
+
+        // Keep raw PDF coordinates for now; map them before line matching.
+        const rule = {
+            x,
+            y: (y1 + y2) / 2,
+            width: pathWidth,
+            height: pathHeight,
+            size: Math.max(1, Math.round(pathHeight)),
+            color,
+            source: "pdf-filled-rectangle",
+            coordinateSpace: "pdf-user"
+        };
+
+        rules.push(rule);
+        console.log("PDF RECTANGLE RULE", rule);
+    }
+
+    console.log("PDF RECTANGLE RULES DETECTED", rules.length);
+    return rules;
+}
+
+
+function attachHeadingRulesToLines(
+    lines,
+    headingRules,
+    sectionBars
+) {
+    const safeLines = Array.isArray(lines) ? lines : [];
+    const safeRules = Array.isArray(headingRules)
+        ? headingRules
+        : [];
+    const safeBars = Array.isArray(sectionBars)
+        ? sectionBars
+        : [];
+
+    for (const line of safeLines) {
+        if (line) {
+            delete line.headingRule;
+        }
+    }
+
+    for (const rule of safeRules) {
+        if (!rule) continue;
+
+        const ruleCenterX = rule.x + rule.width / 2;
+
+        const candidates = safeLines
+            .map(line => {
+                if (!line) return null;
+
+                const top = Number(line.top ?? line.y);
+                const lineHeight = Number(line.height ?? 12);
+                const left = Number(line.x ?? 0);
+                const right = left + Number(line.width ?? 0);
+                const bottom = top + lineHeight;
+                const centerX = (left + right) / 2;
+
+                const horizontalOverlap =
+                    rule.x < right + 12 &&
+                    rule.x + rule.width > left - 12;
+
+                const verticalDistance = rule.y - bottom;
+
+                if (
+                    !horizontalOverlap ||
+                    verticalDistance < -2 ||
+                    verticalDistance > 14
+                ) {
+                    return null;
+                }
+
+                return {
+                    line,
+                    distance: Math.abs(verticalDistance),
+                    centerDistance: Math.abs(ruleCenterX - centerX)
+                };
+            })
+            .filter(Boolean)
+            .sort((a, b) =>
+                a.distance - b.distance ||
+                a.centerDistance - b.centerDistance
+            );
+
+        if (!candidates.length) continue;
+
+        const target = candidates[0].line;
+
+        // Shaded section bars take precedence over horizontal rules.
+        const hasSectionBar = safeBars.some(bar => {
+            if (!bar) return false;
+
+            const lineTop = Number(target.top ?? target.y);
+            const lineBottom =
+                lineTop + Number(target.height ?? 12);
+
+            const verticalOverlap =
+                bar.y <= lineBottom &&
+                bar.y + bar.height >= lineTop;
+
+            const horizontalOverlap =
+                bar.x < Number(target.x ?? 0) +
+                    Number(target.width ?? 0) &&
+                bar.x + bar.width > Number(target.x ?? 0);
+
+            return verticalOverlap && horizontalOverlap;
+        });
+
+        console.log("HEADING RULE MATCH", {
+            ruleY: rule.y,
+            targetText: target?.text,
+            targetY: target?.y,
+            hasSectionBar
+
+            });
+                    if (!hasSectionBar) 
+            target.headingRule = rule;
+
+                    console.log("HEADING RULE ATTACHED", {
+                        text: target.text,
+                        rule: target.headingRule,
+                        color: target.headingRule?.color
+                    });
+        
+    }
+
+    return safeLines;
+}
+
+
+
+function normalizeEducationInstitutionText(value) {
+    return String(value ?? "")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function getEducationInstitutionForRow(rowTop, nearbyLines, educationRowTops = []) {
+    const candidates = nearbyLines
+        .map(line => ({
+            text: normalizeEducationInstitutionText(getPdfLineText(line)),
+            x: Number(line.x),
+            top: Number(line.top ?? line.y)
+        }))
+        .filter(item =>
+            item.text &&
+            Number.isFinite(item.x) &&
+            Number.isFinite(item.top) &&
+            item.x >= 170 &&
+            item.x < 360 &&
+            /UNIVERSITY|BOARD OF SECONDARY|A\.P\.J/i.test(item.text)
+        );
+
+    const assigned = candidates.filter(item => {
+        if (educationRowTops.length === 0) {
+            return Math.abs(item.top - rowTop) <= 14;
+        }
+
+        const nearestRowTop = educationRowTops.reduce(
+            (best, top) =>
+                Math.abs(top - item.top) < Math.abs(best - item.top)
+                    ? top
+                    : best,
+            educationRowTops[0]
+        );
+
+        return nearestRowTop === rowTop;
+    });
+
+    return assigned
+        .sort((a, b) => a.top - b.top)
+        .map(item => item.text)
+        .filter(text => !/^EDUCATION$/i.test(text))
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+
+function getEducationInstitutionSourceLines(
+    rowTop,
+    nearbyLines,
+    educationRowTops = []
+) {
+    const candidates = nearbyLines
+        .map(line => ({
+            line,
+            text: normalizeEducationInstitutionText(
+                getPdfLineText(line)
+            ),
+            x: Number(line.x),
+            top: Number(line.top ?? line.y)
+        }))
+        .filter(item =>
+            item.text &&
+            Number.isFinite(item.x) &&
+            Number.isFinite(item.top) &&
+            item.x >= 170 &&
+            item.x < 360 &&
+            /UNIVERSITY|BOARD OF SECONDARY|A\.P\.J/i.test(item.text)
+        );
+
+    return candidates
+        .filter(item => {
+            if (educationRowTops.length === 0) {
+                return Math.abs(item.top - rowTop) <= 14;
+            }
+
+            const nearestRowTop = educationRowTops.reduce(
+                (best, top) =>
+                    Math.abs(top - item.top) <
+                    Math.abs(best - item.top)
+                        ? top
+                        : best,
+                educationRowTops[0]
+            );
+
+            return nearestRowTop === rowTop;
+        })
+        .map(item => item.line);
+}
+
+
+function isEducationHeadingBlock(block) {
+    const text = (block?.lines || [])
+        .map(line => getPdfLineText(line) || "")
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    return /^EDUCATION$/i.test(text);
+}
+
+function removeDuplicateEducationHeadingBlocks(blocks) {
+    const result = [];
+    let educationSeen = false;
+
+    for (const block of blocks || []) {
+        if (isEducationHeadingBlock(block)) {
+            if (educationSeen) {
+                continue;
+            }
+
+            educationSeen = true;
+        }
+
+        result.push(block);
+    }
+
+    return result;
 }

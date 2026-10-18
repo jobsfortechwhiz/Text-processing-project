@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Diff, Patch & Merge</title>
+
+    <link rel="stylesheet" href="/json-formatter/json-formatter.css">
+
+    <style>
+        .toolbar, .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 12px 0;
+            align-items: center;
+        }
+
+        .toolbar label, .patch-panel label {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        select, input[type="text"], textarea {
+            box-sizing: border-box;
+            max-width: 100%;
+        }
+
+        .toolbar select, .toolbar input {
+            padding: 8px;
+        }
+
+        #diffEditor {
+            width: 100%;
+            height: 560px;
+            border: 1px solid #888;
+            margin: 12px 0;
+        }
+
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .stats span, #status {
+            padding: 9px 12px;
+            border-radius: 5px;
+            background: #eee;
+            color: #222;
+        }
+
+        #changeReport {
+            width: 100%;
+            min-height: 220px;
+            font-family: monospace;
+        }
+
+        .patch-panel {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin: 12px 0;
+        }
+
+        .patch-panel textarea {
+            width: 100%;
+            min-height: 120px;
+            font-family: monospace;
+        }
+
+        #outputCode, #operationReport {
+            width: 100%;
+            box-sizing: border-box;
+            font-family: monospace;
+        }
+
+        #outputCode {
+            min-height: 260px;
+        }
+
+        #operationReport {
+            min-height: 100px;
+        }
+
+        .change-card {
+            border: 1px solid #bbb;
+            border-radius: 6px;
+            padding: 12px;
+            margin: 10px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .change-card pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .removed {
+            color: #b42318;
+            background: #fee4e2;
+            padding: 8px;
+        }
+
+        .added {
+            color: #067647;
+            background: #dcfae6;
+            padding: 8px;
+        }
+
+        @media (max-width: 650px) {
+            #diffEditor {
+                height: 460px;
+            }
+
+            .patch-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <header>
+        <h1>Code Diff, Patch & Merge</h1>
+        <p>Compare, review, patch and merge source code directly in your browser.</p>
+    </header>
+
+    <div class="toolbar">
+        <label>
+            Syntax language
+            <select id="language">
+                <option value="plaintext">Auto / Plain text</option>
+                <option value="java">Java</option>
+                <option value="javascript">JavaScript</option>
+                <option value="typescript">TypeScript</option>
+                <option value="php">PHP</option>
+                <option value="html">HTML</option>
+                <option value="css">CSS</option>
+                <option value="json">JSON</option>
+                <option value="python">Python</option>
+                <option value="sql">SQL</option>
+                <option value="xml">XML</option>
+                <option value="shell">Shell</option>
+                <option value="csharp">C#</option>
+                <option value="cpp">C/C++</option>
+                <option value="go">Go</option>
+                <option value="rust">Rust</option>
+            </select>
+        </label>
+
+        <label>
+            Original file
+            <input type="file" id="fileA">
+        </label>
+
+        <label>
+            Modified file
+            <input type="file" id="fileB">
+        </label>
+    </div>
+
+    <div class="actions">
+        <button id="compareBtn">Compare</button>
+        <button id="swapBtn">Swap sides</button>
+        <button id="useOriginalBtn">Use original as output</button>
+        <button id="useModifiedBtn">Use modified as output</button>
+        <button id="clearBtn">Clear all</button>
+    </div>
+
+    <div id="diffEditor"></div>
+    <div id="status" role="status" aria-live="polite">
+        Loading Monaco editor...
+    </div>
+
+    <h2>Change Report</h2>
+    <div class="stats">
+        <span>Total changes: <strong id="totalChanges">0</strong></span>
+        <span>Added lines: <strong id="addedLines">0</strong></span>
+        <span>Deleted lines: <strong id="deletedLines">0</strong></span>
+    </div>
+    <div id="changeReport"></div>
+
+    <h2>Targeted Patch / Code Integration</h2>
+    <p>
+        Select the destination, specify an exact code section, and choose
+        whether to replace, insert before, insert after, or delete it.
+    </p>
+    
+<p>
+    Select the destination file and operation. To add new methods at the
+    bottom of the original file, choose "Original editor (left)" and
+    "Add at end of file". Paste both methods into the new / replacement
+    code box. No existing code section is required for this operation.
+</p>
+
+
+    <div class="patch-panel">
+        <label>
+            Destination
+            <select id="patchTarget">
+                <option value="modified">Modified editor (right)</option>
+                <option value="original">Original editor (left)</option>
+                <option value="output">Output only</option>
+            </select>
+        </label>
+
+      
+<label>
+    Patch operation
+    <select id="patchMode">
+        <option value="append">Add at end of file</option>
+        <option value="prepend">Add at beginning of file</option>
+        <option value="replace">Replace an existing code section</option>
+        <option value="insert-before">Insert before an existing code section</option>
+        <option value="insert-after">Insert after an existing code section</option>
+        <option value="delete">Delete an existing code section</option>
+    </select>
+</label>
+
+
+        <label>
+            Exact existing code section
+            <textarea id="patchSection"
+                placeholder="Paste the exact code to locate..."></textarea>
+        </label>
+
+        <label>
+            New / replacement code
+            <textarea id="patchReplacement"
+                placeholder="Paste the new code here..."></textarea>
+        </label>
+    </div>
+
+    <div class="actions">
+        <button id="applyPatchBtn">Preview patch</button>
+        <button id="confirmPatchBtn" disabled>Confirm and apply</button>
+        <button id="cancelPatchBtn" disabled>Cancel patch</button>
+        <button id="clearPatchBtn">Clear patch fields</button>
+    </div>
+
+    <h2>Merged / Patched Output</h2>
+    <div class="actions">
+        <button id="copyOutputBtn">Copy output</button>
+        <button id="downloadOutputBtn">Download output</button>
+        <button id="downloadPatchBtn">Export patch</button>
+        <label>
+            Output filename
+            <input type="text" id="outputFilename" value="merged-output.txt">
+        </label>
+    </div>
+
+    <textarea id="outputCode"
+        placeholder="Your selected, merged, or patched code will appear here."></textarea>
+
+    <h2>Operation Report</h2>
+    <textarea id="operationReport" readonly
+        placeholder="Patch previews, applied operations and export details appear here."></textarea>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.56.0/min/vs/loader.js"></script>
+<script src="code-diff.js"></script>
+</body>
+</html>
