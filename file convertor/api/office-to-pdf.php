@@ -1,799 +1,401 @@
 <?php
-
-declare(strict_types=1);
-
+// declare(strict_types=1);
 /*
 |--------------------------------------------------------------------------
-| Office -> PDF Converter API
+| Word / PowerPoint -> PDF
 |--------------------------------------------------------------------------
-| Supports:
-|   DOC
-|   DOCX
-|   ODT
-|   RTF
-|   XLS
-|   XLSX
-|   CSV
-|   ODS
-|   PPT
-|   PPTX
-|   ODP
-|
-| Requires:
-|   LibreOffice / soffice installed on the server.
-|
-| Expected frontend request:
-|   POST multipart/form-data
-|   field name: file
-|
-| Response:
-|   application/pdf
+| DOC, DOCX -> Aspose.Words Cloud
+| PPT, PPTX -> Aspose.Slides Cloud
 |--------------------------------------------------------------------------
 */
 
+ini_set('display_errors', '0');
+error_reporting(E_ALL);
 
-/* =========================================================
-   CONFIGURATION
-   ========================================================= */
+header('X-Content-Type-Options: nosniff');
 
-/*
- * Change this if LibreOffice is installed somewhere else.
- *
- * Common Linux locations:
- *
- * /usr/bin/libreoffice
- * /usr/bin/soffice
- * /usr/local/bin/libreoffice
- *
- * Leave as "auto" to search common locations.
- */
-const LIBREOFFICE_PATH = 'auto';
-
-
-/*
- * Maximum upload size.
- *
- * 50 MB is a reasonable starting point.
- *
- * Also make sure PHP's:
- *
- * upload_max_filesize
- * post_max_size
- *
- * are large enough.
- */
-const MAX_FILE_SIZE = 50 * 1024 * 1024;
-
-
-/*
- * Allowed extensions.
- */
-const ALLOWED_EXTENSIONS = [
-    'doc',
-    'docx',
-    'odt',
-    'rtf',
-
-    'xls',
-    'xlsx',
-    'csv',
-    'ods',
-
-    'ppt',
-    'pptx',
-    'odp'
-];
-
-
-/* =========================================================
-   RESPONSE HELPERS
-   ========================================================= */
-
-function jsonResponse(
-    int $status,
-    array $data
-): never {
+function sendJsonError(string $message, int $status = 400): never
+{
     http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
 
-    header(
-        'Content-Type: application/json; charset=utf-8'
-    );
-
-    echo json_encode(
-        $data,
-        JSON_UNESCAPED_SLASHES |
-        JSON_UNESCAPED_UNICODE
-    );
+    echo json_encode([
+        'success' => false,
+        'error' => $message
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
     exit;
 }
 
-
-function errorResponse(
-    string $message,
-    int $status = 400
-): never {
-    jsonResponse(
-        $status,
-        [
-            'success' => false,
-            'error' => $message
-        ]
-    );
-}
-
-
-/* =========================================================
-   BASIC REQUEST CHECK
-   ========================================================= */
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    errorResponse(
-        'Only POST requests are allowed.',
-        405
-    );
-}
-
-
-/* =========================================================
-   CHECK UPLOAD
-   ========================================================= */
-
-if (
-    !isset($_FILES['file']) ||
-    !is_array($_FILES['file'])
-) {
-    errorResponse(
-        'No file was uploaded.'
-    );
-}
-
-
-$file = $_FILES['file'];
-
-
-/* =========================================================
-   PHP UPLOAD ERROR
-   ========================================================= */
-
-if (
-    !isset($file['error']) ||
-    $file['error'] !== UPLOAD_ERR_OK
-) {
-    $uploadError =
-        $file['error'] ?? -1;
-
-    $message = match ($uploadError) {
-        UPLOAD_ERR_INI_SIZE,
-        UPLOAD_ERR_FORM_SIZE =>
-            'The uploaded file is too large.',
-
-        UPLOAD_ERR_PARTIAL =>
-            'The file upload was incomplete.',
-
-        UPLOAD_ERR_NO_FILE =>
-            'No file was uploaded.',
-
-        UPLOAD_ERR_NO_TMP_DIR =>
-            'The server temporary directory is missing.',
-
-        UPLOAD_ERR_CANT_WRITE =>
-            'The server could not save the uploaded file.',
-
-        UPLOAD_ERR_EXTENSION =>
-            'The upload was blocked by a server extension.',
-
-        default =>
-            'The file upload failed.'
-    };
-
-    errorResponse(
-        $message
-    );
-}
-
-
-/* =========================================================
-   TEMPORARY UPLOAD VALIDATION
-   ========================================================= */
-
-if (
-    !isset($file['tmp_name']) ||
-    !is_string($file['tmp_name']) ||
-    !is_uploaded_file($file['tmp_name'])
-) {
-    errorResponse(
-        'Invalid uploaded file.'
-    );
-}
-
-
-/* =========================================================
-   FILE SIZE
-   ========================================================= */
-
-$fileSize =
-    filesize($file['tmp_name']);
-
-if ($fileSize === false) {
-    errorResponse(
-        'Unable to determine file size.'
-    );
-}
-
-if ($fileSize <= 0) {
-    errorResponse(
-        'The uploaded file is empty.'
-    );
-}
-
-if ($fileSize > MAX_FILE_SIZE) {
-    errorResponse(
-        'File exceeds the maximum allowed size of 50 MB.'
-    );
-}
-
-
-/* =========================================================
-   ORIGINAL FILE NAME
-   ========================================================= */
-
-$originalName =
-    isset($file['name'])
-        ? basename((string) $file['name'])
-        : 'uploaded-file';
-
-
-/*
- * Remove characters that could cause problems.
- *
- * The original filename is not passed directly to a shell
- * command. We create our own random working filename below.
- */
-$extension =
-    strtolower(
-        pathinfo(
-            $originalName,
-            PATHINFO_EXTENSION
-        )
-    );
-
-
-/* =========================================================
-   EXTENSION CHECK
-   ========================================================= */
-
-if (
-    $extension === '' ||
-    !in_array(
-        $extension,
-        ALLOWED_EXTENSIONS,
-        true
-    )
-) {
-    errorResponse(
-        'This file type is not supported.'
-    );
-}
-
-
-/* =========================================================
-   MIME CHECK
-   ========================================================= */
-
-/*
- * MIME checking is deliberately permissive because Office
- * files are often reported differently by different PHP
- * installations/browsers.
- *
- * The extension allowlist above is the primary check.
- */
-$mimeType = '';
-
-if (function_exists('finfo_open')) {
-    $finfo =
-        finfo_open(FILEINFO_MIME_TYPE);
-
-    if ($finfo !== false) {
-        $detectedMime =
-            finfo_file(
-                $finfo,
-                $file['tmp_name']
-            );
-
-        if (is_string($detectedMime)) {
-            $mimeType =
-                $detectedMime;
-        }
-
-        finfo_close($finfo);
-    }
-}
-
-
-/* =========================================================
-   FIND LIBREOFFICE
-   ========================================================= */
-
-function findLibreOffice(): ?string
+function getConvertedFilePath($result): string
 {
-    if (
-        LIBREOFFICE_PATH !== 'auto' &&
-        LIBREOFFICE_PATH !== ''
-    ) {
-        if (
-            is_file(LIBREOFFICE_PATH) &&
-            is_executable(LIBREOFFICE_PATH)
-        ) {
-            return LIBREOFFICE_PATH;
+    if ($result instanceof SplFileObject) {
+        $path = $result->getRealPath();
+
+        if ($path === false) {
+            $path = $result->getPathname();
         }
 
-        return null;
-    }
-
-
-    $possiblePaths = [
-        '/usr/bin/libreoffice',
-        '/usr/bin/soffice',
-        '/usr/local/bin/libreoffice',
-        '/usr/local/bin/soffice',
-        '/opt/libreoffice/program/soffice',
-        '/opt/libreoffice*/program/soffice'
-    ];
-
-
-    foreach ($possiblePaths as $path) {
-
-        /*
-         * Support simple wildcard paths.
-         */
-        if (str_contains($path, '*')) {
-            $matches =
-                glob($path);
-
-            if (is_array($matches)) {
-                foreach ($matches as $match) {
-                    if (
-                        is_file($match) &&
-                        is_executable($match)
-                    ) {
-                        return $match;
-                    }
-                }
-            }
-
-            continue;
-        }
-
-
-        if (
-            is_file($path) &&
-            is_executable($path)
-        ) {
+        if (is_file($path)) {
             return $path;
         }
     }
 
-
-    /*
-     * Finally try PATH.
-     *
-     * "command -v" is only used to locate the executable.
-     */
-    if (function_exists('shell_exec')) {
-
-        $commands = [
-            'command -v libreoffice 2>/dev/null',
-            'command -v soffice 2>/dev/null'
-        ];
-
-        foreach ($commands as $command) {
-
-            $result =
-                shell_exec($command);
-
-            if (
-                is_string($result) &&
-                trim($result) !== ''
-            ) {
-                $candidate =
-                    trim($result);
-
-                if (
-                    is_file($candidate) &&
-                    is_executable($candidate)
-                ) {
-                    return $candidate;
-                }
-            }
-        }
+    if (is_string($result) && is_file($result)) {
+        return $result;
     }
 
-    return null;
-}
-
-
-$libreOffice =
-    findLibreOffice();
-
-
-if ($libreOffice === null) {
-    errorResponse(
-        'LibreOffice is not installed or is not available to PHP on this server.',
-        500
+    throw new RuntimeException(
+        'Aspose did not return a downloadable converted file.'
     );
 }
 
-
-/* =========================================================
-   CHECK EXECUTION FUNCTIONS
-   ========================================================= */
-
-if (!function_exists('exec')) {
-    errorResponse(
-        'The PHP exec() function is disabled on this server. Office conversion cannot run.',
-        500
-    );
-}
-
-
-/* =========================================================
-   CREATE JOB DIRECTORY
-   ========================================================= */
-
-$baseTemp =
-    sys_get_temp_dir();
-
-$jobId =
-    bin2hex(
-        random_bytes(16)
-    );
-
-$jobDirectory =
-    $baseTemp .
-    DIRECTORY_SEPARATOR .
-    'office-pdf-' .
-    $jobId;
-
-
-if (
-    !mkdir(
-        $jobDirectory,
-        0700,
-        true
-    )
-) {
-    errorResponse(
-        'Unable to create a temporary conversion directory.',
-        500
-    );
-}
-
-
-/* =========================================================
-   CLEANUP FUNCTION
-   ========================================================= */
-
-function removeDirectory(
-    string $directory
-): void {
-
-    if (!is_dir($directory)) {
-        return;
+function createSlidesTempCopy(string $sourcePath, string $extension): string
+{
+    $extension = strtolower(preg_replace('/[^a-z0-9]/i', '', $extension));
+    if ($extension === '') {
+        throw new RuntimeException('PowerPoint file extension is missing.');
     }
 
-
-    $items =
-        scandir($directory);
-
-    if ($items === false) {
-        @rmdir($directory);
-        return;
+    $tempBase = tempnam(sys_get_temp_dir(), 'aspose_slides_');
+    if ($tempBase === false) {
+        throw new RuntimeException('Could not create a temporary PowerPoint file.');
     }
 
+    @unlink($tempBase);
+    $targetPath = $tempBase . '.' . $extension;
 
-    foreach ($items as $item) {
-
-        if (
-            $item === '.' ||
-            $item === '..'
-        ) {
-            continue;
-        }
-
-        $path =
-            $directory .
-            DIRECTORY_SEPARATOR .
-            $item;
-
-        if (is_dir($path)) {
-            removeDirectory($path);
-        } else {
-            @unlink($path);
-        }
+    if (!copy($sourcePath, $targetPath)) {
+        throw new RuntimeException('Could not stage the uploaded PowerPoint file.');
     }
 
+    if (!is_file($targetPath) || filesize($targetPath) <= 0) {
+        @unlink($targetPath);
+        throw new RuntimeException('The staged PowerPoint file is empty.');
+    }
 
-    @rmdir($directory);
+    return $targetPath;
 }
 
+try {
 
-/* =========================================================
-   REGISTER SHUTDOWN CLEANUP
-   ========================================================= */
+    // 1. Request validation
 
-register_shutdown_function(
-    function () use ($jobDirectory): void {
-        removeDirectory(
-            $jobDirectory
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        sendJsonError('Only POST requests are allowed.', 405);
+    }
+
+    if (
+        !isset($_FILES['file']) ||
+        !is_array($_FILES['file'])
+    ) {
+        sendJsonError('Please upload a file.');
+    }
+
+    $file = $_FILES['file'];
+
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+
+        $message = match ($file['error']) {
+            UPLOAD_ERR_INI_SIZE,
+            UPLOAD_ERR_FORM_SIZE =>
+                'Uploaded file is too large.',
+
+            UPLOAD_ERR_PARTIAL =>
+                'File upload was incomplete.',
+
+            UPLOAD_ERR_NO_FILE =>
+                'No file was uploaded.',
+
+            default =>
+                'File upload failed.'
+        };
+
+        sendJsonError($message);
+    }
+
+    if (
+        !isset($file['tmp_name']) ||
+        !is_uploaded_file($file['tmp_name'])
+    ) {
+        sendJsonError('Invalid uploaded file.');
+    }
+
+    // 2. Extension validation
+
+    $originalName = basename((string) $file['name']);
+
+    $extension = strtolower(
+        pathinfo($originalName, PATHINFO_EXTENSION)
+    );
+
+    $wordExtensions = ['doc', 'docx'];
+    $pptExtensions  = ['ppt', 'pptx'];
+
+    if (
+        !in_array($extension, $wordExtensions, true) &&
+        !in_array($extension, $pptExtensions, true)
+    ) {
+        sendJsonError(
+            'Only DOC, DOCX, PPT and PPTX files are supported.'
         );
     }
-);
 
+    // 3. File size validation
 
-/* =========================================================
-   CREATE SAFE INPUT FILE
-   ========================================================= */
+  $maxSize = 512 * 1024 * 1024;
 
-$inputFile =
-    $jobDirectory .
-    DIRECTORY_SEPARATOR .
-    'input.' .
-    $extension;
+    if (
+        !is_file($file['tmp_name']) ||
+        filesize($file['tmp_name']) <= 0
+    ) {
+        sendJsonError('Uploaded file is empty.');
+    }
 
+    if (filesize($file['tmp_name']) > $maxSize) {
+       sendJsonError('Maximum upload size is 512 MB.');
+    }
 
-if (
-    !move_uploaded_file(
-        $file['tmp_name'],
-        $inputFile
-    )
-) {
-    errorResponse(
-        'Unable to move uploaded file to the conversion directory.',
+    // 4. Load Composer and credentials
+
+    require_once dirname(__DIR__) . '/vendor2/autoload.php';
+    require_once dirname(__DIR__) . '/pdfapi/lib/PptxSanitizer.php';
+
+    $configFile =
+        dirname(__DIR__) .
+        '/pdfapi/config/settings.php';
+
+    if (!is_file($configFile)) {
+        throw new RuntimeException(
+            'Aspose settings file was not found.'
+        );
+    }
+
+    $config = require $configFile;
+
+    $clientId = $config['client_id'] ?? '';
+    $clientSecret = $config['client_secret'] ?? '';
+
+    if ($clientId === '' || $clientSecret === '') {
+        throw new RuntimeException(
+            'Aspose Client ID or Client Secret is missing.'
+        );
+    }
+
+    // 5. Perform conversion
+
+    if (in_array($extension, $wordExtensions, true)) {
+
+        /*
+         * WORD -> PDF
+         */
+
+        if (
+            !class_exists(\Aspose\Words\WordsApi::class) ||
+            !class_exists(
+                \Aspose\Words\Model\Requests\ConvertDocumentRequest::class
+            )
+        ) {
+            throw new RuntimeException(
+                'Aspose.Words SDK classes were not found. ' .
+                'Check your Composer installation.'
+            );
+        }
+
+        $api = new \Aspose\Words\WordsApi(
+            $clientId,
+            $clientSecret
+        );
+
+        $request =
+            new \Aspose\Words\Model\Requests\ConvertDocumentRequest(
+                $file['tmp_name'],
+                'pdf',
+                null,
+                null,
+                null,
+                null
+            );
+
+        $result = $api->convertDocument($request);
+
+    } else {
+
+        /*
+         * POWERPOINT -> PDF
+         */
+
+        if (
+            !class_exists(
+                \Aspose\Slides\Cloud\Sdk\Api\SlidesApi::class
+            )
+        ) {
+            throw new RuntimeException(
+                'Aspose.Slides SDK classes were not found.'
+            );
+        }
+
+        $slidesConfig =
+            new \Aspose\Slides\Cloud\Sdk\Api\Configuration();
+
+        $slidesConfig->setAppSid($clientId);
+        $slidesConfig->setAppKey($clientSecret);
+
+        $api =
+            new \Aspose\Slides\Cloud\Sdk\Api\SlidesApi(
+                null,
+                $slidesConfig
+            );
+
+        /*
+         * IMPORTANT: PHP stores uploads under temporary names such as
+         * phpA1B2.tmp. Aspose Slides receives a multipart file stream and
+         * uses the uploaded filename while detecting the presentation type.
+         * Stage the upload with its real extension before opening the stream.
+         */
+        $slidesTempPath = createSlidesTempCopy(
+            $file['tmp_name'],
+            $extension
+        );
+
+        // Normalize PPTX files generated by our PDF import and other sources.
+        // Remove only embedded font payloads; slide content remains unchanged.
+        if ($extension === 'pptx') {
+            PptxSanitizer::removeEmbeddedFonts($slidesTempPath);
+        }
+
+        $inputStream = fopen($slidesTempPath, 'rb');
+
+        if ($inputStream === false) {
+            @unlink($slidesTempPath);
+            throw new RuntimeException(
+                'Unable to open the staged PowerPoint file.'
+            );
+        }
+
+        try {
+            // Ensure the stream starts at byte zero before multipart upload.
+            rewind($inputStream);
+
+            $result = $api->convert(
+                $inputStream,
+                \Aspose\Slides\Cloud\Sdk\Model\ExportFormat::PDF
+            );
+        } finally {
+            if (is_resource($inputStream)) {
+                fclose($inputStream);
+            }
+            if (is_file($slidesTempPath)) {
+                @unlink($slidesTempPath);
+            }
+        }
+
+        // if ($inputStream === false) {
+        //     throw new RuntimeException(
+        //         'Unable to read uploaded PowerPoint file.'
+        //     );
+        // }
+
+        // try {
+
+        //     $result = $api->convert(
+        //         $inputStream,
+        //         \Aspose\Slides\Cloud\Sdk\Model\ExportFormat::PDF
+        //     );
+
+        // } finally {
+
+        //     fclose($inputStream);
+        // }
+    }
+
+    // 6. Locate converted PDF
+
+    $pdfPath = getConvertedFilePath($result);
+
+    if (
+        !is_file($pdfPath) ||
+        filesize($pdfPath) <= 0
+    ) {
+        throw new RuntimeException(
+            'Aspose returned an empty PDF.'
+        );
+    }
+
+    // Verify that Aspose actually returned a PDF.
+    $pdfHandle = fopen($pdfPath, 'rb');
+
+    if ($pdfHandle === false) {
+        throw new RuntimeException(
+            'Could not read the converted PDF.'
+        );
+    }
+
+    $pdfSignature = fread($pdfHandle, 5);
+    fclose($pdfHandle);
+
+    if ($pdfSignature !== '%PDF-') {
+        throw new RuntimeException(
+            'Aspose returned a file that is not a valid PDF.'
+        );
+    }
+    // 7. Return PDF
+
+    if (ob_get_length()) {
+        ob_clean();
+    }
+
+    header('Content-Type: application/pdf');
+
+    header(
+        'Content-Disposition: attachment; filename="' .
+        rawurlencode(
+            pathinfo($originalName, PATHINFO_FILENAME) . '.pdf'
+        ) .
+        '"'
+    );
+
+    header('Content-Length: ' . filesize($pdfPath));
+    header('Cache-Control: no-store');
+
+    readfile($pdfPath);
+    exit;
+
+} catch (Throwable $e) {
+
+    error_log("========== OFFICE CONVERSION ERROR ==========");
+    error_log("Exception: " . get_class($e));
+    error_log("Message: " . $e->getMessage());
+    error_log("File: " . $e->getFile());
+    error_log("Line: " . $e->getLine());
+    error_log("Trace: " . $e->getTraceAsString());
+
+    if ($e->getPrevious()) {
+        error_log(
+            "Previous exception: " .
+            $e->getPrevious()->getMessage()
+        );
+    }
+
+    if (method_exists($e, 'getResponseBody')) {
+        $responseBody = $e->getResponseBody();
+        if (is_string($responseBody) && $responseBody !== '') {
+            error_log('Aspose response body: ' . $responseBody);
+        }
+    }
+
+    error_log("=============================================");
+
+    // During local development, return the actual exception message so the
+    // frontend does not hide the Aspose/API failure behind a generic message.
+    // Do not include configuration values or credentials in this response.
+    $detail = $e->getMessage();
+    if ($e->getPrevious()) {
+        $detail .= ' | Previous: ' . $e->getPrevious()->getMessage();
+    }
+
+    sendJsonError(
+        'Conversion failed: ' . mb_substr($detail, 0, 1800, 'UTF-8'),
         500
     );
 }
-
-
-/* =========================================================
-   VERIFY MOVED FILE
-   ========================================================= */
-
-if (
-    !is_file($inputFile) ||
-    filesize($inputFile) <= 0
-) {
-    errorResponse(
-        'Uploaded file could not be prepared for conversion.',
-        500
-    );
-}
-
-
-/* =========================================================
-   OUTPUT DIRECTORY
-   ========================================================= */
-
-$outputDirectory =
-    $jobDirectory .
-    DIRECTORY_SEPARATOR .
-    'output';
-
-
-if (
-    !mkdir(
-        $outputDirectory,
-        0700,
-        true
-    )
-) {
-    errorResponse(
-        'Unable to create the PDF output directory.',
-        500
-    );
-}
-
-
-/* =========================================================
-   LIBREOFFICE USER PROFILE
-   ========================================================= */
-
-/*
- * LibreOffice can fail when multiple conversions use the
- * same default user profile simultaneously.
- *
- * A unique profile directory avoids that problem.
- */
-$userProfileDirectory =
-    $jobDirectory .
-    DIRECTORY_SEPARATOR .
-    'lo-profile';
-
-
-if (
-    !mkdir(
-        $userProfileDirectory,
-        0700,
-        true
-    )
-) {
-    errorResponse(
-        'Unable to create the LibreOffice profile directory.',
-        500
-    );
-}
-
-
-/* =========================================================
-   BUILD COMMAND
-   ========================================================= */
-
-/*
- * All dynamic paths are escaped before entering the shell.
- */
-$escapedLibreOffice =
-    escapeshellarg(
-        $libreOffice
-    );
-
-$escapedInput =
-    escapeshellarg(
-        $inputFile
-    );
-
-$escapedOutput =
-    escapeshellarg(
-        $outputDirectory
-    );
-
-$escapedProfile =
-    escapeshellarg(
-        'file://' .
-        $userProfileDirectory
-    );
-
-
-$command =
-    $escapedLibreOffice .
-    ' --headless' .
-    ' --invisible' .
-    ' --nodefault' .
-    ' --nologo' .
-    ' --nofirststartwizard' .
-    ' -env:UserInstallation=' .
-    $escapedProfile .
-    ' --convert-to pdf' .
-    ' --outdir ' .
-    $escapedOutput .
-    ' ' .
-    $escapedInput .
-    ' 2>&1';
-
-
-/* =========================================================
-   RUN LIBREOFFICE
-   ========================================================= */
-
-$output = [];
-$returnCode = 0;
-
-exec(
-    $command,
-    $output,
-    $returnCode
-);
-
-
-/* =========================================================
-   CHECK PROCESS RESULT
-   ========================================================= */
-
-if ($returnCode !== 0) {
-
-    error_log(
-        'LibreOffice conversion failed: ' .
-        implode(
-            "\n",
-            $output
-        )
-    );
-
-    errorResponse(
-        'LibreOffice could not convert this file to PDF.',
-        500
-    );
-}
-
-
-/* =========================================================
-   FIND GENERATED PDF
-   ========================================================= */
-
-$pdfFiles =
-    glob(
-        $outputDirectory .
-        DIRECTORY_SEPARATOR .
-        '*.pdf'
-    );
-
-
-if (
-    !is_array($pdfFiles) ||
-    count($pdfFiles) === 0
-) {
-    error_log(
-        'LibreOffice output: ' .
-        implode(
-            "\n",
-            $output
-        )
-    );
-
-    errorResponse(
-        'No PDF was produced by LibreOffice.',
-        500
-    );
-}
-
-
-/*
- * We expect one PDF from one input file.
- */
-$pdfPath =
-    $pdfFiles[0];
-
-
-/* =========================================================
-   VERIFY PDF
-   ========================================================= */
-
-if (
-    !is_file($pdfPath) ||
-    filesize($pdfPath) <= 0
-) {
-    errorResponse(
-        'The generated PDF is empty or invalid.',
-        500
-    );
-}
-
-
-/* =========================================================
-   OUTPUT HEADERS
-   ========================================================= */
-
-header(
-    'Content-Type: application/pdf'
-);
-
-header(
-    'Content-Disposition: inline; filename="converted.pdf"'
-);
-
-header(
-    'Content-Length: ' .
-    filesize($pdfPath)
-);
-
-header(
-    'Cache-Control: no-store, no-cache, must-revalidate, max-age=0'
-);
-
-header(
-    'Pragma: no-cache'
-);
-
-header(
-    'X-Content-Type-Options: nosniff'
-);
-
-
-/* =========================================================
-   SEND PDF
-   ========================================================= */
-
-readfile(
-    $pdfPath
-);
-
-exit;

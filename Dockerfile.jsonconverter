@@ -22,6 +22,11 @@ COPY json-convertor /app
 # Copy ONLY the CSS file
 COPY json-formatter/json-formatter.css /app/json-formatter/json-formatter.css
 
+# Shared download assets required by JSON Converter
+COPY css /app/css
+COPY js /app/js
+
+
 EXPOSE 8083
 
 CMD ["http-server", "/app", "-p", "8083", "-a", "0.0.0.0"]

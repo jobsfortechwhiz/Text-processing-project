@@ -1,0 +1,245 @@
+
+
+========== Aspose\Words\Model\BaseEntry ==========
+Constructor parameters:
+$data
+
+swaggerTypes:
+Array
+(
+    [file_reference] => \Aspose\Words\Model\FileReference
+)
+
+attributeMap:
+Array
+(
+    [file_reference] => FileReference
+)
+
+setters:
+Array
+(
+    [file_reference] => setFileReference
+)
+
+getters:
+Array
+(
+    [file_reference] => getFileReference
+)
+
+========== Aspose\Words\Model\BaseEntryList ==========
+Constructor parameters:
+$data
+
+swaggerTypes:
+Array
+(
+)
+
+attributeMap:
+Array
+(
+)
+
+setters:
+Array
+(
+)
+
+getters:
+Array
+(
+)
+
+========== Aspose\Words\Model\DocumentEntry ==========
+Constructor parameters:
+$data
+
+swaggerTypes:
+Array
+(
+    [encrypted_password] => string
+    [import_format_mode] => string
+    [file_reference] => \Aspose\Words\Model\FileReference
+)
+
+attributeMap:
+Array
+(
+    [file_reference] => FileReference
+    [encrypted_password] => EncryptedPassword
+    [import_format_mode] => ImportFormatMode
+)
+
+setters:
+Array
+(
+    [file_reference] => setFileReference
+    [encrypted_password] => setEncryptedPassword
+    [import_format_mode] => setImportFormatMode
+)
+
+getters:
+Array
+(
+    [file_reference] => getFileReference
+    [encrypted_password] => getEncryptedPassword
+    [import_format_mode] => getImportFormatMode
+)
+
+========== Aspose\Words\Model\DocumentEntryList ==========
+Constructor parameters:
+$data
+
+swaggerTypes:
+Array
+(
+    [append_all_entries_to_one_section] => bool
+    [apply_base_document_headers_and_footers_to_appending_documents] => bool
+    [document_entries] => \Aspose\Words\Model\DocumentEntry[]
+)
+
+attributeMap:
+Array
+(
+    [append_all_entries_to_one_section] => AppendAllEntriesToOneSection
+    [apply_base_document_headers_and_footers_to_appending_documents] => ApplyBaseDocumentHeadersAndFootersToAppendingDocuments
+    [document_entries] => DocumentEntries
+)
+
+setters:
+Array
+(
+    [append_all_entries_to_one_section] => setAppendAllEntriesToOneSection
+    [apply_base_document_headers_and_footers_to_appending_documents] => setApplyBaseDocumentHeadersAndFootersToAppendingDocuments
+    [document_entries] => setDocumentEntries
+)
+
+getters:
+Array
+(
+    [append_all_entries_to_one_section] => getAppendAllEntriesToOneSection
+    [apply_base_document_headers_and_footers_to_appending_documents] => getApplyBaseDocumentHeadersAndFootersToAppendingDocuments
+    [document_entries] => getDocumentEntries
+)
+
+========== Aspose\Words\Model\FileReference ==========
+Constructor parameters:
+$source
+$reference
+$content
+$password
+
+swaggerTypes:
+Array
+(
+    [source] => string
+    [reference] => string
+    [password] => string
+    [encryptedPassword] => string
+)
+
+attributeMap:
+Array
+(
+    [source] => Source
+    [reference] => Reference
+    [password] => Password
+    [encryptedPassword] => EncryptedPassword
+)
+
+setters:
+Array
+(
+)
+
+getters:
+Array
+(
+    [source] => getSource
+    [reference] => getReference
+    [password] => getPassword
+    [encryptedPassword] => getEncryptedPassword
+)
+
+========== Aspose\Slides\Cloud\Sdk\Model\PresentationToMerge ==========
+Constructor parameters:
+$data
+
+swaggerTypes:
+Array
+(
+    [path] => string
+    [password] => string
+    [slides] => int[]
+    [source] => string
+)
+
+attributeMap:
+Array
+(
+    [path] => Path
+    [password] => Password
+    [slides] => Slides
+    [source] => Source
+)
+
+setters:
+Array
+(
+    [path] => setPath
+    [password] => setPassword
+    [slides] => setSlides
+    [source] => setSource
+)
+
+getters:
+Array
+(
+    [path] => getPath
+    [password] => getPassword
+    [slides] => getSlides
+    [source] => getSource
+)
+
+========== Aspose\Slides\Cloud\Sdk\Model\OrderedMergeRequest ==========
+Constructor parameters:
+$data
+
+swaggerTypes:
+Array
+(
+    [presentations] => \Aspose\Slides\Cloud\Sdk\Model\PresentationToMerge[]
+)
+
+attributeMap:
+Array
+(
+    [presentations] => Presentations
+)
+
+setters:
+Array
+(
+    [presentations] => setPresentations
+)
+
+getters:
+Array
+(
+    [presentations] => getPresentations
+)
+
+========== WORD APPEND REQUEST ==========
+set_document
+set_document_list
+set_load_encoding
+set_password
+set_encrypted_password
+set_open_type_support
+set_dest_file_name
+set_revision_author
+set_revision_date_time
+
+========== COMPLETE ==========

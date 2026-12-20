@@ -12,6 +12,15 @@ services:
       - "8081:8081"
     restart: unless-stopped
 
+  fileconverter-php:
+   build:
+    context: "./file convertor"
+    dockerfile: Dockerfile.php
+   image: texttoolkit-fileconverter-php
+   volumes:
+    - ./private:/var/www/private:ro
+   restart: unless-stopped
+
   filegenerator:
     image: texttoolkit-filegenerator
     ports:
@@ -41,6 +50,7 @@ services:
     ports:
       - "8086:8086"
     restart: unless-stopped
+
   graphql-gateway:
     build:
       context: ./graphql-gateway
@@ -49,6 +59,8 @@ services:
       - "4000:4000"
     environment:
       UPP_BASE_URL: http://upp-backend
+      FILE_CONVERTER_BASE_URL: http://fileconverter-php
     depends_on:
       - upp-backend
+      - fileconverter-php
     restart: unless-stopped

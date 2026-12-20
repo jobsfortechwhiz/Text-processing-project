@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>File Converter</title>
+
+    <link rel="stylesheet" href="converter.css">
+
+    <!-- jsPDF -->
+    <script defer
+        src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/3.0.1/jspdf.umd.min.js">
+    </script>
+
+    <!-- SheetJS -->
+    <script defer
+        src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js">
+    </script>
+
+    <!-- pdf-lib: load only once -->
+    <script defer
+        src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js">
+    </script>
+
+    <!-- JSZip -->
+    <script defer
+        src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js">
+    </script>
+
+    <!-- docx: load only once -->
+    <script defer
+        src="https://cdn.jsdelivr.net/npm/docx@9.5.1/build/index.umd.js">
+    </script>
+
+    <!-- PptxGenJS: load only once -->
+    <script defer
+        src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js">
+    </script>
+
+    <!-- PDF.js -->
+    <script type="module">
+        import * as pdfjsLib from
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/5.4.54/pdf.min.mjs";
+
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/5.4.54/pdf.worker.min.mjs";
+
+        window.pdfjsLib = pdfjsLib;
+
+        window.dispatchEvent(
+            new CustomEvent("pdfjsready")
+        );
+    </script>
+
+    <!-- Main converter -->
+    <script defer src="converter.js"></script>
+</head>
+
+
+<body>
+
+<div class="converter-page">
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <header class="converter-header">
+
+        <div class="header-content">
+
+            <div>
+                <h1>File Converter</h1>
+
+                <p>
+                    Convert, merge, optimize and transform your
+                    documents and images.
+                </p>
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         CONVERSION DESIGNER BUTTONS
+    ====================================================== -->
+
+    <section class="converter-panel tool-panel">
+
+        <div class="panel-title">
+            <h2>Choose Conversion</h2>
+
+            <span class="panel-subtitle">
+                Select what you want to create
+            </span>
+        </div>
+
+
+        <div class="conversion-buttons">
+
+            <!-- Text -->
+            <button
+                type="button"
+                class="conversion-btn active"
+                data-tool="text-pdf">
+
+                <span class="conversion-icon">TXT</span>
+
+                <span class="conversion-label">
+                    Text → PDF
+                </span>
+
+            </button>
+
+
+            <!-- Images -->
+            <button
+                type="button"
+                class="conversion-btn"
+                data-tool="image-pdf">
+
+                <span class="conversion-icon">IMG</span>
+
+                <span class="conversion-label">
+                    Images → PDF
+                </span>
+
+            </button>
+
+
+            <!-- Excel -->
+            <button
+                type="button"
+                class="conversion-btn"
+                data-tool="excel-pdf">
+
+                <span class="conversion-icon">XLS</span>
+
+                <span class="conversion-label">
+                    Excel → PDF
+                </span>
+
+            </button>
+
+
+            <!-- Word -->
+            <button
+                type="button"
+                class="conversion-btn"
+                data-tool="word-pdf">
+
+                <span class="conversion-icon">DOC</span>
+
+                <span class="conversion-label">
+                    Word → PDF
+                </span>
+
+            </button>
+
+
+            <!-- PowerPoint -->
+            <button
+                type="button"
+                class="conversion-btn"
+                data-tool="ppt-pdf">
+
+                <span class="conversion-icon">PPT</span>
+
+                <span class="conversion-label">
+                    PPTX → PDF
+                </span>
+
+            </button>
+
+
+            <!-- PDF to Text -->
+            <button
+                type="button"
+                class="conversion-btn"
+                data-tool="pdf-text">
+
+                <span class="conversion-icon">PDF</span>
+
+                <span class="conversion-label">
+                    PDF → Text
+                </span>
+
+            </button>
+
+
+            <!-- PDF to Word -->
+            <button
+                type="button"
+                class="conversion-btn"
+                data-tool="pdf-word">
+
+                <span class="conversion-icon">PDF</span>
+
+                <span class="conversion-label">
+                    PDF → Word
+                </span>
+
+            </button>
+
+
+            <!-- PDF to Excel -->
+            <button
+                type="button"
+                class="conversion-btn"
+                data-tool="pdf-excel">
+
+                <span class="conversion-icon">PDF</span>
+
+                <span class="conversion-label">
+                    PDF → Excel
+                </span>
+
+            </button>
+
+
+            <!-- PDF to PPTX -->
+            <button
+                type="button"
+                class="conversion-btn"
+                data-tool="pdf-ppt">
+
+                <span class="conversion-icon">PDF</span>
+
+                <span class="conversion-label">
+                    PDF → PPTX
+                </span>
+
+            </button>
+
+
+            <!-- Merge PDF -->
+            <button
+                type="button"
+                class="conversion-btn utility-btn"
+                data-tool="merge-pdf">
+
+                <span class="conversion-icon">＋</span>
+
+                <span class="conversion-label">
+                    Merge PDF
+                </span>
+
+            </button>
+
+
+            <!-- Split PDF -->
+            <button
+                type="button"
+                class="conversion-btn utility-btn"
+                data-tool="split-pdf">
+
+                <span class="conversion-icon">✂</span>
+
+                <span class="conversion-label">
+                    Split PDF
+                </span>
+
+            </button>
+
+
+            <!-- PDF to Images -->
+            <button
+                type="button"
+                class="conversion-btn utility-btn"
+                data-tool="pdf-images">
+
+                <span class="conversion-icon">IMG</span>
+
+                <span class="conversion-label">
+                    PDF → Images
+                </span>
+
+            </button>
+
+
+            <!-- Image Optimizer -->
+            <button
+                type="button"
+                class="conversion-btn utility-btn"
+                data-tool="image-optimize">
+
+                <span class="conversion-icon">OPT</span>
+
+                <span class="conversion-label">
+                    Optimize Images
+                </span>
+
+            </button>
+
+        </div>
+<!-- <div class="data-cleanup-panel">
+
+    <h3>Clean data before conversion</h3>
+
+    <label>
+        Columns to remove
+        <input
+            type="text"
+            id="removeColumnsInput"
+            placeholder="S.No, Serial No, ID, Column A"
+        >
+    </label>
+
+    <small>
+        Enter column names separated by commas.
+    </small>
+
+
+    <label>
+        Characters to remove
+        <input
+            type="text"
+            id="removeCharactersInput"
+            placeholder="•, –, -, |"
+        >
+    </label>
+
+    <small>
+        Enter unwanted characters separated by commas.
+    </small>
+
+
+    <label class="checkbox-option">
+
+        <input
+            type="checkbox"
+            id="removeEmptyRows"
+            checked
+        >
+
+        Remove empty rows
+
+    </label>
+
+
+    <label class="checkbox-option">
+
+        <input
+            type="checkbox"
+            id="removeEmptyColumns"
+            checked
+        >
+
+        Remove empty columns
+
+    </label>
+
+
+    <label class="checkbox-option">
+
+        <input
+            type="checkbox"
+            id="removeRepeatedRows"
+        >
+
+        Remove duplicate/repeated rows
+
+    </label>
+
+
+    <label class="checkbox-option">
+
+        <input
+            type="checkbox"
+            id="removeRepeatedHeaders"
+        >
+
+        Remove repeated header rows
+
+    </label>
+
+</div> -->
+
+    </section>
+
+
+
+    <!-- =====================================================
+         COMMON INPUT AREA
+    ====================================================== -->
+
+    <section class="converter-panel input-panel">
+
+        <div class="panel-title">
+
+            <div>
+                <h2>Input</h2>
+
+                <span
+                    id="inputTypeLabel"
+                    class="panel-subtitle">
+                    Text or files
+                </span>
+            </div>
+
+            <div class="input-status">
+
+                <span id="fileSummary">
+                    0 files selected
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             COMMON INPUT DESIGN
+        ================================================== -->
+
+        <div class="unified-input-area">
+
+
+            <!-- PASTE AREA -->
+
+            <div class="paste-section">
+
+                <label
+                    for="inputText"
+                    class="field-label">
+
+                    Paste input content
+
+                </label>
+
+                <textarea
+                    id="inputText"
+                    class="input-textarea"
+                    placeholder="Paste text here...">
+                </textarea>
+
+            </div>
+
+
+            <!-- OR -->
+
+            <div class="input-divider">
+
+                <span>OR</span>
+
+            </div>
+
+
+            <!-- FILE BROWSER / DROP AREA -->
+
+            <div
+                id="dropZone"
+                class="drop-zone">
+
+                <input
+                    type="file"
+                    id="fileInput"
+                    multiple
+                    hidden
+                >
+
+                <div class="drop-zone-content">
+
+                    <div class="upload-icon">
+                        ↑
+                    </div>
+
+                    <h3>
+                        Browse or drop files here
+                    </h3>
+
+                    <p id="acceptedFormats">
+                        Files supported by the selected conversion
+                    </p>
+
+                    <button
+                        type="button"
+                        id="browseFilesBtn"
+                        class="secondary-btn">
+
+                        Browse Files
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             SELECTED FILES
+        ================================================== -->
+
+        <div
+            id="selectedFilesSection"
+            class="selected-files-section">
+
+            <div class="selected-files-header">
+
+                <h3>
+                    Selected Files
+                </h3>
+
+                <button
+                    type="button"
+                    id="removeAllFilesBtn"
+                    class="text-danger-btn">
+
+                    Remove All
+
+                </button>
+
+            </div>
+
+
+            <div
+                id="selectedFiles"
+                class="selected-files-list">
+
+                <!-- Files inserted by converter.js -->
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         OPTIONS
+    ====================================================== -->
+
+    <section
+        id="optionsPanel"
+        class="converter-panel options-panel">
+
+        <!-- Options are dynamically generated -->
+<div
+    class="image-editor-preview"
+    id="imageEditorPreview"
+>
+    <div class="image-editor-empty">
+        Select an image to preview it here.
+    </div>
+</div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         MAIN ACTIONS
+    ====================================================== -->
+
+    <section class="main-actions">
+
+        <button
+            type="button"
+            id="convertBtn"
+            class="primary-btn">
+
+            Convert
+
+        </button>
+
+
+        <button
+            type="button"
+            id="clearBtn"
+            class="secondary-btn">
+
+            Clear Input
+
+        </button>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         STATUS
+    ====================================================== -->
+
+    <div
+        id="status"
+        class="status-message"
+        aria-live="polite">
+
+    </div>
+
+<div
+    class="output-preview"
+    id="outputPreview"
+    hidden
+>
+    <div class="output-preview-header">
+        <strong>Preview</strong>
+
+        <button
+            type="button"
+            class="secondary-button"
+            id="closePreviewButton"
+        >
+            Close
+        </button>
+    </div>
+
+    <div
+        class="output-preview-content"
+        id="outputPreviewContent"
+    ></div>
+</div>
+
+    <!-- =====================================================
+         OUTPUT
+    ====================================================== -->
+
+    <section class="converter-panel output-panel">
+
+        <div class="panel-title">
+
+            <div>
+
+                <h2>Output</h2>
+
+                <span
+                    id="outputTypeLabel"
+                    class="panel-subtitle">
+
+                    Converted content
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- OUTPUT TEXT -->
+
+        <div class="output-text-section">
+
+            <label
+                for="outputText"
+                class="field-label">
+
+                Processed / extracted content
+
+            </label>
+
+            <textarea
+                id="outputText"
+                class="output-textarea"
+                placeholder="Converted or extracted text will appear here..."
+                readonly>
+            </textarea>
+
+        </div>
+
+
+        <!-- OUTPUT FILE -->
+
+        <div
+            id="outputFileCard"
+            class="output-file-card"
+            hidden>
+
+            <div class="output-file-info">
+
+                <div class="output-file-icon">
+                    FILE
+                </div>
+
+                <div>
+
+                    <strong id="outputFileName">
+                        converted-file
+                    </strong>
+
+                    <span id="outputFileSize">
+                        0 KB
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- OUTPUT BUTTONS -->
+
+        <div class="output-actions output-file-actions">
+
+            <button
+                type="button"
+                id="copyOutputBtn"
+                class="secondary-btn">
+
+                Copy
+
+            </button>
+ <button
+        type="button"
+        class="secondary-button"
+        id="previewOutputButton"
+    >
+        Preview
+    </button>
+
+            <button
+                type="button"
+                id="downloadOutputBtn"
+                class="primary-button primary-btn"
+                disabled>
+
+                Download
+
+            </button>
+
+
+            <button
+                type="button"
+                id="clearOutputBtn"
+                class="secondary-btn">
+
+                Clear Output
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         FOOTER
+    ====================================================== -->
+
+    <footer class="converter-footer">
+
+        <p>
+            Your selected files are processed locally where
+            supported. Office-to-PDF conversion may require
+            server-side processing.
+        </p>
+
+    </footer>
+
+</div>
+
+
+<!-- =========================================================
+     NOSCRIPT
+========================================================== -->
+
+<noscript>
+
+    <div class="noscript-message">
+
+        JavaScript is required to use this file converter.
+
+    </div>
+
+</noscript>
+
+</body>
+</html>

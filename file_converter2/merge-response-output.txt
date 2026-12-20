@@ -1,0 +1,49 @@
+
+
+====================================
+Aspose\Words\Model\Responses\AppendDocumentOnlineResponse
+====================================
+CLASS NOT FOUND
+
+====================================
+Aspose\Words\Model\AppendDocumentOnlineResponse
+====================================
+CLASS NOT FOUND
+
+====================================
+Aspose\Slides\Cloud\Sdk\Model\Document
+====================================
+File: D:\TextToolkit\file convertor\vendor2\aspose\slides-sdk-php\sdk\Model\Document.php
+setters()
+getters()
+getModelName()
+getDocumentProperties()
+setDocumentProperties($documentProperties)
+getViewProperties()
+setViewProperties($viewProperties)
+getSlides()
+setSlides($slides)
+getImages()
+setImages($images)
+getLayoutSlides()
+setLayoutSlides($layoutSlides)
+getMasterSlides()
+setMasterSlides($masterSlides)
+
+====================================
+Aspose\Slides\Cloud\Sdk\Model\DocumentProperties
+====================================
+File: D:\TextToolkit\file convertor\vendor2\aspose\slides-sdk-php\sdk\Model\DocumentProperties.php
+setters()
+getters()
+getModelName()
+getList()
+setList($list)
+
+========== SLIDES API ==========
+
+mergeAndSaveOnline
+Return type: not declared
+
+downloadPresentation
+Return type: not declared

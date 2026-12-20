@@ -2984,3 +2984,43 @@ textarea:focus-visible {
 
     font-size: 12px;
 }
+
+/* Output preview for ZIP archives (PDF pages and image exports) */
+.zip-preview-list {
+    display: grid;
+    gap: 18px;
+    width: 100%;
+}
+.zip-preview-item {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--border-color, #d8dee8);
+    border-radius: 10px;
+    background: var(--panel-background, #fff);
+}
+.zip-preview-item h3 {
+    margin: 0 0 10px;
+    overflow-wrap: anywhere;
+    font-size: 0.95rem;
+}
+.zip-preview-item img {
+    display: block;
+    max-width: 100%;
+    max-height: 640px;
+    height: auto;
+    margin: 0 auto;
+    object-fit: contain;
+}
+.zip-preview-item iframe {
+    display: block;
+    width: 100%;
+    min-height: 560px;
+    border: 0;
+    background: #fff;
+}
+.zip-preview-item pre {
+    max-height: 420px;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
