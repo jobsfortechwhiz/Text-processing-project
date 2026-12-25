@@ -41,6 +41,135 @@ function appEndpoint(relativePath) {
     return new URL(cleanPath, document.baseURI).href;
 }
 
+/*
+ * GraphQL gateway configuration.
+ * Override window.TEXTTOOLKIT_GRAPHQL_URL before converter2.js loads
+ * when deploying to a hosted gateway.
+ */
+const TEXTTOOLKIT_GRAPHQL_URL =
+    window.TEXTTOOLKIT_GRAPHQL_URL ||
+    "http://localhost:4000/";
+
+/*
+ * Execute a supported File Converter operation through Apollo GraphQL.
+ * Returns the converted file as a Blob.
+ */
+async function fileConvertorViaGraphQL(operation, file) {
+
+    if (!(file instanceof File)) {
+        throw new Error("A valid input file is required.");
+    }
+
+    const allowedOperations = [
+        "WORD_TO_PDF",
+        "PPT_TO_PDF",
+        "PDF_TO_WORD",
+        "PDF_TO_PPT"
+    ];
+
+    const normalizedOperation =
+        String(operation || "").trim().toUpperCase();
+
+    if (!allowedOperations.includes(normalizedOperation)) {
+        throw new Error(
+            "Unsupported GraphQL file conversion operation: " +
+            normalizedOperation
+        );
+    }
+
+    const arrayBuffer = await file.arrayBuffer();
+
+    const bytes = new Uint8Array(arrayBuffer);
+    let binary = "";
+    const chunkSize = 0x8000;
+
+    for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+        binary += String.fromCharCode(
+            ...bytes.subarray(offset, offset + chunkSize)
+        );
+    }
+
+    const fileBase64 = btoa(binary);
+
+    const query = `
+        mutation FileConvertor(
+            $operation: String!
+            $fileBase64: String
+            $fileName: String
+        ) {
+            fileConvertor(
+                operation: $operation
+                fileBase64: $fileBase64
+                fileName: $fileName
+            )
+        }
+    `;
+
+    const response = await fetch(TEXTTOOLKIT_GRAPHQL_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+        },
+        body: JSON.stringify({
+            query,
+            variables: {
+                operation: normalizedOperation,
+                fileBase64,
+                fileName: file.name
+            }
+        })
+    });
+
+    let payload;
+
+    try {
+        payload = await response.json();
+    } catch (_) {
+        throw new Error(
+            `GraphQL gateway returned an invalid response (HTTP ${response.status}).`
+        );
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            payload?.errors?.[0]?.message ||
+            `GraphQL request failed (HTTP ${response.status}).`
+        );
+    }
+
+    if (payload.errors?.length) {
+        throw new Error(payload.errors[0].message || "GraphQL conversion failed.");
+    }
+
+    const result = payload.data?.fileConvertor;
+
+    if (!result || result.success !== true) {
+        throw new Error(
+            result?.error ||
+            result?.message ||
+            "GraphQL conversion failed without a successful result."
+        );
+    }
+
+    if (!result.base64) {
+        throw new Error("GraphQL returned no converted file data.");
+    }
+
+    const blob = dataUrlToBlob(
+        `data:${result.contentType || "application/octet-stream"};base64,${result.base64}`
+    );
+
+    if (!blob.size) {
+        throw new Error("GraphQL returned an empty converted file.");
+    }
+
+    return {
+        blob,
+        fileName: result.fileName || "",
+        contentType: result.contentType || blob.type
+    };
+}
 async function responseErrorMessage(response) {
     const body = await response.text();
     if (!body) return `Request failed (HTTP ${response.status}).`;
@@ -188,7 +317,7 @@ async function validateOfficeBlob(blob, kind) {
 const TOOL_CONFIG = {
 
     "text-pdf": {
-        title: "Text → PDF",
+        title: "Text â†’ PDF",
         inputLabel: "Paste text or upload TXT files",
         outputLabel: "PDF document",
         accept: ".txt,text/plain",
@@ -196,7 +325,7 @@ const TOOL_CONFIG = {
     },
 
     "image-pdf": {
-        title: "Images → PDF",
+        title: "Images â†’ PDF",
         inputLabel: "Upload images",
         outputLabel: "PDF document",
         accept: "image/*",
@@ -204,7 +333,7 @@ const TOOL_CONFIG = {
     },
 
     "excel-pdf": {
-        title: "Excel → PDF",
+        title: "Excel â†’ PDF",
         inputLabel: "Upload Excel files",
         outputLabel: "PDF document",
         accept: ".xls,.xlsx,.csv",
@@ -212,7 +341,7 @@ const TOOL_CONFIG = {
     },
 
     "word-pdf": {
-        title: "Word → PDF",
+        title: "Word â†’ PDF",
         inputLabel: "Upload Word files",
         outputLabel: "PDF document",
         accept: ".doc,.docx,.odt",
@@ -220,7 +349,7 @@ const TOOL_CONFIG = {
     },
 
     "ppt-pdf": {
-        title: "PPTX → PDF",
+        title: "PPTX â†’ PDF",
         inputLabel: "Upload PowerPoint files",
         outputLabel: "PDF document",
         accept: ".ppt,.pptx,.odp",
@@ -228,7 +357,7 @@ const TOOL_CONFIG = {
     },
 
     "pdf-text": {
-        title: "PDF → Text",
+        title: "PDF â†’ Text",
         inputLabel: "Upload a PDF",
         outputLabel: "Text file",
         accept: ".pdf,application/pdf",
@@ -236,7 +365,7 @@ const TOOL_CONFIG = {
     },
 
     "pdf-word": {
-        title: "PDF → Word",
+        title: "PDF â†’ Word",
         inputLabel: "Upload a PDF",
         outputLabel: "Word document",
         accept: ".pdf,application/pdf",
@@ -244,7 +373,7 @@ const TOOL_CONFIG = {
     },
 
     "pdf-excel": {
-        title: "PDF → Excel",
+        title: "PDF â†’ Excel",
         inputLabel: "Upload a PDF",
         outputLabel: "Excel workbook",
         accept: ".pdf,application/pdf",
@@ -252,7 +381,7 @@ const TOOL_CONFIG = {
     },
 
     "pdf-ppt": {
-        title: "PDF → PPTX",
+        title: "PDF â†’ PPTX",
         inputLabel: "Upload a PDF",
         outputLabel: "PowerPoint presentation",
         accept: ".pdf,application/pdf",
@@ -316,7 +445,7 @@ const TOOL_CONFIG = {
     },
 
     "pdf-images": {
-        title: "PDF → Images",
+        title: "PDF â†’ Images",
         inputLabel: "Upload one PDF",
         outputLabel: "Image files",
         accept: ".pdf,application/pdf",
@@ -1065,7 +1194,7 @@ function selectTool(tool) {
     }
 
     /*
-       Text input is useful only for Text → PDF.
+       Text input is useful only for Text â†’ PDF.
        Keep it visually available but explain its role.
     */
 
@@ -1640,7 +1769,7 @@ function renderFiles() {
             ${formatBytes(file.size)}
 
             ${file.type
-                        ? " • " + escapeHtml(file.type)
+                        ? " â€¢ " + escapeHtml(file.type)
                         : ""}
 
         </span>
@@ -1657,7 +1786,7 @@ function renderFiles() {
             title="Move up"
             ${index === 0 ? "disabled" : ""}>
 
-            ↑
+            â†‘
 
         </button>
 
@@ -1669,7 +1798,7 @@ function renderFiles() {
             title="Move down"
             ${index === state.files.length - 1 ? "disabled" : ""}>
 
-            ↓
+            â†“
 
         </button>
 
@@ -1680,7 +1809,7 @@ function renderFiles() {
             data-index="${index}"
             title="Delete this file">
 
-            ×
+            Ã—
 
         </button>
 
@@ -1704,7 +1833,7 @@ function renderFiles() {
     DOM.fileSummary.textContent =
         count === 0
             ? "0 files selected"
-            : `${count} file${count === 1 ? "" : "s"} • ${formatBytes(totalSize)}`;
+            : `${count} file${count === 1 ? "" : "s"} â€¢ ${formatBytes(totalSize)}`;
 
     DOM.removeAllFilesBtn.disabled =
         count === 0;
@@ -1806,7 +1935,7 @@ function renderOptions() {
             html =
                 renderTextPdfOptions() +
                 renderTextFormattingOptions(
-                    "Text → PDF formatting"
+                    "Text â†’ PDF formatting"
                 );
 
             break;
@@ -1843,7 +1972,7 @@ function renderOptions() {
             <div class="option-group full-width">
 
                 <h3 class="option-title">
-                    Excel → PDF
+                    Excel â†’ PDF
                 </h3>
 
                 <p class="option-help">
@@ -1947,7 +2076,7 @@ function renderOptions() {
 }
 
 /* =========================================================
-   TEXT → PDF OPTIONS
+   TEXT â†’ PDF OPTIONS
 ========================================================= */
 
 function renderTextPdfOptions() {
@@ -2091,11 +2220,11 @@ function renderImageOptions(forPdf) {
                                     </option>
 
                                     <option value="vertical">
-                                        All images top → bottom
+                                        All images top â†’ bottom
                                     </option>
 
                                     <option value="horizontal">
-                                        All images left → right
+                                        All images left â†’ right
                                     </option>
 
                                 </select>
@@ -2192,7 +2321,7 @@ function renderImageOptions(forPdf) {
                 ${forPdf
             ? `
                         <p class="option-help">
-                            The ↑ and ↓ buttons in the file list
+                            The â†‘ and â†“ buttons in the file list
                             control the final image order.
                         </p>
                     `
@@ -2269,10 +2398,10 @@ function renderImageOptions(forPdf) {
 
                         <select id="optRotation">
 
-                            <option value="0">0°</option>
-                            <option value="90">90°</option>
-                            <option value="180">180°</option>
-                            <option value="270">270°</option>
+                            <option value="0">0Â°</option>
+                            <option value="90">90Â°</option>
+                            <option value="180">180Â°</option>
+                            <option value="270">270Â°</option>
 
                         </select>
 
@@ -2701,7 +2830,7 @@ function renderExcelOptions() {
         <input
             id="optExcelRemoveCharacters"
             type="text"
-            placeholder="•, -, –, *, |, #">
+            placeholder="â€¢, -, â€“, *, |, #">
 
     </div>
 
@@ -2808,7 +2937,7 @@ function renderOfficeOptions(type) {
             <div class="option-group">
 
                 <h3 class="option-title">
-                    ${type} → PDF
+                    ${type} â†’ PDF
                 </h3>
 
                 <div class="option-row">
@@ -2852,7 +2981,7 @@ function renderOfficeOptions(type) {
 }
 
 /* =========================================================
-   PDF → TEXT OPTIONS
+   PDF â†’ TEXT OPTIONS
 ========================================================= */
 
 function renderPdfTextOptions() {
@@ -2954,7 +3083,7 @@ function renderMergePdfOptions() {
                 <p class="option-help">
                     PDFs are merged from top to bottom according
                     to the order shown in the Selected Files list.
-                    Use ↑ and ↓ to change their position.
+                    Use â†‘ and â†“ to change their position.
                 </p>
 
             </div>
@@ -3038,7 +3167,7 @@ function renderSplitPdfOptions() {
 }
 
 /* =========================================================
-   PDF → IMAGE OPTIONS
+   PDF â†’ IMAGE OPTIONS
 ========================================================= */
 
 function renderPdfImageOptions() {
@@ -3090,10 +3219,10 @@ function renderPdfImageOptions() {
 
                         <select id="optPdfImageScale">
 
-                            <option value="1">1×</option>
-                            <option value="1.5">1.5×</option>
-                            <option value="2" selected>2×</option>
-                            <option value="3">3×</option>
+                            <option value="1">1Ã—</option>
+                            <option value="1.5">1.5Ã—</option>
+                            <option value="2" selected>2Ã—</option>
+                            <option value="3">3Ã—</option>
 
                         </select>
 
@@ -3354,7 +3483,7 @@ async function convertCurrentTool() {
 }
 
 /* =========================================================
-   TEXT → PDF
+   TEXT â†’ PDF
 ========================================================= */
 
 async function convertTextToPdf() {
@@ -3549,7 +3678,7 @@ function prepareTextLines(
 }
 
 /* =========================================================
-   IMAGES → PDF
+   IMAGES â†’ PDF
 ========================================================= */
 
 function chunkArray(array, size) {
@@ -4793,7 +4922,7 @@ async function optimizeImages() {
 
 
 /* =========================================================
-   EXCEL → PDF
+   EXCEL â†’ PDF
 ========================================================= */
 
 async function convertExcelToPdf() {
@@ -5114,7 +5243,7 @@ function drawSpreadsheetOnPdf(
 }
 
 /* =========================================================
-   OFFICE → PDF
+   OFFICE â†’ PDF
 ========================================================= */
 
 async function convertOfficeToPdf(type) {
@@ -5239,62 +5368,48 @@ async function convertOfficeToPdf(type) {
 
 async function officeFileToPdf(file) {
 
-    const formData = new FormData();
-    formData.append("file", file);
+    if (!(file instanceof File)) {
+        throw new Error("A valid Office file is required.");
+    }
 
-    const response = await fetch(
-        appEndpoint("api/office-to-pdf.php"),
-        {
-            method: "POST",
-            body: formData,
-            headers: { "Accept": "application/pdf, application/json" }
-        }
-    );
+    const extension =
+        file.name.split(".").pop().toLowerCase();
 
-    const contentType =
-        response.headers.get("content-type") || "";
+    let operation;
 
-    if (!response.ok) {
-
-        const errorText = await response.text();
-
-        let message = errorText;
-
-        try {
-            const data = JSON.parse(errorText);
-
-            message =
-                data.error ||
-                data.message ||
-                errorText;
-
-        } catch (_) {}
-
+    if (["doc", "docx"].includes(extension)) {
+        operation = "WORD_TO_PDF";
+    } else if (["ppt", "pptx"].includes(extension)) {
+        operation = "PPT_TO_PDF";
+    } else {
         throw new Error(
-            message ||
-            `Office conversion failed. HTTP ${response.status}`
+            "Unsupported Office file type: " + extension
         );
     }
 
-    if (!contentType.includes("application/pdf")) {
+    const result =
+        await fileConvertorViaGraphQL(operation, file);
 
-        const responseText = await response.text();
+    const blob = result.blob;
+    const contentType = result.contentType || "";
 
+    if (!contentType.toLowerCase().includes("application/pdf")) {
         throw new Error(
-            "Unexpected conversion response: " +
-            responseText.substring(0, 300)
+            "GraphQL returned an unexpected conversion content type: " +
+            contentType
         );
     }
-
-    const blob = await response.blob();
 
     if (!blob || blob.size < 5) {
         throw new Error("Office conversion returned an empty PDF.");
     }
 
     const pdfSignature = await blob.slice(0, 5).text();
+
     if (pdfSignature !== "%PDF-") {
-        throw new Error("The Office preview endpoint did not return a valid PDF.");
+        throw new Error(
+            "The GraphQL conversion did not return a valid PDF."
+        );
     }
 
     return blob;
@@ -5304,7 +5419,7 @@ async function officeFileToPdf(file) {
 
 
 /* =========================================================
-   PDF → TEXT
+   PDF â†’ TEXT
 ========================================================= */
 
 async function convertPdfToText() {
@@ -5382,7 +5497,7 @@ async function convertPdfToText() {
 }
 
 /* =========================================================
-   PDF → WORD
+   PDF â†’ WORD
 ========================================================= */
 
 // async function convertPdfToWord() {
@@ -5554,7 +5669,7 @@ async function convertPdfToText() {
 //     );
 
 //     setStatus(
-//         "PDF → Word conversion completed."
+//         "PDF â†’ Word conversion completed."
 //     );
 
 // }
@@ -5577,15 +5692,11 @@ async function convertPdfToText() {
 //     );
 // }
 /* =========================================================
-   PDF → WORD USING ASPOSE CLOUD PHP API
+   PDF â†’ WORD USING ASPOSE CLOUD PHP API
 ========================================================= */
 
 async function convertPdfToWord() {
 
-    /*
-     * Get the selected PDF from your existing
-     * converter state.
-     */
     const file = requireSingleFile("PDF");
 
     if (
@@ -5595,142 +5706,64 @@ async function convertPdfToWord() {
         throw new Error("Please select a valid PDF file.");
     }
 
-    /*
-     * Prepare the PDF upload.
-     */
-    const formData = new FormData();
-
-    formData.append("pdf", file);
-
     try {
 
         setStatus(
-            "Uploading PDF to Aspose for Word conversion...",
+            "Converting PDF to Word through GraphQL...",
             "info"
         );
 
-        /*
-         * Your PHP endpoint.
-         *
-         * Since your PHP server starts from:
-         * D:\TextToolkit\file convertor
-         *
-         * the endpoint is:
-         * http://localhost:8000/pdfapi/convert.php
-         */
-        // const response = await fetch(
-        //     appEndpoint("pdfapi/convert.php"),
-        //     {
-        //         method: "POST",
-        //         body: formData,
-        //         headers: { "Accept": "application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/json" }
-        //     }
-        // );
+        const result =
+            await fileConvertorViaGraphQL("PDF_TO_WORD", file);
 
-            const endpoint = new URL(
-        "pdfapi/convert.php",
-        window.location.href
-    );
-
-    console.log("PDF-to-Word endpoint:", endpoint.href);
-
-    const response = await fetch(endpoint.href, {
-        method: "POST",
-        body: formData,
-        headers: {
-            "Accept": "application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/json"
-        }
-    });
-        console.log("PDF-to-Word HTTP status:", response.status);
-
-console.log(
-    "PDF-to-Word Content-Type:",
-    response.headers.get("content-type")
-);
-
-console.log(
-    "PDF-to-Word Content-Disposition:",
-    response.headers.get("content-disposition")
-);
-
-console.log(
-    "PDF-to-Word Content-Length:",
-    response.headers.get("content-length")
-);
-
-        /*
-         * Check whether PHP returned an error.
-         */
+        const blob = result.blob;
         const contentType =
-            response.headers.get("content-type") || "";
-
-        if (
-            contentType.includes("application/json")
-        ) {
-
-            const result = await response.json();
-
-            throw new Error(
-                result.message ||
-                result.error ||
-                "Aspose PDF conversion failed."
-            );
-        }
-
-        if (!response.ok) {
-            throw new Error(await responseErrorMessage(response));
-        }
+            result.contentType || blob.type || "";
 
         if (
             contentType.toLowerCase().includes("application/json") ||
             contentType.toLowerCase().includes("text/html")
         ) {
-            throw new Error(await responseErrorMessage(response));
+            throw new Error(
+                "GraphQL returned an unexpected response type: " +
+                contentType
+            );
         }
 
-        /*
-         * Receive and validate the converted DOCX before exposing it
-         * to the download/preview controls.
-         */
-      let blob = await response.blob();
-      const diagnosticBytes = new Uint8Array(
-    await blob.slice(0, 16).arrayBuffer()
-);
+        if (!blob || !blob.size) {
+            throw new Error(
+                "GraphQL returned an empty Word document."
+            );
+        }
 
-console.log(
-    "DOCX FIRST 16 BYTES:",
-    Array.from(diagnosticBytes)
-        .map(b => b.toString(16).padStart(2, "0"))
-        .join(" ")
-);
+        console.log("DOCX SIZE:", blob.size);
 
-console.log("DOCX SIZE:", blob.size);
+        const diagnosticBytes = new Uint8Array(
+            await blob.slice(0, 16).arrayBuffer()
+        );
 
-// blob = await stripLeadingCrlf(blob);
+        console.log(
+            "DOCX FIRST 16 BYTES:",
+            Array.from(diagnosticBytes)
+                .map(b => b.toString(16).padStart(2, "0"))
+                .join(" ")
+        );
 
-await validateOfficeBlob(blob, "word");
+        await validateOfficeBlob(blob, "word");
 
         console.log("DOCX response diagnostics:", {
-    size: blob.size,
-    type: blob.type,
-    firstBytes: Array.from(
-        new Uint8Array(
-            await blob.slice(0, 8).arrayBuffer()
-        )
-    ).map(b => b.toString(16).padStart(2, "0")).join(" ")
-});
-       // await validateOfficeBlob(blob, "word");
+            size: blob.size,
+            type: blob.type,
+            firstBytes: Array.from(
+                new Uint8Array(
+                    await blob.slice(0, 8).arrayBuffer()
+                )
+            ).map(b => b.toString(16).padStart(2, "0")).join(" ")
+        });
 
-        /*
-         * Generate output filename.
-         */
         const outputName =
             removeExtension(file.name) + ".docx";
 
-        /*
-         * Store the converted document in your
-         * existing output management system.
-         */
         setOutput(
             blob,
             outputName,
@@ -5751,17 +5784,13 @@ await validateOfficeBlob(blob, "word");
     catch (error) {
 
         console.error(
-            "Aspose PDF-to-Word error:",
+            "GraphQL PDF-to-Word error:",
             error
         );
 
         throw error;
     }
 }
-
-/* =========================================================
-   PDF → EXCEL
-========================================================= */
 
 async function convertPdfToExcel() {
 
@@ -5866,7 +5895,7 @@ async function convertPdfToExcel() {
 }
 
 /* =========================================================
-   PDF → PPTX
+   PDF â†’ PPTX
 ========================================================= */
 
 // async function convertPdfToPpt() {
@@ -6051,12 +6080,12 @@ async function convertPdfToExcel() {
 //     );
 
 //     setStatus(
-//         "PDF → PowerPoint conversion completed."
+//         "PDF â†’ PowerPoint conversion completed."
 //     );
 // }
 
 /* =========================================================
-   PDF → POWERPOINT USING ASPOSE SLIDES CLOUD
+   PDF â†’ POWERPOINT USING ASPOSE SLIDES CLOUD
 ========================================================= */
 
 async function convertPdfToPpt() {
@@ -6067,79 +6096,36 @@ async function convertPdfToPpt() {
         throw new Error("Please select a valid PDF file.");
     }
 
-    const formData = new FormData();
-    formData.append("pdf", file, file.name);
-
     try {
-        setStatus("Uploading PDF for PowerPoint conversion...", "info");
 
-        /*
-         * Resolve the endpoint relative to the current application folder.
-         *
-         * Example:
-         * Page:     http://localhost:8000/file%20convertor/index2.html
-         * Endpoint: http://localhost:8000/file%20convertor/pdfapi/convert-ppt.php
-         *
-         * Do NOT start this URL with "/" because that would point to:
-         * http://localhost:8000/pdfapi/convert-ppt.php
-         */
-        const endpoint = new URL(
-            appEndpoint("pdfapi/convert-ppt.php")
+        setStatus(
+            "Converting PDF to PowerPoint through GraphQL...",
+            "info"
         );
 
-        console.log("PDF-to-PPTX endpoint:", endpoint.href);
+        const result =
+            await fileConvertorViaGraphQL("PDF_TO_PPT", file);
 
-        const response = await fetch(endpoint.href, {
-            method: "POST",
-            body: formData,
-            headers: {
-                "Accept": "application/vnd.openxmlformats-officedocument.presentationml.presentation, application/json"
-            }
-        });
-
+        const blob = result.blob;
         const contentType = (
-            response.headers.get("content-type") || ""
+            result.contentType || blob.type || ""
         ).toLowerCase();
 
-        // Read backend error responses before attempting to treat them as PPTX.
-        if (!response.ok || contentType.includes("application/json") ||
-            contentType.includes("text/html") || contentType.includes("text/plain")) {
-
-            const responseText = await response.text();
-            let message = responseText;
-
-            try {
-                const data = JSON.parse(responseText);
-                message = data.message || data.error || responseText;
-            } catch (e) {
-                // Keep the original text for diagnostics.
-            }
-
-            if (contentType.includes("text/html")) {
-                const preview = responseText
-                    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
-                    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
-                    .replace(/<[^>]+>/g, " ")
-                    .replace(/\s+/g, " ")
-                    .trim()
-                    .slice(0, 350);
-
-                throw new Error(
-                    "The conversion URL returned HTML instead of a PPTX. " +
-                    "Requested: " + endpoint.href +
-                    ". Response preview: " + (preview || "No response text")
-                );
-            }
-
+        if (
+            contentType.includes("application/json") ||
+            contentType.includes("text/html") ||
+            contentType.includes("text/plain")
+        ) {
             throw new Error(
-                message || `Conversion server returned HTTP ${response.status}.`
+                "GraphQL returned an unexpected response type: " +
+                contentType
             );
         }
 
-        const blob = await response.blob();
-
         if (!blob || blob.size < 100) {
-            throw new Error("The server returned an empty or incomplete PowerPoint file.");
+            throw new Error(
+                "GraphQL returned an empty or incomplete PowerPoint file."
+            );
         }
 
         // A PPTX is a ZIP package and must begin with the ZIP signature "PK".
@@ -6158,8 +6144,9 @@ async function convertPdfToPpt() {
 
         if (!isZip) {
             const textPreview = await blob.slice(0, 500).text();
+
             throw new Error(
-                "The server response is not a valid PPTX ZIP file. " +
+                "The GraphQL response is not a valid PPTX ZIP file. " +
                 "Content-Type: " + (contentType || "not provided") +
                 ". Response starts with: " +
                 textPreview.replace(/\s+/g, " ").slice(0, 250)
@@ -6176,7 +6163,10 @@ async function convertPdfToPpt() {
             "PDF converted to a PowerPoint presentation."
         );
 
-        setStatus("PDF successfully converted to PowerPoint.", "success");
+        setStatus(
+            "PDF successfully converted to PowerPoint.",
+            "success"
+        );
 
         showActionMessage(
             "PDF successfully converted to PowerPoint.",
@@ -6184,14 +6174,11 @@ async function convertPdfToPpt() {
         );
 
     } catch (error) {
-        console.error("PDF-to-PowerPoint error:", error);
+
+        console.error("GraphQL PDF-to-PowerPoint error:", error);
         throw error;
     }
 }
-
-/* =========================================================
-   MULTI-FORMAT MERGING — SINGLE-FILE IMPLEMENTATION
-========================================================= */
 
 function renderMergeExcelOptions() {
     return `
@@ -6238,9 +6225,9 @@ function renderMergeImagesOptions() {
                     <option value="page">One image per page</option>
                     <option value="horizontal">2 images side by side</option>
                     <option value="vertical">2 images stacked</option>
-                    <option value="grid-2x2">2 × 2 grid (4 images)</option>
+                    <option value="grid-2x2">2 Ã— 2 grid (4 images)</option>
                     <option value="triangle">3 images triangular</option>
-                    <option value="grid-3x3">3 × 3 grid (9 images)</option>
+                    <option value="grid-3x3">3 Ã— 3 grid (9 images)</option>
                 </select>
             </div>
             <div class="option-group">
@@ -7115,7 +7102,7 @@ async function splitPdf() {
 }
 
 /* =========================================================
-   PDF → IMAGES
+   PDF â†’ IMAGES
 ========================================================= */
 
 async function convertPdfToImages() {
@@ -7474,7 +7461,7 @@ async function extractPdfText(file) {
 }
 
 /* =========================================================
-   TEXT ITEMS → ROWS
+   TEXT ITEMS â†’ ROWS
 ========================================================= */
 
 function textItemsToRows(items) {
@@ -8145,7 +8132,7 @@ function replaceExtension(
 }
 
 /* =========================================================
-   DATA URL → BLOB
+   DATA URL â†’ BLOB
 ========================================================= */
 
 function dataUrlToBlob(
@@ -8521,7 +8508,7 @@ function buildSpreadsheetCleanupOptions() {
                 <input
                     type="text"
                     id="removeCharactersInput"
-                    placeholder="•, -, –, |"
+                    placeholder="â€¢, -, â€“, |"
                 >
             </label>
 
@@ -8715,7 +8702,7 @@ async function renderImagePreview() {
                     </span>
 
                     <span>
-                        ${result.width} × ${result.height}px
+                        ${result.width} Ã— ${result.height}px
                     </span>
 
                     <span>
@@ -8724,7 +8711,7 @@ async function renderImagePreview() {
 
                     <span>
                         Rotation:
-                        ${options.rotation}°
+                        ${options.rotation}Â°
                     </span>
 
                     <span>
@@ -9048,7 +9035,7 @@ function renderExcelCleanupOptions() {
                     <input
                         id="optExcelRemoveCharacters"
                         type="text"
-                        placeholder="Example: •, -, –, |, *, #">
+                        placeholder="Example: â€¢, -, â€“, |, *, #">
 
                 </div>
 
@@ -10051,7 +10038,7 @@ function extractPdfBullet(text) {
 
     const match =
         value.match(
-            /^([•●○◦▪▫‣⁃\-–—])\s+(.*)$/
+            /^([â€¢â—â—‹â—¦â–ªâ–«â€£âƒ\-â€“â€”])\s+(.*)$/
         );
 
     if (!match) {
@@ -10069,7 +10056,7 @@ function extractPdfBullet(text) {
                 match[2] ?? ""
             ).trim(),
         bullet:
-            "•"
+            "â€¢"
     };
 }
 
@@ -10079,7 +10066,7 @@ function renderPdfWordOptions() {
         <div class="option-group">
 
             <h3 class="option-title">
-                PDF → Word
+                PDF â†’ Word
             </h3>
 
             <div class="option-row">
@@ -10122,7 +10109,7 @@ function renderPdfPptOptions() {
     return `
         <div class="option-group">
             <h3 class="option-title">
-                PDF → PowerPoint
+                PDF â†’ PowerPoint
             </h3>
 
             <div class="option-row">
@@ -10254,21 +10241,21 @@ async function addPdfPageToPpt(
             );
 
         const isBullet =
-            /^[•●▪◦‣○◉\-–—*]\s*/.test(
+            /^[â€¢â—â–ªâ—¦â€£â—‹â—‰\-â€“â€”*]\s*/.test(
                 text
             );
 
         const cleanText =
             isBullet
                 ? text.replace(
-                    /^[•●▪◦‣○◉\-–—*]\s*/,
+                    /^[â€¢â—â–ªâ—¦â€£â—‹â—‰\-â€“â€”*]\s*/,
                     ""
                 )
                 : text;
 
         slide.addText(
             isBullet
-                ? `• ${cleanText}`
+                ? `â€¢ ${cleanText}`
                 : cleanText,
             {
 
@@ -11436,7 +11423,7 @@ function getPdfOriginalListMarker(
 
     const match =
         value.match(
-            /^\s*(?:(\d+[\.\)])|([•●○◦▪▫‣⁃\-–—*+#]))\s+/
+            /^\s*(?:(\d+[\.\)])|([â€¢â—â—‹â—¦â–ªâ–«â€£âƒ\-â€“â€”*+#]))\s+/
         );
 
     if (!match) {
@@ -18610,7 +18597,7 @@ function buildEditableRuns(
             text =
                 text.replace(
                     /\uF0B7/g,
-                    "•"
+                    "â€¢"
                 );
         }
 
@@ -18930,7 +18917,7 @@ function renderWordPdfOptions() {
     return `
         <div class="option-group">
             <h3 class="option-title">
-                Word → PDF
+                Word â†’ PDF
             </h3>
 
             <div class="option-row">
@@ -18966,7 +18953,7 @@ function renderPptPdfOptions() {
     return `
         <div class="option-group">
             <h3 class="option-title">
-                PowerPoint → PDF
+                PowerPoint â†’ PDF
             </h3>
 
             <div class="option-row">
@@ -18997,5 +18984,7 @@ function renderPptPdfOptions() {
         )}
     `;
 }
+
+
 
 

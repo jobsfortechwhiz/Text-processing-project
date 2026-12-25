@@ -40,6 +40,9 @@ const keyValueEmptyState =
 const addRowBtn =
     document.getElementById("addRowBtn");
 
+const addObjectBtn =
+    document.getElementById("addObjectBtn");
+
 const emptyAddRowBtn =
     document.getElementById("emptyAddRowBtn");
 
@@ -6178,6 +6181,34 @@ function addRow() {
 //updateNonSqlTablePreview();
 }
 
+/*
+ * Add a complete object by adding the next value slot to every
+ * existing property. The generators align value index 0, 1, 2...
+ * into object 1, object 2, object 3... respectively.
+ */
+function addObject() {
+    const target = String(targetType?.value || "").trim().toLowerCase();
+    if (!target || ["sql", "html", "css"].includes(target)) return;
+
+    const rows = Array.from(
+        keyValueTableBody?.querySelectorAll(".key-value-row") || []
+    );
+    if (!rows.length) {
+        alert("Add at least one property using Add Row before adding another object.");
+        return;
+    }
+
+    rows.forEach(row => {
+        const addButtons = row.querySelectorAll(".non-sql-add-value-btn");
+        const lastAddButton = addButtons[addButtons.length - 1];
+        if (lastAddButton) lastAddButton.click();
+    });
+
+    if (typeof buildNonSqlTableFromKeyValue === "function") {
+        buildNonSqlTableFromKeyValue();
+    }
+}
+
 
 /*
  * ============================================================
@@ -9524,6 +9555,13 @@ if (targetType) {
                 "TARGET SELECTED:",
                 target
             );
+
+            if (addObjectBtn) {
+                addObjectBtn.style.display =
+                    target && !["sql", "html", "css"].includes(target)
+                        ? "inline-flex"
+                        : "none";
+            }
        
                     updateVisualBuilderVisibility();
 
@@ -9582,6 +9620,10 @@ addRowBtn.addEventListener(
     "click",
     addRow
 );
+}
+
+if (addObjectBtn) {
+    addObjectBtn.addEventListener("click", addObject);
 }
 
 /*

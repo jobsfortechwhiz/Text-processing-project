@@ -13,7 +13,8 @@ const copyBtn2 = document.getElementById("copyBtn2");
 
 const csvFile = document.getElementById("csvFile");
 //const API_BASE = "http://10.131.97.61:8080/api/v1/text/json";
-const API_BASE = "http://127.0.0.1:8080/api/v1/text/json";
+// const API_BASE = "http://127.0.0.1:8080/api/v1/text/json";
+const API_BASE = "http://[::1]:8080/api/v1/text/json";
 window.jsonToBson = jsonToBson;
 window.bsonToJson = bsonToJson;
 window.jsonToPython = jsonToPython;

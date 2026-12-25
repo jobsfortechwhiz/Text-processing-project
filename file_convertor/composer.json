@@ -1,9 +1,0 @@
-{
-    "require": {
-        "aspose-cloud/aspose-words-cloud": "^26.10",
-        "aspose/slides-sdk-php": "^26.6"
-    },
-    "config": {
-        "vendor-dir": "vendor2"
-    }
-}

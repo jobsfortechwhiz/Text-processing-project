@@ -1193,117 +1193,45 @@ function createAdditionalValueButton() {
 }
 
 function buildNonSqlTableFromKeyValue() {
-
     nonSqlTableState.columns = [];
     nonSqlTableState.rows = [];
 
-    const sourceRows =
-        document.querySelectorAll(
-            ".key-value-row"
-        );
-
-    const keyOccurrences = {};
+    const sourceRows = document.querySelectorAll(".key-value-row");
+    const propertyItems = [];
+    let objectCount = 0;
 
     sourceRows.forEach(row => {
+        const keyInput = row.querySelector(".row-key");
+        const valueInputs = row.querySelectorAll(".row-data-value");
+        const typeSelect = row.querySelector(".row-data-type");
+        const key = String(keyInput?.value || "").trim();
+        if (!key) return;
 
-        const keyInput =
-            row.querySelector(
-                ".row-key"
-            );
+        const values = Array.from(valueInputs).map(input => input.value ?? "");
+        if (!values.length) values.push("");
+        const type = typeSelect?.value || "string";
+        propertyItems.push({ key, values, type });
+        objectCount = Math.max(objectCount, values.length);
 
-        const valueInput =
-            row.querySelector(
-                ".row-value"
-            );
-
-        const typeSelect =
-            row.querySelector(
-                ".row-data-type"
-            );
-
-        if (!keyInput || !valueInput) {
-            return;
+        if (!nonSqlTableState.columns.some(column => column.key === key)) {
+            nonSqlTableState.columns.push({ key, type });
         }
-
-        const key =
-            String(
-                keyInput.value || ""
-            ).trim();
-
-        if (!key) {
-            return;
-        }
-
-        const value =
-            valueInput.value ?? "";
-
-        const type =
-            typeSelect
-                ? typeSelect.value
-                : "string";
-
-
-        /*
-         * Register column
-         */
-
-        if (
-            !nonSqlTableState.columns.some(
-                column =>
-                    column.key === key
-            )
-        ) {
-
-            nonSqlTableState.columns.push({
-                key: key,
-                type: type
-            });
-
-        }
-
-
-        /*
-         * Determine which record
-         * this occurrence belongs to.
-         *
-         * First "name"  -> row 0
-         * Second "name" -> row 1
-         * Third "name"  -> row 2
-         */
-
-        const occurrence =
-            keyOccurrences[key] || 0;
-
-        keyOccurrences[key] =
-            occurrence + 1;
-
-
-        if (
-            !nonSqlTableState.rows[
-                occurrence
-            ]
-        ) {
-
-            nonSqlTableState.rows[
-                occurrence
-            ] = {};
-
-        }
-
-
-        nonSqlTableState.rows[
-            occurrence
-        ][key] = {
-            value: value,
-            type: type
-        };
-
     });
 
+    for (let objectIndex = 0; objectIndex < objectCount; objectIndex++) {
+        const record = {};
+        propertyItems.forEach(item => {
+            record[item.key] = {
+                value: item.values[objectIndex] ?? "",
+                type: item.type
+            };
+        });
+        nonSqlTableState.rows.push(record);
+    }
 
     renderNonSqlTablePreview();
-   // updateNonSqlTablePreview();
 }
+
 /* ============================================================
    NON-SQL TABLE PREVIEW
 ============================================================ */
@@ -3487,58 +3415,25 @@ function generateJson(data) {
  * YAML
  * ============================================================ */
 
-function generateYAML() {
-
+function generateYAML(data) {
+    const columns = (Array.isArray(data) ? data : []).filter(item => String(item.key ?? "").trim());
+    if (!columns.length) return "";
+    const maxRows = Math.max(1, ...columns.map(item => Array.isArray(item.values) ? item.values.length : 1));
     const lines = [];
-
-
-    nonSqlTableState.rows.forEach(
-        record => {
-
-            lines.push("-");
-
-            nonSqlTableState.columns.forEach(
-                column => {
-
-                    const cell =
-                        record[
-                            column.key
-                        ];
-
-
-                    const value =
-                        cell
-                            ? generatorConvertValue(
-                                cell.value,
-                                column.type
-                            )
-                            : null;
-
-
-                    if (value === null) {
-
-                        lines.push(
-                            `  ${column.key}: null`
-                        );
-
-                    } else {
-
-                        lines.push(
-                            `  ${column.key}: ${generatorEscapeYaml(value)}`
-                        );
-
-                    }
-
-                }
-            );
-
-        }
-    );
-
-
+    for (let rowIndex = 0; rowIndex < maxRows; rowIndex++) {
+        lines.push("-");
+        columns.forEach(column => {
+            const values = Array.isArray(column.values) ? column.values : [column.value ?? ""];
+            const raw = values[rowIndex] ?? "";
+            const value = generatorConvertValue(raw, column.type);
+            const key = String(column.key).replace(/[\\\n\r]/g, "_");
+            lines.push(`  ${key}: ${value === null ? "null" : generatorEscapeYaml(value)}`);
+        });
+    }
     return lines.join("\n");
 }
-
+// Backward-compatible alias for callers using the older casing.
+function generateYaml(data) { return generateYAML(data); }
 
 /* ============================================================
  * CSV
@@ -3624,56 +3519,21 @@ function generateCsv(data) {
  * ============================================================ */
 
 function generateXml(data) {
-
-    const lines = [];
-
-    lines.push(
-        '<?xml version="1.0" encoding="UTF-8"?>'
-    );
-
-    lines.push("<data>");
-
-
-    data.forEach(item => {
-
-        const key =
-            String(item.key ?? "").trim();
-
-        if (!key) {
-            return;
-        }
-
-
-        const safeKey =
-            key.replace(
-                /[^A-Za-z0-9_.-]/g,
-                "_"
-            );
-
-
-        const values =
-            Array.isArray(item.values)
-                ? item.values
-                : [item.value];
-
-
-        values.forEach(value => {
-
-            lines.push(
-                `    <${safeKey}>${generatorEscapeXml(value)}</${safeKey}>`
-            );
-
+    const columns = (Array.isArray(data) ? data : []).filter(item => String(item.key ?? "").trim());
+    const maxRows = Math.max(1, ...columns.map(item => Array.isArray(item.values) ? item.values.length : 1));
+    const lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<data>'];
+    for (let rowIndex = 0; rowIndex < maxRows; rowIndex++) {
+        lines.push('    <object>');
+        columns.forEach(item => {
+            const key = String(item.key).replace(/[^A-Za-z0-9_.-]/g, "_");
+            const values = Array.isArray(item.values) ? item.values : [item.value ?? ""];
+            lines.push(`        <${key}>${generatorEscapeXml(values[rowIndex] ?? "")}</${key}>`);
         });
-
-    });
-
-
-    lines.push("</data>");
-
-
+        lines.push('    </object>');
+    }
+    lines.push('</data>');
     return lines.join("\n");
 }
-
 
 /* ============================================================
  * TXT
@@ -3876,6 +3736,7 @@ function generatePhpModel(data) {
      * =====================================================
      */
 
+    lines.push("// Generated object with actual values");
     lines.push(
         "$model = new GeneratedModel(["
     );
@@ -5035,6 +4896,7 @@ function generateCModel(data) {
      * MAIN WITH ACTUAL VALUES
      */
 
+    lines.push("// Generated object with actual values");
     lines.push("int main() {");
 
     lines.push(
@@ -5234,6 +5096,7 @@ function generateRustModel(data) {
 
     lines.push("");
 
+    lines.push("// Generated object with actual values");
     lines.push(
         "fn main() {"
     );
@@ -6088,6 +5951,7 @@ function generateJavaScriptModel(data) {
      * ACTUAL GENERATED VALUES
      */
 
+    lines.push("// Generated object with actual values");
     lines.push(
         "const model = new GeneratedModel({"
     );
@@ -6163,7 +6027,7 @@ function generateJavaScriptModel(data) {
  * Keep SQL separate.
  * ============================================================ */
 
-function generateByTarget(data, target) {
+function generateByTargetSingle(data, target) {
 
     const normalizedTarget =
         String(target ?? "")
@@ -13525,3 +13389,76 @@ function openHtmlContentPicker(
 
 }
 
+
+
+/* ============================================================
+ * MULTI-OBJECT DISPATCH
+ * ============================================================
+ * Add Object stores each property as a list of values. Build each
+ * source-language sample from the corresponding value set while
+ * emitting the model/class declaration only once.
+ */
+function generateByTarget(data, target) {
+    const normalized = String(target ?? "").trim().toLowerCase();
+    const rows = Array.isArray(data) ? data : [];
+    if (["sql", "html", "css"].includes(normalized)) return generateByTargetSingle(data, target);
+    const count = Math.max(1, ...rows.map(item => Array.isArray(item.values) ? item.values.length : 1));
+
+    // Data formats already consume the complete column-oriented values array.
+    if (["json", "yaml", "yml", "csv", "xml", "txt", "text"].includes(normalized)) {
+        return generateByTargetSingle(rows, target);
+    }
+
+    const marker = normalized === "python" ? "# Generated object with actual values" :
+        "// Generated object with actual values";
+
+    // C and Rust each require exactly one entry-point function. Combine
+    // each object's initialization/printing statements inside one main().
+    if (normalized === "c" || normalized === "rust") {
+        const samples = [];
+        let preamble = "";
+        for (let i = 0; i < count; i++) {
+            const rowData = rows.map(item => {
+                const values = Array.isArray(item.values) ? item.values : [item.value ?? ""];
+                return { ...item, value: values[i] ?? "", values: [values[i] ?? ""] };
+            });
+            const source = generateByTargetSingle(rowData, target);
+            const markerAt = source.indexOf(marker);
+            if (markerAt < 0) continue;
+            if (!preamble) preamble = source.slice(0, markerAt);
+            const bodyStart = source.indexOf("{", markerAt) + 1;
+            const bodyEnd = source.lastIndexOf("}");
+            let body = source.slice(bodyStart, bodyEnd).trim();
+            if (normalized === "c") body = body.replace(/\s*return 0;\s*$/, "");
+            body = body.replace(/\bmodel\b/g, `model${i + 1}`);
+            samples.push(body);
+        }
+        const entry = normalized === "c" ? "int main()" : "fn main()";
+        const ending = normalized === "c" ? "    return 0;\n}" : "}";
+        return preamble + marker + "\n" + entry + " {\n" + samples.join("\n\n") + "\n" + ending;
+    }
+
+    let combined = "";
+    for (let i = 0; i < count; i++) {
+        const rowData = rows.map(item => {
+            const values = Array.isArray(item.values) ? item.values : [item.value ?? ""];
+            return { ...item, value: values[i] ?? "", values: [values[i] ?? ""] };
+        });
+        const source = generateByTargetSingle(rowData, target);
+        if (i === 0) {
+            combined = source;
+        } else {
+            const markerAt = source.indexOf(marker);
+            if (markerAt < 0) {
+                // For unsupported legacy sample layouts, keep the first source intact.
+                continue;
+            }
+            let sample = source.slice(markerAt + marker.length).trim();
+            // Avoid redeclaring the same sample variable for each object.
+            const suffix = String(i + 1);
+            sample = sample.replace(/\b(model)\b/g, `$1${suffix}`);
+            combined += "\n\n" + marker + " " + (i + 1) + "\n" + sample;
+        }
+    }
+    return combined;
+}

@@ -7,11 +7,13 @@ services:
     restart: unless-stopped
 
   fileconverter:
+    build:
+      context: .
+      dockerfile: Dockerfile.fileconverter
     image: texttoolkit-fileconverter
     ports:
       - "8081:8081"
     restart: unless-stopped
-
   fileconverter-php:
    build:
     context: "./file convertor"
@@ -28,6 +30,9 @@ services:
     restart: unless-stopped
 
   jsonconverter:
+    build:
+      context: .
+      dockerfile: Dockerfile.jsonconverter
     image: texttoolkit-jsonconverter
     ports:
       - "8083:8083"

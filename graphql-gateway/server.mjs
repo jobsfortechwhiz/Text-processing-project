@@ -2,6 +2,7 @@
 import { ApolloServer } from '@apollo/server';
 import { startStandaloneServer } from '@apollo/server/standalone';
 import { GraphQLScalarType, Kind, valueFromASTUntyped } from 'graphql';
+import { runFileGenerator } from "./modules/file-generator/index.mjs";
 
 const JSONScalar = new GraphQLScalarType({
   name: 'JSON',
@@ -109,7 +110,11 @@ type Mutation {
 
   fileGenerator(
     operation: String!
+    target: String
     content: String
+    data: JSON
+    databaseData: JSON
+    tableName: String
   ): JSON!
 
 
@@ -231,50 +236,83 @@ async function runFileConvertor({
     .replace(/^data:[^,]*;base64,/i, "")
     .replace(/\s/g, "");
 
-  // Validate Base64 structure.
-  const base64Pattern =
-    /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+  // Validate Base64 without applying regular expressions to the
+  // complete input string. This avoids regex stack overflow on large files.
 
-  // if (
-  //   !normalizedBase64 ||
-  //   normalizedBase64.length % 4 !== 0 ||
-  //   !base64Pattern.test(normalizedBase64)
-  // ) {
-  //   throw new Error("fileBase64 is not valid Base64 data.");
-  // }
+  const invalidCharacters = [];
 
-  const invalidCharacters = [
-  ...normalizedBase64.matchAll(/[^A-Za-z0-9+/=]/g)
-].map(match => ({
-  character: match[0],
-  position: match.index
-}));
+  let invalidCharacterCount = 0;
+  let paddingStart = normalizedBase64.length;
 
-const base64Diagnostics = {
-  receivedType: typeof fileBase64,
-  receivedLength: rawBase64.length,
-  normalizedLength: normalizedBase64.length,
-  lengthModulo4: normalizedBase64.length % 4,
-  first20: normalizedBase64.substring(0, 20),
-  last10: normalizedBase64.slice(-10),
-  invalidCharacterCount: invalidCharacters.length,
-  invalidCharacters: invalidCharacters.slice(0, 5),
-  regexValid: base64Pattern.test(normalizedBase64)
-};
+  while (
+    paddingStart > 0 &&
+    normalizedBase64.charCodeAt(paddingStart - 1) === 61
+  ) {
+    paddingStart--;
+  }
 
-console.log("PPT/FILE BASE64 VALIDATION:", base64Diagnostics);
+  const paddingCount =
+    normalizedBase64.length - paddingStart;
 
-if (
-  !normalizedBase64 ||
-  normalizedBase64.length % 4 !== 0 ||
-  !base64Pattern.test(normalizedBase64)
-) {
-  throw new Error(
-    "Invalid Base64: " +
-    JSON.stringify(base64Diagnostics)
-  );
-}
+  for (let i = 0; i < normalizedBase64.length; i++) {
 
+    const code = normalizedBase64.charCodeAt(i);
+
+    const isBase64Character =
+      (code >= 65 && code <= 90) ||
+      (code >= 97 && code <= 122) ||
+      (code >= 48 && code <= 57) ||
+      code === 43 ||
+      code === 47;
+
+    const isValidPadding =
+      i >= paddingStart && code === 61;
+
+    if (!isBase64Character && !isValidPadding) {
+
+      invalidCharacterCount++;
+
+      if (invalidCharacters.length < 5) {
+        invalidCharacters.push({
+          character: normalizedBase64[i],
+          position: i
+        });
+      }
+    }
+  }
+
+  const validPadding =
+    paddingCount === 0 ||
+    (paddingCount === 1 && paddingStart % 4 === 3) ||
+    (paddingCount === 2 && paddingStart % 4 === 2);
+
+  const base64Valid =
+    normalizedBase64.length > 0 &&
+    normalizedBase64.length % 4 === 0 &&
+    paddingCount <= 2 &&
+    validPadding &&
+    invalidCharacterCount === 0;
+
+  const base64Diagnostics = {
+    receivedType: typeof fileBase64,
+    receivedLength: rawBase64.length,
+    normalizedLength: normalizedBase64.length,
+    lengthModulo4: normalizedBase64.length % 4,
+    first20: normalizedBase64.substring(0, 20),
+    last10: normalizedBase64.slice(-10),
+    invalidCharacterCount,
+    invalidCharacters,
+    regexValid: base64Valid
+  };
+
+  console.log("PPT/FILE BASE64 VALIDATION:", base64Diagnostics);
+
+  if (!base64Valid) {
+    throw new Error(
+      "Invalid Base64: " +
+      JSON.stringify(base64Diagnostics)
+    );
+  }
   // Decode and verify Base64.
   const fileBuffer = Buffer.from(
     normalizedBase64,
@@ -489,6 +527,22 @@ const resolvers = {
 
   Mutation: {
 
+    fileGenerator: async (_, args) => {
+      console.log("FILE GENERATOR RESOLVER CALLED");
+      console.log("Operation:", args.operation);
+      console.log("Target:", args.target);
+
+      try {
+        return runFileGenerator(args);
+      } catch (error) {
+        console.error("FILE GENERATOR ERROR:", error);
+
+        return {
+          success: false,
+          error: error.message
+        };
+      }
+    },
 fileConvertor: async (_, args) => {
   console.log("FILE CONVERTER RESOLVER CALLED");
   console.log("Operation:", args.operation);
