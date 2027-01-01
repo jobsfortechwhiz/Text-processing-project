@@ -1,0 +1,366 @@
+﻿:root {
+    color-scheme: dark;
+    --page: #0b1020;
+    --surface: #121a2d;
+    --surface-hover: #19243b;
+    --border: #26334c;
+    --text: #edf2ff;
+    --muted: #98a7c1;
+    --accent: #75a7ff;
+    --accent-soft: #1b3155;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--page);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+button, input {
+    font: inherit;
+}
+
+.site-header {
+    min-height: 76px;
+    padding: 14px 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: #0e1628;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-mark {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #477fe0, #795be8);
+    color: white;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.brand h1 {
+    margin: 0;
+    font-size: 19px;
+    letter-spacing: .2px;
+}
+
+.brand p {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.header-label, .eyebrow {
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.portal-main {
+    width: min(1120px, 90%);
+    margin: 0 auto;
+}
+
+.hero {
+    padding: 65px 0 48px;
+    text-align: center;
+}
+
+.eyebrow {
+    margin: 0 0 14px;
+}
+
+.hero h2 {
+    margin: 0;
+    font-size: clamp(30px, 5vw, 44px);
+    letter-spacing: -1.2px;
+}
+
+.hero-description {
+    margin: 13px 0 28px;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.search-wrap {
+    width: min(690px, 100%);
+    min-height: 58px;
+    margin: 0 auto;
+    padding: 0 17px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border: 1px solid #3a527a;
+    border-radius: 13px;
+    background: var(--surface);
+    box-shadow: 0 12px 35px #00000026;
+}
+
+.search-wrap:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px #75a7ff20;
+}
+
+.search-icon {
+    color: var(--accent);
+    font-size: 29px;
+    line-height: 1;
+}
+
+.search-wrap input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 15px;
+}
+
+.search-wrap input::placeholder {
+    color: #8190aa;
+}
+
+.search-wrap kbd {
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.search-hint {
+    margin: 11px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.catalogue-section {
+    padding: 28px 0 70px;
+}
+
+.catalogue-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.catalogue-heading h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.catalogue-heading p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.text-button {
+    padding: 8px 4px;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+}
+
+.module-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 24px 0 27px;
+}
+
+.filter-chip {
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 12px;
+    transition: .15s ease;
+}
+
+.filter-chip:hover {
+    border-color: var(--accent);
+    color: var(--text);
+}
+
+.filter-chip.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: #c8dcff;
+}
+
+.tool-catalogue {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.module-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--surface);
+}
+
+.module-card-header {
+    padding: 17px 19px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.module-card-header h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.module-count {
+    color: var(--muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.tool-list {
+    padding: 7px;
+}
+
+.tool-entry {
+    width: 100%;
+    padding: 11px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+
+.tool-entry:hover, .tool-entry:focus-visible {
+    outline: none;
+    background: var(--surface-hover);
+}
+
+.tool-entry-name {
+    min-width: 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.tool-entry-category {
+    color: var(--muted);
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.tool-entry-arrow {
+    color: var(--accent);
+    font-size: 17px;
+}
+
+.empty-state {
+    padding: 55px 15px;
+    text-align: center;
+    border: 1px dashed var(--border);
+    border-radius: 13px;
+}
+
+.empty-state[hidden] {
+    display: none;
+}
+
+.empty-icon {
+    color: var(--accent);
+    font-size: 35px;
+}
+
+.empty-state h3 {
+    margin: 10px 0 7px;
+}
+
+.empty-state p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.secondary-button {
+    margin-top: 12px;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-hover);
+    color: var(--text);
+    cursor: pointer;
+}
+
+.loading-state {
+    padding: 25px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.site-footer {
+    min-height: 65px;
+    padding: 18px 6%;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+}
+
+@media (max-width: 700px) {
+    .site-header {
+        padding-inline: 5%;
+    }
+
+    .header-label {
+        display: none;
+    }
+
+    .hero {
+        padding-top: 45px;
+    }
+
+    .tool-catalogue {
+        grid-template-columns: 1fr;
+    }
+
+    .catalogue-heading {
+        align-items: flex-start;
+    }
+
+    .site-footer {
+        flex-direction: column;
+    }
+}

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>JSON Diff-Patch-Merge</title>
+
+    <link rel="stylesheet"
+          href="/json-formatter/json-formatter.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+
+        <h1>JSON Diff Patch</h1>
+
+        <p>Format and beautify JSON instantly.</p>
+
+    </header>
+
+
+    <section class="editor">
+<div class="flex-container">
+        <div class="panel box">
+
+            <label for="input1">
+
+              JSON1
+
+            </label>
+
+            <textarea
+                    id="input1"
+                    placeholder="Paste JSON here..." rows="10" cols="50"></textarea>
+
+        </div>
+
+        <div class="panel box">
+
+            <label for="input2">
+
+              JSON2
+
+            </label>
+
+            <textarea
+                    id="input2"
+                    placeholder="Paste JSON here..."
+                    rows="10" cols="50" ></textarea>
+
+        </div>
+
+</div>
+<button id="diffBtn">
+
+Compare JSON
+
+</button>
+<button id="patchBtn">
+
+Patch JSON
+
+</button>
+<button id="mergeBtn">
+
+Merge
+
+</button>
+<button id="mergePatchBtn">
+
+Merge Patch
+
+</button>
+<button id="clearBtn">
+
+                Clear
+
+            </button>
+
+            <button id="copyBtn">
+
+                Copy
+
+            </button>
+
+            <button id="downloadBtn">
+
+                Download
+
+            </button>
+        <div class="panel">
+
+            <label for="outputJson">
+
+                Formatted Output
+
+            </label>
+
+            <textarea
+                    id="outputJson" rows="10" cols="50"
+                    readonly
+                    placeholder="Formatted JSON will appear here..." ></textarea>
+<label for="summaryOutput">
+
+                Summary
+
+            </label>
+                    <textarea id="summaryOutput"
+readonly
+placeholder="Summary will appear here">
+</textarea>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script src="json-diff.js"></script>
+
+</body>
+
+</html>

@@ -1,9 +1,19 @@
-
+﻿
 services:
   upp-backend:
     image: upp-backend
+    restart: unless-stopped
+
+  json-rest-adapter:
+    build:
+      context: ./json-rest-adapter
+      dockerfile: Dockerfile
     ports:
-      - "8080:80"
+      - "8080:8080"
+    environment:
+      GRAPHQL_URL: http://graphql-gateway:4000/
+    depends_on:
+      - graphql-gateway
     restart: unless-stopped
 
   fileconverter:
@@ -46,6 +56,9 @@ services:
 
   jsondiff:
     image: texttoolkit-jsondiff
+    build:
+      context: .
+      dockerfile: Dockerfile.jsondiff
     ports:
       - "8085:8085"
     restart: unless-stopped
@@ -69,3 +82,15 @@ services:
       - upp-backend
       - fileconverter-php
     restart: unless-stopped
+
+
+  json-convertor-portal:
+    build:
+      context: ./json-convertor-portal
+      dockerfile: Dockerfile
+    ports:
+      - "8087:80"
+    depends_on:
+      - json-rest-adapter
+    restart: unless-stopped
+

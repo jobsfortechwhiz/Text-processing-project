@@ -1,4 +1,4 @@
-
+﻿
 document.addEventListener("DOMContentLoaded", () => {
     "use strict";
 
@@ -26,6 +26,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const report = $("changeReport");
     const output = $("outputCode");
     const operationReport = $("operationReport");
+    const requestedOperation =
+        new URLSearchParams(window.location.search).get("operation");
+
+    const patchOperations = [
+        "append", "prepend", "replace",
+        "insert-before", "insert-after", "delete"
+    ];
+
+    if (requestedOperation === "compare") {
+        $("compareBtn").focus();
+        $("compareBtn").scrollIntoView({ behavior: "smooth", block: "center" });
+    } else if (patchOperations.includes(requestedOperation)) {
+        $("patchMode").value = requestedOperation;
+        $("patchMode").focus();
+        $("patchMode").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
 
     function setStatus(message) {
         status.textContent = message;
@@ -434,7 +450,7 @@ document.addEventListener("DOMContentLoaded", () => {
     //     output.value = proposed;
 
     //     setOperationReport(
-    //         `PATCH PREVIEW — NOT YET APPLIED\n` +
+    //         `PATCH PREVIEW â€” NOT YET APPLIED\n` +
     //         `Destination: ${target.name}\n` +
     //         `Operation: ${mode}\n` +
     //         `Target characters: ${section.length}\n` +
@@ -556,7 +572,7 @@ $("applyPatchBtn").addEventListener("click", () => {
     output.value = proposed;
 
     setOperationReport(
-        "PATCH PREVIEW — NOT YET APPLIED\n" +
+        "PATCH PREVIEW â€” NOT YET APPLIED\n" +
         `Destination: ${target.name}\n` +
         `Operation: ${mode}\n` +
         `Original length: ${current.length} characters\n` +
@@ -756,3 +772,4 @@ $("applyPatchBtn").addEventListener("click", () => {
 
     initialiseEditor();
 });
+

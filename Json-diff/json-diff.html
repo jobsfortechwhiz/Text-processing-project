@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -13,6 +13,77 @@
     <link rel="stylesheet"
           href="/json-formatter/json-formatter.css">
 
+<style>
+/* JSON DIFF - page-specific layout */
+.json-diff-layout {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    align-items: stretch;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.json-diff-layout > .panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.json-diff-layout textarea {
+    width: 100%;
+    min-height: 480px;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+.json-diff-layout > .panel textarea {
+    flex: 1;
+}
+
+.json-diff-actions {
+    grid-column: 1 / -1;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.json-diff-actions button {
+    width: auto !important;
+    flex: 0 1 auto;
+    min-width: 110px;
+}
+
+.json-diff-summary {
+    grid-column: 1 / -1;
+}
+
+.json-diff-summary textarea {
+    min-height: 130px;
+}
+
+@media (max-width: 900px) {
+    .json-diff-layout {
+        grid-template-columns: 1fr !important;
+    }
+
+    .json-diff-layout > .panel,
+    .json-diff-actions,
+    .json-diff-summary {
+        grid-column: 1;
+    }
+
+    .json-diff-layout textarea {
+        min-height: 300px;
+    }
+}
+</style>
 </head>
 
 <body>
@@ -28,100 +99,39 @@
     </header>
 
 
-    <section class="editor">
-<div class="flex-container">
-        <div class="panel box">
+    <section class="editor json-diff-layout">
 
-            <label for="input1">
+    <div class="panel box">
+        <label for="input1">JSON1</label>
+        <textarea id="input1" placeholder="Paste JSON here..." rows="10" cols="50"></textarea>
+    </div>
 
-              JSON1
+    <div class="panel box">
+        <label for="input2">JSON2</label>
+        <textarea id="input2" placeholder="Paste JSON here..." rows="10" cols="50"></textarea>
+    </div>
 
-            </label>
+    <div class="panel box">
+        <label for="outputJson">Formatted Output</label>
+        <textarea id="outputJson" rows="10" cols="50" readonly placeholder="Formatted JSON will appear here..."></textarea>
+    </div>
 
-            <textarea
-                    id="input1"
-                    placeholder="Paste JSON here..." rows="10" cols="50"></textarea>
+    <div class="json-diff-actions">
+        <button id="diffBtn">Compare JSON</button>
+        <button id="patchBtn">Patch JSON</button>
+        <button id="mergeBtn">Merge</button>
+        <button id="mergePatchBtn">Merge Patch</button>
+        <button id="clearBtn">Clear</button>
+        <button id="copyBtn">Copy</button>
+        <button id="downloadBtn">Download</button>
+    </div>
 
-        </div>
+    <div class="panel json-diff-summary">
+        <label for="summaryOutput">Summary</label>
+        <textarea id="summaryOutput" readonly placeholder="Summary will appear here..."></textarea>
+    </div>
 
-        <div class="panel box">
-
-            <label for="input2">
-
-              JSON2
-
-            </label>
-
-            <textarea
-                    id="input2"
-                    placeholder="Paste JSON here..."
-                    rows="10" cols="50" ></textarea>
-
-        </div>
-
-</div>
-<button id="diffBtn">
-
-Compare JSON
-
-</button>
-<button id="patchBtn">
-
-Patch JSON
-
-</button>
-<button id="mergeBtn">
-
-Merge
-
-</button>
-<button id="mergePatchBtn">
-
-Merge Patch
-
-</button>
-<button id="clearBtn">
-
-                Clear
-
-            </button>
-
-            <button id="copyBtn">
-
-                Copy
-
-            </button>
-
-            <button id="downloadBtn">
-
-                Download
-
-            </button>
-        <div class="panel">
-
-            <label for="outputJson">
-
-                Formatted Output
-
-            </label>
-
-            <textarea
-                    id="outputJson" rows="10" cols="50"
-                    readonly
-                    placeholder="Formatted JSON will appear here..." ></textarea>
-<label for="summaryOutput">
-
-                Summary
-
-            </label>
-                    <textarea id="summaryOutput"
-readonly
-placeholder="Summary will appear here">
-</textarea>
-
-        </div>
-
-    </section>
+</section>
 
 </div>
 
@@ -130,3 +140,4 @@ placeholder="Summary will appear here">
 </body>
 
 </html>
+

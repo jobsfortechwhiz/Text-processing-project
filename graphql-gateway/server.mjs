@@ -94,6 +94,12 @@ const typeDefs = `#graphql
 scalar JSON
 
 type Mutation {
+  jsonDiffOperation(
+    operation: String!
+    leftContent: String!
+    rightContent: String!
+  ): JSON!
+
   jsonConvertor(
     operation: String!
     content: String
@@ -527,6 +533,59 @@ const resolvers = {
 
   Mutation: {
 
+    jsonDiffOperation: async (_, { operation, leftContent, rightContent }) => {
+      const operationMap = {
+        DIFF: "diff",
+        PATCH: "patch",
+        MERGE: "merge",
+        MERGE_PATCH: "merge-patch"
+      };
+
+      const endpoint = operationMap[String(operation).trim().toUpperCase()];
+
+      if (!endpoint) {
+        throw new Error(`Unsupported JSON Diff operation: ${operation}`);
+      }
+
+      const baseUrl = (
+        process.env.UPP_BASE_URL || "http://upp-backend"
+      ).replace(/\/+$/, "");
+
+      const response = await fetch(
+        `${baseUrl}/api/v1/text/json/${endpoint}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify({ leftContent, rightContent })
+        }
+      );
+
+      const responseText = await response.text();
+
+      let result;
+
+      try {
+        result = JSON.parse(responseText);
+      } catch {
+        throw new Error(
+          `UPP returned a non-JSON response (HTTP ${response.status})`
+        );
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          `UPP JSON ${operation} failed (HTTP ${response.status}): ${
+            result.message || responseText
+          }`
+        );
+      }
+
+      return result;
+    },
+
     fileGenerator: async (_, args) => {
       console.log("FILE GENERATOR RESOLVER CALLED");
       console.log("Operation:", args.operation);
@@ -579,7 +638,8 @@ fileConvertor: async (_, args) => {
     //   return result;
     // },
 jsonConvertor: async (_, { operation, content, fileBase64, fileName }) => {
-  const endpoint = endpoints[String(operation).trim().toUpperCase()];
+  const operationName = String(operation || "").trim().toUpperCase();
+  const endpoint = endpoints[operationName];
 
   if (!endpoint) {
     throw new Error(
@@ -587,19 +647,83 @@ jsonConvertor: async (_, { operation, content, fileBase64, fileName }) => {
     );
   }
 
+  const multipartOperations = new Set([
+    "EXCEL_TO_JSON",
+    "BSON_TO_JSON",
+    "JSON_TO_BSON",
+    "JSON_TO_PYTHON",
+    "PYTHON_TO_JSON",
+    "JAVASCRIPT_TO_JSON",
+    "TYPESCRIPT_TO_JSON",
+    "CSHARP_TO_JSON",
+    "JSON_TO_JAVASCRIPT",
+    "JSON_TO_TYPESCRIPT",
+    "JSON_TO_CSHARP"
+  ]);
+
   const baseUrl = (
     process.env.UPP_BASE_URL || "http://upp-backend"
   ).replace(/\/+$/, "");
+
+  let requestBody;
+  const headers = { Accept: "*/*" };
+
+  if (multipartOperations.has(operationName)) {
+    const formData = new FormData();
+
+    if (fileBase64 !== undefined && fileBase64 !== null &&
+        String(fileBase64).trim() !== "") {
+
+      const normalizedBase64 = String(fileBase64)
+        .replace(/^data:[^,]*;base64,/i, "")
+        .replace(/\s/g, "");
+
+      if (
+        normalizedBase64.length === 0 ||
+        normalizedBase64.length % 4 !== 0 ||
+        !/^[A-Za-z0-9+/]*={0,2}$/.test(normalizedBase64) ||
+        /=/.test(normalizedBase64.slice(0, -2))
+      ) {
+        throw new Error("Invalid Base64 file data.");
+      }
+
+      const fileBuffer = Buffer.from(normalizedBase64, "base64");
+
+      if (
+        fileBuffer.length === 0 ||
+        fileBuffer.toString("base64") !== normalizedBase64
+      ) {
+        throw new Error("Base64 file data failed validation.");
+      }
+
+      formData.append(
+        "file",
+        new Blob([fileBuffer]),
+        fileName || "upload.bin"
+      );
+
+    } else if (content !== undefined && content !== null) {
+      formData.append("content", String(content));
+
+    } else {
+      throw new Error(
+        `Operation ${operationName} requires fileBase64 or content.`
+      );
+    }
+
+    requestBody = formData;
+
+  } else {
+    headers["Content-Type"] = "application/json";
+    requestBody = JSON.stringify({ content });
+  }
 
   const response = await fetch(
     `${baseUrl}/api/v1/text/json/${endpoint}`,
     {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "*/*"
-      },
-      body: JSON.stringify({ content })
+      headers,
+      body: requestBody
     }
   );
 
@@ -611,13 +735,21 @@ jsonConvertor: async (_, { operation, content, fileBase64, fileName }) => {
 
     try {
       const errorData = JSON.parse(responseText);
-      message = errorData.message || responseText;
+
+      if (Array.isArray(errorData.errors)) {
+        message = errorData.errors.join("\n");
+      } else {
+        message =
+          errorData.message ||
+          errorData.error ||
+          responseText;
+      }
     } catch {
       // Keep the original response body.
     }
 
     throw new Error(
-      `UPP operation ${operation} failed (HTTP ${response.status}): ${message}`
+      `UPP operation ${operationName} failed (HTTP ${response.status}): ${message}`
     );
   }
 
@@ -625,12 +757,12 @@ jsonConvertor: async (_, { operation, content, fileBase64, fileName }) => {
     response.headers.get("content-type") ||
     "application/octet-stream";
 
-  if (contentType.includes("application/json")) {
+  if (contentType.toLowerCase().includes("application/json")) {
     try {
       return JSON.parse(responseText);
     } catch {
       throw new Error(
-        `UPP returned invalid JSON for ${operation}`
+        `UPP returned invalid JSON for ${operationName}`
       );
     }
   }

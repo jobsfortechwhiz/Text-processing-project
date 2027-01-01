@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>JSON Convertor Tools</title>
+
+    <link rel="stylesheet"
+          href="/json-formatter/json-formatter.css">
+<link rel="stylesheet"
+          href="../css/download-modal.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+
+        <h1>JSON Convertor</h1>
+
+        <p>Format and beautify JSON instantly.</p>
+
+    </header>
+
+
+    <section class="editor">
+
+        <div class="panel">
+
+            <label for="input">
+
+                Input Data
+
+            </label>
+
+            <textarea
+                    id="input"
+                    placeholder="Paste input here..."></textarea>
+                  Or
+                    <input
+type="file"
+id="csvFile"
+accept="*/*">
+
+        </div>
+
+
+        <div class="actions">
+
+          <div class="action-buttons">
+
+   <div class="button-group">
+
+<button id="jsonToCsvBtn">
+
+JSON → CSV
+
+</button>
+<button id="csvToJsonBtn">
+
+CSV → JSON
+
+</button>
+<button id="jsonToXmlBtn">JSON → XML</button>
+
+<button id="xmlToJsonBtn">XML → JSON</button>
+<button id="jsonToYamlBtn">
+JSON → YAML
+</button>
+
+<button id="yamlToJsonBtn">
+YAML → JSON
+</button>
+
+<button id="jsonToAvroBtn">
+JSON → Avro
+</button>
+
+<button id="avroToJsonBtn">
+
+Avro → JSON
+
+</button>
+
+
+<button id="jsonToBase64Btn">
+JSON → Base64
+</button>
+
+<button id="Base64ToJsonBtn">
+
+Base64 → JSON
+
+</button>
+
+
+<button id="jsonToSql">
+JSON → SQL
+</button>
+<button id="sqlToJsonBtn">
+SQL → JSON
+</button>
+
+<button id="jsonToProperties">
+JSON → Properties
+</button>
+<button id="propertiesToJsonBtn">
+Properties → JSON
+</button>
+
+<button id="btn-json-to-ini">
+    JSON → INI
+</button>
+
+<button id="btn-ini-to-json">
+    INI → JSON
+</button>
+
+<button id="btn-json-to-hcl">
+
+    JSON → HCL
+
+</button>
+
+<button id="btn-hcl-to-json">
+
+    HCL → JSON
+
+</button>   
+
+<button id="btn-json-to-graphql">
+
+    JSON → GraphQL
+
+</button>
+
+<button id="btn-graphql-to-json">
+
+    GraphQL → JSON
+
+</button>
+
+<button id="btn-json-to-excel">
+
+    JSON → Excel
+
+</button>
+
+<button id="btn-excel-to-json">
+
+    Excel → JSON
+
+</button>
+
+<button id="jsonToTsvBtn">
+
+JSON → TSV
+
+</button>
+
+<button id="TsvTojsonBtn">
+
+TSV → JSON
+
+</button>
+
+<button id="jsonToMarkdownBtn">
+
+JSON → Markdown
+
+</button>
+
+<button id="MarkdownTojsonBtn">
+
+Markdown → JSON
+
+</button>
+
+<button id="jsonToHtmlBtn">
+
+JSON → HTML
+
+</button>
+
+<button id="HtmlTojsonBtn">
+
+HTML → JSON
+
+</button>
+<button
+    type="button"
+    id="json-to-bson-btn"
+    onclick="window.jsonToBson();">
+    JSON → BSON
+</button>
+<button id="bsonToJsonBtn" type="button"
+ onclick="window.bsonToJson();">
+    BSON → JSON
+</button>
+<button id="csvToSqlBtn">
+    CSV → SQL
+</button>
+<button id="sqlToCsvBtn">
+    SQL → CSV
+</button>
+   </div>
+    <div class="button-group">
+ 
+  <button id="clearBtn">
+
+                Clear
+
+            </button>
+
+            <button id="copyBtn">
+
+                Copy
+
+            </button>
+
+            <button id="downloadBtn">
+
+                Download
+
+            </button>
+</div>
+
+</div>
+
+          
+
+        </div>
+<hr>
+<h1>Class/Function based Conversions </h1>
+<br>
+ <div class="actions">
+
+          <div class="action-buttons">
+ <div class="button-group">
+<button id="jsonToJavaBtn">
+JSON → Java Class
+</button>
+
+<button id="javaToJsonBtn">
+
+Java → JSON
+
+</button>
+
+<button onclick="jsonToPython()">
+    JSON → Python
+</button>
+
+<button onclick="pythonToJson()">
+    Python → JSON
+</button>
+
+<button onclick="jsonToJavaScript()">
+    JSON → JavaScript
+</button>
+
+<button onclick="javascriptToJson()">
+    JavaScript → JSON
+</button>
+
+<button onclick="jsonToTypeScript()">
+    JSON → TypeScript
+</button>
+
+<button onclick="typeScriptToJson()">
+    TypeScript → JSON
+</button>
+
+<button onclick="jsonToCSharp()">
+    JSON → C#
+</button>
+
+<button onclick="cSharpToJson()">
+    C# → JSON
+</button>
+
+<!-- PHP -->
+<button type="button" onclick="jsonToPhp()">
+    JSON → PHP
+</button>
+
+<button type="button" onclick="phpToJson()">
+    PHP → JSON
+</button>
+
+
+<!-- C++ -->
+<button type="button" onclick="jsonToCPlusPlus()">
+    JSON → C++
+</button>
+
+<button type="button" onclick="cPlusPlusToJson()">
+    C++ → JSON
+</button>
+
+
+<!-- Go -->
+<button type="button" onclick="jsonToGo()">
+    JSON → Go
+</button>
+
+<button type="button" onclick="goToJson()">
+    Go → JSON
+</button>
+<button onclick="jsonToKotlin()">
+    JSON → Kotlin
+</button>
+
+<button onclick="kotlinToJson()">
+    Kotlin → JSON
+</button>
+
+
+
+ </div>
+
+ <div class="button-group">
+ 
+  <button id="clearBtn2">
+
+                Clear
+
+            </button>
+
+            <button id="copyBtn2">
+
+                Copy
+
+            </button>
+
+            <button id="downloadBtn2">
+
+                Download
+
+            </button>
+</div>
+            </div></div>
+        <div class="panel">
+
+            <label for="output">
+
+                Formatted Output
+
+            </label>
+
+            <textarea
+                    id="output"
+                    readonly
+                    placeholder="Formatted data will appear here..."></textarea>
+
+        </div>
+<div id="csvTableContainer"></div>
+    </section>
+
+</div>
+
+<div id="downloadModal" class="download-modal">
+
+<div class="download-box">
+
+<h3>Download Output</h3>
+
+<input
+
+id="downloadFileName"
+
+type="text"
+
+value="output">
+
+<div id="downloadFormats">
+<button class="download-format" data-type="json">📄 JSON</button>
+<button class="download-format" data-type="csv">📊 CSV</button>
+<button class="download-format" data-type="xml">🧾 XML</button>
+<button class="download-format" data-type="yaml">📘 YAML</button>
+<button class="download-format" data-type="txt">📝 TXT</button>
+<button class="download-format" data-type="pdf">📕 PDF</button>
+<button class="download-format" data-type="docx">📘 DOCX</button>
+<button class="download-format" data-type="xlsx">📗 Excel</button>
+
+</div>
+
+
+<div class="download-actions"> 
+<button id="downloadCancel">
+    Cancel
+</button>
+
+<button id="downloadConfirm">
+
+Download
+
+</button>
+<label>
+
+<input
+type="checkbox"
+id="downloadTimestamp">
+
+Append Date
+
+</label>
+</div>
+
+
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@3.0.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<script src="../js/download-manager.js"></script>
+
+<script src="json-convertor.js"></script>
+</body>
+
+</html>

@@ -282,3 +282,23 @@ null,
 // EVERYTHING
 
 });
+
+// JSON Diff portal deep links: focus only; never activate controls.
+document.addEventListener("DOMContentLoaded", function () {
+    const operation =
+        new URLSearchParams(window.location.search).get("operation") || "";
+
+    if (!operation) return;
+
+    const target = document.getElementById(operation);
+
+    if (target) {
+        target.focus();
+        target.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    } else {
+        console.warn("Portal operation control not found:", operation);
+    }
+});

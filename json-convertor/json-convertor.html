@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -14,6 +14,208 @@
           href="/json-formatter/json-formatter.css">
 <link rel="stylesheet"
           href="../css/download-modal.css">
+<style>
+/* JSON Converter three-column layout */
+.editor {
+    display: grid !important;
+    grid-template-columns:    minmax(0, 1.15fr)    minmax(320px, 0.9fr)   minmax(0, 1.15fr);
+    align-items: start;
+    gap: 10px;
+    width: 100%;
+}
+
+.editor > :nth-child(1) {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    min-width: 0;
+}
+
+.editor > :nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+}
+
+.editor > hr,
+.editor > br {
+    display: none;
+}
+
+.editor > h1 {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 1.15rem;
+    margin: 12px 0;
+}
+
+.editor > :nth-child(6) {
+    grid-column: 2;
+    grid-row: 3;
+    min-width: 0;
+}
+
+.editor > :nth-child(7) {
+    grid-column: 3;
+    grid-row: 1 / span 3;
+    min-width: 0;
+}
+
+.editor > .panel textarea {
+    width: 100%;
+     min-height: 540px;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+.editor .actions,
+.editor .action-buttons,
+.editor .button-group {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.editor .button-group {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+}
+
+.editor .button-group button {
+    flex: 1 1 78px;
+    width: auto;
+    max-width: 100%;
+}
+
+#csvTableContainer {
+    grid-column: 1 / -1;
+    min-width: 0;
+    overflow-x: auto;
+}
+
+@media (max-width: 600px) {
+    .editor {
+        display: flex !important;
+        flex-direction: column;
+    }
+
+    .editor > .panel,
+    .editor > .actions,
+    .editor > h1 {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .editor > .panel textarea {
+        min-height: 280px;
+    }
+}
+
+</style>
+<style>
+/* JSON CONVERTER - page-specific layout */
+
+.editor {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    align-items: stretch;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Input and output panels */
+.editor > .panel:first-child {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-width: 0;
+    width: 100%;
+}
+
+.editor > .panel:nth-child(7) {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    min-width: 0;
+    width: 100%;
+}
+
+.editor > .panel textarea {
+    width: 100%;
+    min-height: 620px !important;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+/* First conversion group */
+.editor > .actions:nth-child(2) {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100%;
+    min-width: 0;
+}
+
+/* Class/function heading */
+.editor > h1 {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+}
+
+/* Second conversion group */
+.editor > .actions:nth-child(6) {
+    grid-column: 1 / -1 !important;
+    grid-row: 4 !important;
+    width: 100%;
+    min-width: 0;
+}
+
+.editor > .actions .button-group {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.editor > .actions .button-group button {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 100%;
+}
+
+/* Hide layout-only elements */
+.editor > hr,
+.editor > br {
+    display: none !important;
+}
+
+/* CSV table */
+#csvTableContainer {
+    grid-column: 1 / -1 !important;
+    grid-row: 5 !important;
+    min-width: 0;
+    overflow-x: auto;
+}
+
+@media (max-width: 900px) {
+    .editor {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .editor > .panel:first-child,
+    .editor > .panel:nth-child(7),
+    .editor > .actions:nth-child(2),
+    .editor > h1,
+    .editor > .actions:nth-child(6),
+    #csvTableContainer {
+        grid-column: 1 !important;
+        grid-row: auto !important;
+    }
+
+    .editor > .panel textarea {
+        min-height: 400px !important;
+    }
+}
+</style>
 </head>
 
 <body>
@@ -59,155 +261,155 @@ accept="*/*">
 
 <button id="jsonToCsvBtn">
 
-JSON → CSV
+JSON â†’ CSV
 
 </button>
 <button id="csvToJsonBtn">
 
-CSV → JSON
+CSV â†’ JSON
 
 </button>
-<button id="jsonToXmlBtn">JSON → XML</button>
+<button id="jsonToXmlBtn">JSON â†’ XML</button>
 
-<button id="xmlToJsonBtn">XML → JSON</button>
+<button id="xmlToJsonBtn">XML â†’ JSON</button>
 <button id="jsonToYamlBtn">
-JSON → YAML
+JSON â†’ YAML
 </button>
 
 <button id="yamlToJsonBtn">
-YAML → JSON
+YAML â†’ JSON
 </button>
 
 <button id="jsonToAvroBtn">
-JSON → Avro
+JSON â†’ Avro
 </button>
 
 <button id="avroToJsonBtn">
 
-Avro → JSON
+Avro â†’ JSON
 
 </button>
 
 
 <button id="jsonToBase64Btn">
-JSON → Base64
+JSON â†’ Base64
 </button>
 
 <button id="Base64ToJsonBtn">
 
-Base64 → JSON
+Base64 â†’ JSON
 
 </button>
 
 
 <button id="jsonToSql">
-JSON → SQL
+JSON â†’ SQL
 </button>
 <button id="sqlToJsonBtn">
-SQL → JSON
+SQL â†’ JSON
 </button>
 
 <button id="jsonToProperties">
-JSON → Properties
+JSON â†’ Properties
 </button>
 <button id="propertiesToJsonBtn">
-Properties → JSON
+Properties â†’ JSON
 </button>
 
 <button id="btn-json-to-ini">
-    JSON → INI
+    JSON â†’ INI
 </button>
 
 <button id="btn-ini-to-json">
-    INI → JSON
+    INI â†’ JSON
 </button>
 
 <button id="btn-json-to-hcl">
 
-    JSON → HCL
+    JSON â†’ HCL
 
 </button>
 
 <button id="btn-hcl-to-json">
 
-    HCL → JSON
+    HCL â†’ JSON
 
 </button>   
 
 <button id="btn-json-to-graphql">
 
-    JSON → GraphQL
+    JSON â†’ GraphQL
 
 </button>
 
 <button id="btn-graphql-to-json">
 
-    GraphQL → JSON
+    GraphQL â†’ JSON
 
 </button>
 
 <button id="btn-json-to-excel">
 
-    JSON → Excel
+    JSON â†’ Excel
 
 </button>
 
 <button id="btn-excel-to-json">
 
-    Excel → JSON
+    Excel â†’ JSON
 
 </button>
 
 <button id="jsonToTsvBtn">
 
-JSON → TSV
+JSON â†’ TSV
 
 </button>
 
 <button id="TsvTojsonBtn">
 
-TSV → JSON
+TSV â†’ JSON
 
 </button>
 
 <button id="jsonToMarkdownBtn">
 
-JSON → Markdown
+JSON â†’ Markdown
 
 </button>
 
 <button id="MarkdownTojsonBtn">
 
-Markdown → JSON
+Markdown â†’ JSON
 
 </button>
 
 <button id="jsonToHtmlBtn">
 
-JSON → HTML
+JSON â†’ HTML
 
 </button>
 
 <button id="HtmlTojsonBtn">
 
-HTML → JSON
+HTML â†’ JSON
 
 </button>
 <button
     type="button"
     id="json-to-bson-btn"
     onclick="window.jsonToBson();">
-    JSON → BSON
+    JSON â†’ BSON
 </button>
 <button id="bsonToJsonBtn" type="button"
  onclick="window.bsonToJson();">
-    BSON → JSON
+    BSON â†’ JSON
 </button>
 <button id="csvToSqlBtn">
-    CSV → SQL
+    CSV â†’ SQL
 </button>
 <button id="sqlToCsvBtn">
-    SQL → CSV
+    SQL â†’ CSV
 </button>
    </div>
     <div class="button-group">
@@ -244,81 +446,81 @@ HTML → JSON
           <div class="action-buttons">
  <div class="button-group">
 <button id="jsonToJavaBtn">
-JSON → Java Class
+JSON â†’ Java Class
 </button>
 
 <button id="javaToJsonBtn">
 
-Java → JSON
+Java â†’ JSON
 
 </button>
 
 <button onclick="jsonToPython()">
-    JSON → Python
+    JSON â†’ Python
 </button>
 
 <button onclick="pythonToJson()">
-    Python → JSON
+    Python â†’ JSON
 </button>
 
 <button onclick="jsonToJavaScript()">
-    JSON → JavaScript
+    JSON â†’ JavaScript
 </button>
 
 <button onclick="javascriptToJson()">
-    JavaScript → JSON
+    JavaScript â†’ JSON
 </button>
 
 <button onclick="jsonToTypeScript()">
-    JSON → TypeScript
+    JSON â†’ TypeScript
 </button>
 
 <button onclick="typeScriptToJson()">
-    TypeScript → JSON
+    TypeScript â†’ JSON
 </button>
 
 <button onclick="jsonToCSharp()">
-    JSON → C#
+    JSON â†’ C#
 </button>
 
 <button onclick="cSharpToJson()">
-    C# → JSON
+    C# â†’ JSON
 </button>
 
 <!-- PHP -->
 <button type="button" onclick="jsonToPhp()">
-    JSON → PHP
+    JSON â†’ PHP
 </button>
 
 <button type="button" onclick="phpToJson()">
-    PHP → JSON
+    PHP â†’ JSON
 </button>
 
 
 <!-- C++ -->
 <button type="button" onclick="jsonToCPlusPlus()">
-    JSON → C++
+    JSON â†’ C++
 </button>
 
 <button type="button" onclick="cPlusPlusToJson()">
-    C++ → JSON
+    C++ â†’ JSON
 </button>
 
 
 <!-- Go -->
 <button type="button" onclick="jsonToGo()">
-    JSON → Go
+    JSON â†’ Go
 </button>
 
 <button type="button" onclick="goToJson()">
-    Go → JSON
+    Go â†’ JSON
 </button>
 <button onclick="jsonToKotlin()">
-    JSON → Kotlin
+    JSON â†’ Kotlin
 </button>
 
 <button onclick="kotlinToJson()">
-    Kotlin → JSON
+    Kotlin â†’ JSON
 </button>
 
 
@@ -380,14 +582,14 @@ type="text"
 value="output">
 
 <div id="downloadFormats">
-<button class="download-format" data-type="json">📄 JSON</button>
-<button class="download-format" data-type="csv">📊 CSV</button>
-<button class="download-format" data-type="xml">🧾 XML</button>
-<button class="download-format" data-type="yaml">📘 YAML</button>
-<button class="download-format" data-type="txt">📝 TXT</button>
-<button class="download-format" data-type="pdf">📕 PDF</button>
-<button class="download-format" data-type="docx">📘 DOCX</button>
-<button class="download-format" data-type="xlsx">📗 Excel</button>
+<button class="download-format" data-type="json">ðŸ“„ JSON</button>
+<button class="download-format" data-type="csv">ðŸ“Š CSV</button>
+<button class="download-format" data-type="xml">ðŸ§¾ XML</button>
+<button class="download-format" data-type="yaml">ðŸ“˜ YAML</button>
+<button class="download-format" data-type="txt">ðŸ“ TXT</button>
+<button class="download-format" data-type="pdf">ðŸ“• PDF</button>
+<button class="download-format" data-type="docx">ðŸ“˜ DOCX</button>
+<button class="download-format" data-type="xlsx">ðŸ“— Excel</button>
 
 </div>
 
@@ -434,3 +636,6 @@ Append Date
 </body>
 
 </html>
+
+
+

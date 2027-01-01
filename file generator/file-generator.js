@@ -1,4 +1,4 @@
-"use strict";
+﻿"use strict";
 
 /*
  * ============================================================
@@ -6219,9 +6219,9 @@ function addObject() {
  *
  * When target changes:
  *
- * JSON → JSON types
- * SQL  → SQL types
- * Kotlin → Kotlin types
+ * JSON â†’ JSON types
+ * SQL  â†’ SQL types
+ * Kotlin â†’ Kotlin types
  *
  * Existing key/value values remain.
  * ============================================================
@@ -9708,9 +9708,29 @@ function initializeTargetFromUrl() {
             window.location.search
         );
 
+    const requestedOperation =
+        String(params.get("operation") || "").trim();
+
+    const sqlOperations = [
+        "sqlAddTableBtn",
+        "sqlAddColumnBtn",
+        "sqlAddRecordBtn",
+        "sqlAddRelationshipBtn",
+        "emptyAddRowBtn",
+        "generateSqlDesignerBtn"
+    ];
+
+    const operationTarget =
+        requestedOperation.startsWith("builder:")
+            || requestedOperation.startsWith("builder-action:")
+                ? "html"
+                : sqlOperations.includes(requestedOperation)
+                    ? "sql"
+                    : requestedOperation;
+
     const requestedType =
         String(
-            params.get("type") || ""
+            params.get("type") || operationTarget || ""
         )
         .trim()
         .toLowerCase();
@@ -9943,6 +9963,60 @@ buildNonSqlTableFromKeyValue();
         
          /*
          * -------------------------------------------------
+
+        // Portal deep links: focus only; never activate controls.
+        const portalOperation =
+            new URLSearchParams(window.location.search)
+                .get("operation") || "";
+
+        let portalTarget = null;
+
+        if (portalOperation.startsWith("builder:")) {
+            const component = portalOperation.slice(8);
+            if (/^[a-z-]+$/.test(component)) {
+                portalTarget = document.querySelector(
+                    '[data-html-add="' + component + '"]'
+                );
+            }
+        } else if (portalOperation.startsWith("builder-action:")) {
+            const action = portalOperation.slice(15);
+            const targets = {
+                bold: "#htmlBoldBtn",
+                italic: "#htmlItalicBtn",
+                underline: "#htmlUnderlineBtn",
+                "align-left": "#htmlAlignLeftBtn",
+                "align-center": "#htmlAlignCenterBtn",
+                "align-right": "#htmlAlignRightBtn",
+                justify: '[data-align="justify"]',
+                preview: "#previewHtmlDesignBtn",
+                "download-view": "#downloadVisualHtmlViewBtn",
+                "download-code": "#downloadVisualHtmlCodeBtn",
+                "download-html-css": "#downloadVisualHtmlBtn"
+            };
+            if (targets[action]) {
+                portalTarget = document.querySelector(targets[action]);
+            }
+        } else if (portalOperation) {
+            const isOutputType =
+                Array.from(targetType.options).some(
+                    option => option.value === portalOperation
+                );
+
+            portalTarget = isOutputType
+                ? targetType
+                : document.getElementById(portalOperation);
+        }
+
+        if (portalTarget) {
+            portalTarget.focus();
+            portalTarget.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        } else if (portalOperation) {
+            console.warn("Portal operation control not found:", portalOperation);
+        }
+
          * TARGET CHANGE
          * -------------------------------------------------
          */

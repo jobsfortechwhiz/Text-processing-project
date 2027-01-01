@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    FILE CONVERTER
    converter.js
 
@@ -317,7 +317,7 @@ async function validateOfficeBlob(blob, kind) {
 const TOOL_CONFIG = {
 
     "text-pdf": {
-        title: "Text â†’ PDF",
+        title: "Text Ã¢â€ â€™ PDF",
         inputLabel: "Paste text or upload TXT files",
         outputLabel: "PDF document",
         accept: ".txt,text/plain",
@@ -325,7 +325,7 @@ const TOOL_CONFIG = {
     },
 
     "image-pdf": {
-        title: "Images â†’ PDF",
+        title: "Images Ã¢â€ â€™ PDF",
         inputLabel: "Upload images",
         outputLabel: "PDF document",
         accept: "image/*",
@@ -333,7 +333,7 @@ const TOOL_CONFIG = {
     },
 
     "excel-pdf": {
-        title: "Excel â†’ PDF",
+        title: "Excel Ã¢â€ â€™ PDF",
         inputLabel: "Upload Excel files",
         outputLabel: "PDF document",
         accept: ".xls,.xlsx,.csv",
@@ -341,7 +341,7 @@ const TOOL_CONFIG = {
     },
 
     "word-pdf": {
-        title: "Word â†’ PDF",
+        title: "Word Ã¢â€ â€™ PDF",
         inputLabel: "Upload Word files",
         outputLabel: "PDF document",
         accept: ".doc,.docx,.odt",
@@ -349,7 +349,7 @@ const TOOL_CONFIG = {
     },
 
     "ppt-pdf": {
-        title: "PPTX â†’ PDF",
+        title: "PPTX Ã¢â€ â€™ PDF",
         inputLabel: "Upload PowerPoint files",
         outputLabel: "PDF document",
         accept: ".ppt,.pptx,.odp",
@@ -357,7 +357,7 @@ const TOOL_CONFIG = {
     },
 
     "pdf-text": {
-        title: "PDF â†’ Text",
+        title: "PDF Ã¢â€ â€™ Text",
         inputLabel: "Upload a PDF",
         outputLabel: "Text file",
         accept: ".pdf,application/pdf",
@@ -365,7 +365,7 @@ const TOOL_CONFIG = {
     },
 
     "pdf-word": {
-        title: "PDF â†’ Word",
+        title: "PDF Ã¢â€ â€™ Word",
         inputLabel: "Upload a PDF",
         outputLabel: "Word document",
         accept: ".pdf,application/pdf",
@@ -373,7 +373,7 @@ const TOOL_CONFIG = {
     },
 
     "pdf-excel": {
-        title: "PDF â†’ Excel",
+        title: "PDF Ã¢â€ â€™ Excel",
         inputLabel: "Upload a PDF",
         outputLabel: "Excel workbook",
         accept: ".pdf,application/pdf",
@@ -381,7 +381,7 @@ const TOOL_CONFIG = {
     },
 
     "pdf-ppt": {
-        title: "PDF â†’ PPTX",
+        title: "PDF Ã¢â€ â€™ PPTX",
         inputLabel: "Upload a PDF",
         outputLabel: "PowerPoint presentation",
         accept: ".pdf,application/pdf",
@@ -445,7 +445,7 @@ const TOOL_CONFIG = {
     },
 
     "pdf-images": {
-        title: "PDF â†’ Images",
+        title: "PDF Ã¢â€ â€™ Images",
         inputLabel: "Upload one PDF",
         outputLabel: "Image files",
         accept: ".pdf,application/pdf",
@@ -836,7 +836,14 @@ function initConverter() {
 
     bindEvents();
 
-    selectTool("text-pdf");
+    const requestedTool =
+        new URLSearchParams(window.location.search).get("operation");
+
+    selectTool(
+        requestedTool && TOOL_CONFIG[requestedTool]
+            ? requestedTool
+            : "text-pdf"
+    );
 
     renderFiles();
 
@@ -1194,7 +1201,7 @@ function selectTool(tool) {
     }
 
     /*
-       Text input is useful only for Text â†’ PDF.
+       Text input is useful only for Text Ã¢â€ â€™ PDF.
        Keep it visually available but explain its role.
     */
 
@@ -1769,7 +1776,7 @@ function renderFiles() {
             ${formatBytes(file.size)}
 
             ${file.type
-                        ? " â€¢ " + escapeHtml(file.type)
+                        ? " Ã¢â‚¬Â¢ " + escapeHtml(file.type)
                         : ""}
 
         </span>
@@ -1786,7 +1793,7 @@ function renderFiles() {
             title="Move up"
             ${index === 0 ? "disabled" : ""}>
 
-            â†‘
+            Ã¢â€ â€˜
 
         </button>
 
@@ -1798,7 +1805,7 @@ function renderFiles() {
             title="Move down"
             ${index === state.files.length - 1 ? "disabled" : ""}>
 
-            â†“
+            Ã¢â€ â€œ
 
         </button>
 
@@ -1809,7 +1816,7 @@ function renderFiles() {
             data-index="${index}"
             title="Delete this file">
 
-            Ã—
+            Ãƒâ€”
 
         </button>
 
@@ -1833,7 +1840,7 @@ function renderFiles() {
     DOM.fileSummary.textContent =
         count === 0
             ? "0 files selected"
-            : `${count} file${count === 1 ? "" : "s"} â€¢ ${formatBytes(totalSize)}`;
+            : `${count} file${count === 1 ? "" : "s"} Ã¢â‚¬Â¢ ${formatBytes(totalSize)}`;
 
     DOM.removeAllFilesBtn.disabled =
         count === 0;
@@ -1935,7 +1942,7 @@ function renderOptions() {
             html =
                 renderTextPdfOptions() +
                 renderTextFormattingOptions(
-                    "Text â†’ PDF formatting"
+                    "Text Ã¢â€ â€™ PDF formatting"
                 );
 
             break;
@@ -1972,7 +1979,7 @@ function renderOptions() {
             <div class="option-group full-width">
 
                 <h3 class="option-title">
-                    Excel â†’ PDF
+                    Excel Ã¢â€ â€™ PDF
                 </h3>
 
                 <p class="option-help">
@@ -2076,7 +2083,7 @@ function renderOptions() {
 }
 
 /* =========================================================
-   TEXT â†’ PDF OPTIONS
+   TEXT Ã¢â€ â€™ PDF OPTIONS
 ========================================================= */
 
 function renderTextPdfOptions() {
@@ -2220,11 +2227,11 @@ function renderImageOptions(forPdf) {
                                     </option>
 
                                     <option value="vertical">
-                                        All images top â†’ bottom
+                                        All images top Ã¢â€ â€™ bottom
                                     </option>
 
                                     <option value="horizontal">
-                                        All images left â†’ right
+                                        All images left Ã¢â€ â€™ right
                                     </option>
 
                                 </select>
@@ -2321,7 +2328,7 @@ function renderImageOptions(forPdf) {
                 ${forPdf
             ? `
                         <p class="option-help">
-                            The â†‘ and â†“ buttons in the file list
+                            The Ã¢â€ â€˜ and Ã¢â€ â€œ buttons in the file list
                             control the final image order.
                         </p>
                     `
@@ -2398,10 +2405,10 @@ function renderImageOptions(forPdf) {
 
                         <select id="optRotation">
 
-                            <option value="0">0Â°</option>
-                            <option value="90">90Â°</option>
-                            <option value="180">180Â°</option>
-                            <option value="270">270Â°</option>
+                            <option value="0">0Ã‚Â°</option>
+                            <option value="90">90Ã‚Â°</option>
+                            <option value="180">180Ã‚Â°</option>
+                            <option value="270">270Ã‚Â°</option>
 
                         </select>
 
@@ -2830,7 +2837,7 @@ function renderExcelOptions() {
         <input
             id="optExcelRemoveCharacters"
             type="text"
-            placeholder="â€¢, -, â€“, *, |, #">
+            placeholder="Ã¢â‚¬Â¢, -, Ã¢â‚¬â€œ, *, |, #">
 
     </div>
 
@@ -2937,7 +2944,7 @@ function renderOfficeOptions(type) {
             <div class="option-group">
 
                 <h3 class="option-title">
-                    ${type} â†’ PDF
+                    ${type} Ã¢â€ â€™ PDF
                 </h3>
 
                 <div class="option-row">
@@ -2981,7 +2988,7 @@ function renderOfficeOptions(type) {
 }
 
 /* =========================================================
-   PDF â†’ TEXT OPTIONS
+   PDF Ã¢â€ â€™ TEXT OPTIONS
 ========================================================= */
 
 function renderPdfTextOptions() {
@@ -3083,7 +3090,7 @@ function renderMergePdfOptions() {
                 <p class="option-help">
                     PDFs are merged from top to bottom according
                     to the order shown in the Selected Files list.
-                    Use â†‘ and â†“ to change their position.
+                    Use Ã¢â€ â€˜ and Ã¢â€ â€œ to change their position.
                 </p>
 
             </div>
@@ -3167,7 +3174,7 @@ function renderSplitPdfOptions() {
 }
 
 /* =========================================================
-   PDF â†’ IMAGE OPTIONS
+   PDF Ã¢â€ â€™ IMAGE OPTIONS
 ========================================================= */
 
 function renderPdfImageOptions() {
@@ -3219,10 +3226,10 @@ function renderPdfImageOptions() {
 
                         <select id="optPdfImageScale">
 
-                            <option value="1">1Ã—</option>
-                            <option value="1.5">1.5Ã—</option>
-                            <option value="2" selected>2Ã—</option>
-                            <option value="3">3Ã—</option>
+                            <option value="1">1Ãƒâ€”</option>
+                            <option value="1.5">1.5Ãƒâ€”</option>
+                            <option value="2" selected>2Ãƒâ€”</option>
+                            <option value="3">3Ãƒâ€”</option>
 
                         </select>
 
@@ -3483,7 +3490,7 @@ async function convertCurrentTool() {
 }
 
 /* =========================================================
-   TEXT â†’ PDF
+   TEXT Ã¢â€ â€™ PDF
 ========================================================= */
 
 async function convertTextToPdf() {
@@ -3678,7 +3685,7 @@ function prepareTextLines(
 }
 
 /* =========================================================
-   IMAGES â†’ PDF
+   IMAGES Ã¢â€ â€™ PDF
 ========================================================= */
 
 function chunkArray(array, size) {
@@ -4922,7 +4929,7 @@ async function optimizeImages() {
 
 
 /* =========================================================
-   EXCEL â†’ PDF
+   EXCEL Ã¢â€ â€™ PDF
 ========================================================= */
 
 async function convertExcelToPdf() {
@@ -5243,7 +5250,7 @@ function drawSpreadsheetOnPdf(
 }
 
 /* =========================================================
-   OFFICE â†’ PDF
+   OFFICE Ã¢â€ â€™ PDF
 ========================================================= */
 
 async function convertOfficeToPdf(type) {
@@ -5419,7 +5426,7 @@ async function officeFileToPdf(file) {
 
 
 /* =========================================================
-   PDF â†’ TEXT
+   PDF Ã¢â€ â€™ TEXT
 ========================================================= */
 
 async function convertPdfToText() {
@@ -5497,7 +5504,7 @@ async function convertPdfToText() {
 }
 
 /* =========================================================
-   PDF â†’ WORD
+   PDF Ã¢â€ â€™ WORD
 ========================================================= */
 
 // async function convertPdfToWord() {
@@ -5669,7 +5676,7 @@ async function convertPdfToText() {
 //     );
 
 //     setStatus(
-//         "PDF â†’ Word conversion completed."
+//         "PDF Ã¢â€ â€™ Word conversion completed."
 //     );
 
 // }
@@ -5692,7 +5699,7 @@ async function convertPdfToText() {
 //     );
 // }
 /* =========================================================
-   PDF â†’ WORD USING ASPOSE CLOUD PHP API
+   PDF Ã¢â€ â€™ WORD USING ASPOSE CLOUD PHP API
 ========================================================= */
 
 async function convertPdfToWord() {
@@ -5895,7 +5902,7 @@ async function convertPdfToExcel() {
 }
 
 /* =========================================================
-   PDF â†’ PPTX
+   PDF Ã¢â€ â€™ PPTX
 ========================================================= */
 
 // async function convertPdfToPpt() {
@@ -6080,12 +6087,12 @@ async function convertPdfToExcel() {
 //     );
 
 //     setStatus(
-//         "PDF â†’ PowerPoint conversion completed."
+//         "PDF Ã¢â€ â€™ PowerPoint conversion completed."
 //     );
 // }
 
 /* =========================================================
-   PDF â†’ POWERPOINT USING ASPOSE SLIDES CLOUD
+   PDF Ã¢â€ â€™ POWERPOINT USING ASPOSE SLIDES CLOUD
 ========================================================= */
 
 async function convertPdfToPpt() {
@@ -6225,9 +6232,9 @@ function renderMergeImagesOptions() {
                     <option value="page">One image per page</option>
                     <option value="horizontal">2 images side by side</option>
                     <option value="vertical">2 images stacked</option>
-                    <option value="grid-2x2">2 Ã— 2 grid (4 images)</option>
+                    <option value="grid-2x2">2 Ãƒâ€” 2 grid (4 images)</option>
                     <option value="triangle">3 images triangular</option>
-                    <option value="grid-3x3">3 Ã— 3 grid (9 images)</option>
+                    <option value="grid-3x3">3 Ãƒâ€” 3 grid (9 images)</option>
                 </select>
             </div>
             <div class="option-group">
@@ -7102,7 +7109,7 @@ async function splitPdf() {
 }
 
 /* =========================================================
-   PDF â†’ IMAGES
+   PDF Ã¢â€ â€™ IMAGES
 ========================================================= */
 
 async function convertPdfToImages() {
@@ -7461,7 +7468,7 @@ async function extractPdfText(file) {
 }
 
 /* =========================================================
-   TEXT ITEMS â†’ ROWS
+   TEXT ITEMS Ã¢â€ â€™ ROWS
 ========================================================= */
 
 function textItemsToRows(items) {
@@ -8132,7 +8139,7 @@ function replaceExtension(
 }
 
 /* =========================================================
-   DATA URL â†’ BLOB
+   DATA URL Ã¢â€ â€™ BLOB
 ========================================================= */
 
 function dataUrlToBlob(
@@ -8508,7 +8515,7 @@ function buildSpreadsheetCleanupOptions() {
                 <input
                     type="text"
                     id="removeCharactersInput"
-                    placeholder="â€¢, -, â€“, |"
+                    placeholder="Ã¢â‚¬Â¢, -, Ã¢â‚¬â€œ, |"
                 >
             </label>
 
@@ -8702,7 +8709,7 @@ async function renderImagePreview() {
                     </span>
 
                     <span>
-                        ${result.width} Ã— ${result.height}px
+                        ${result.width} Ãƒâ€” ${result.height}px
                     </span>
 
                     <span>
@@ -8711,7 +8718,7 @@ async function renderImagePreview() {
 
                     <span>
                         Rotation:
-                        ${options.rotation}Â°
+                        ${options.rotation}Ã‚Â°
                     </span>
 
                     <span>
@@ -9035,7 +9042,7 @@ function renderExcelCleanupOptions() {
                     <input
                         id="optExcelRemoveCharacters"
                         type="text"
-                        placeholder="Example: â€¢, -, â€“, |, *, #">
+                        placeholder="Example: Ã¢â‚¬Â¢, -, Ã¢â‚¬â€œ, |, *, #">
 
                 </div>
 
@@ -10038,7 +10045,7 @@ function extractPdfBullet(text) {
 
     const match =
         value.match(
-            /^([â€¢â—â—‹â—¦â–ªâ–«â€£âƒ\-â€“â€”])\s+(.*)$/
+            /^([Ã¢â‚¬Â¢Ã¢â€”ÂÃ¢â€”â€¹Ã¢â€”Â¦Ã¢â€“ÂªÃ¢â€“Â«Ã¢â‚¬Â£Ã¢ÂÆ’\-Ã¢â‚¬â€œÃ¢â‚¬â€])\s+(.*)$/
         );
 
     if (!match) {
@@ -10056,7 +10063,7 @@ function extractPdfBullet(text) {
                 match[2] ?? ""
             ).trim(),
         bullet:
-            "â€¢"
+            "Ã¢â‚¬Â¢"
     };
 }
 
@@ -10066,7 +10073,7 @@ function renderPdfWordOptions() {
         <div class="option-group">
 
             <h3 class="option-title">
-                PDF â†’ Word
+                PDF Ã¢â€ â€™ Word
             </h3>
 
             <div class="option-row">
@@ -10109,7 +10116,7 @@ function renderPdfPptOptions() {
     return `
         <div class="option-group">
             <h3 class="option-title">
-                PDF â†’ PowerPoint
+                PDF Ã¢â€ â€™ PowerPoint
             </h3>
 
             <div class="option-row">
@@ -10241,21 +10248,21 @@ async function addPdfPageToPpt(
             );
 
         const isBullet =
-            /^[â€¢â—â–ªâ—¦â€£â—‹â—‰\-â€“â€”*]\s*/.test(
+            /^[Ã¢â‚¬Â¢Ã¢â€”ÂÃ¢â€“ÂªÃ¢â€”Â¦Ã¢â‚¬Â£Ã¢â€”â€¹Ã¢â€”â€°\-Ã¢â‚¬â€œÃ¢â‚¬â€*]\s*/.test(
                 text
             );
 
         const cleanText =
             isBullet
                 ? text.replace(
-                    /^[â€¢â—â–ªâ—¦â€£â—‹â—‰\-â€“â€”*]\s*/,
+                    /^[Ã¢â‚¬Â¢Ã¢â€”ÂÃ¢â€“ÂªÃ¢â€”Â¦Ã¢â‚¬Â£Ã¢â€”â€¹Ã¢â€”â€°\-Ã¢â‚¬â€œÃ¢â‚¬â€*]\s*/,
                     ""
                 )
                 : text;
 
         slide.addText(
             isBullet
-                ? `â€¢ ${cleanText}`
+                ? `Ã¢â‚¬Â¢ ${cleanText}`
                 : cleanText,
             {
 
@@ -11423,7 +11430,7 @@ function getPdfOriginalListMarker(
 
     const match =
         value.match(
-            /^\s*(?:(\d+[\.\)])|([â€¢â—â—‹â—¦â–ªâ–«â€£âƒ\-â€“â€”*+#]))\s+/
+            /^\s*(?:(\d+[\.\)])|([Ã¢â‚¬Â¢Ã¢â€”ÂÃ¢â€”â€¹Ã¢â€”Â¦Ã¢â€“ÂªÃ¢â€“Â«Ã¢â‚¬Â£Ã¢ÂÆ’\-Ã¢â‚¬â€œÃ¢â‚¬â€*+#]))\s+/
         );
 
     if (!match) {
@@ -18597,7 +18604,7 @@ function buildEditableRuns(
             text =
                 text.replace(
                     /\uF0B7/g,
-                    "â€¢"
+                    "Ã¢â‚¬Â¢"
                 );
         }
 
@@ -18917,7 +18924,7 @@ function renderWordPdfOptions() {
     return `
         <div class="option-group">
             <h3 class="option-title">
-                Word â†’ PDF
+                Word Ã¢â€ â€™ PDF
             </h3>
 
             <div class="option-row">
@@ -18953,7 +18960,7 @@ function renderPptPdfOptions() {
     return `
         <div class="option-group">
             <h3 class="option-title">
-                PowerPoint â†’ PDF
+                PowerPoint Ã¢â€ â€™ PDF
             </h3>
 
             <div class="option-row">
@@ -18984,6 +18991,7 @@ function renderPptPdfOptions() {
         )}
     `;
 }
+
 
 
 

@@ -1,0 +1,68 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TextToolkit | JSON Converter</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon">{ }</span> TextToolkit</div>
+    <span class="subtitle">JSON Converter Workspace</span>
+    <span class="status"><i></i> API Connected</span>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <h2>TOOLS</h2>
+      <input id="search" class="search" placeholder="Search 62 operations...">
+      <nav id="operationList"></nav>
+    </aside>
+
+    <section class="main-panel">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow" id="categoryName">JSON TOOLS</p>
+          <h1 id="operationName">JSON Format</h1>
+          <p class="description" id="operationDescription">Format and beautify JSON content.</p>
+        </div>
+        <span class="operation-count">62 OPERATIONS</span>
+      </div>
+
+      <div class="editor-grid">
+        <section class="editor-card">
+          <div class="card-heading">
+            <h3>Input</h3>
+            <button id="clearInput" class="subtle-button">Clear</button>
+          </div>
+          <textarea id="input" spellcheck="false"
+            placeholder="Enter or paste your content here..."></textarea>
+          <div class="upload-area" id="uploadArea">
+            <label for="fileInput">Choose a file</label>
+            <input type="file" id="fileInput">
+            <span id="fileName">or select a file for upload-based operations</span>
+          </div>
+        </section>
+
+        <section class="editor-card">
+          <div class="card-heading">
+            <h3>Output</h3>
+            <button id="copyOutput" class="subtle-button">Copy</button>
+          </div>
+          <textarea id="output" spellcheck="false" readonly
+            placeholder="Your result will appear here..."></textarea>
+          <div class="output-footer" id="outputInfo">Ready</div>
+        </section>
+      </div>
+
+      <div class="action-bar">
+        <button id="runButton" class="primary-button">Run Operation</button>
+        <button id="downloadButton" class="secondary-button" disabled>Download Output</button>
+        <span id="message" role="status"></span>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+﻿const http = require("node:http");
+
+const UPSTREAM_HOST = "upp-backend";
+const UPSTREAM_PORT = 80;
+
+const allowedOrigins = new Set([
+  "http://localhost:8083",
+  "http://localhost:8084",
+  "http://localhost:8085",
+  "http://127.0.0.1:8083",
+  "http://127.0.0.1:8084",
+  "http://127.0.0.1:8085"
+]);
+
+const server = http.createServer((req, res) => {
+  const origin = req.headers.origin;
+
+  if (origin && allowedOrigins.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader(
+      "Access-Control-Allow-Methods",
+      "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+    );
+    res.setHeader(
+      "Access-Control-Allow-Headers",
+      "Content-Type, Accept, Authorization, X-Requested-With"
+    );
+  }
+
+  if (req.method === "OPTIONS") {
+    if (origin && !allowedOrigins.has(origin)) {
+      res.writeHead(403);
+      res.end();
+      return;
+    }
+
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+
+  const headers = { ...req.headers };
+  delete headers.host;
+  delete headers.connection;
+
+  const upstream = http.request(
+    {
+      hostname: UPSTREAM_HOST,
+      port: UPSTREAM_PORT,
+      path: req.url,
+      method: req.method,
+      headers
+    },
+    (upstreamRes) => {
+      const responseHeaders = { ...upstreamRes.headers };
+
+      delete responseHeaders.connection;
+      delete responseHeaders["transfer-encoding"];
+
+      res.writeHead(upstreamRes.statusCode || 502, responseHeaders);
+      upstreamRes.pipe(res);
+    }
+  );
+
+  upstream.on("error", (error) => {
+    console.error("UPP proxy error:", error.message);
+
+    if (!res.headersSent) {
+      res.writeHead(502, { "Content-Type": "application/json" });
+    }
+
+    res.end(JSON.stringify({
+      success: false,
+      message: "UPP backend is unavailable."
+    }));
+  });
+
+  req.pipe(upstream);
+});
+
+server.listen(8080, "0.0.0.0", () => {
+  console.log("JSON REST adapter listening on port 8080");
+});

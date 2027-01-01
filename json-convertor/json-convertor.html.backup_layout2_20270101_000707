@@ -1,0 +1,591 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>JSON Convertor Tools</title>
+
+    <link rel="stylesheet"
+          href="/json-formatter/json-formatter.css">
+<link rel="stylesheet"
+          href="../css/download-modal.css">
+<style>
+/* JSON Converter three-column layout */
+.editor {
+    display: grid !important;
+    grid-template-columns:    minmax(0, 1.15fr)    minmax(320px, 0.9fr)   minmax(0, 1.15fr);
+    align-items: start;
+    gap: 10px;
+    width: 100%;
+}
+
+.editor > :nth-child(1) {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    min-width: 0;
+}
+
+.editor > :nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+}
+
+.editor > hr,
+.editor > br {
+    display: none;
+}
+
+.editor > h1 {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 1.15rem;
+    margin: 12px 0;
+}
+
+.editor > :nth-child(6) {
+    grid-column: 2;
+    grid-row: 3;
+    min-width: 0;
+}
+
+.editor > :nth-child(7) {
+    grid-column: 3;
+    grid-row: 1 / span 3;
+    min-width: 0;
+}
+
+.editor > .panel textarea {
+    width: 100%;
+     min-height: 540px;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+.editor .actions,
+.editor .action-buttons,
+.editor .button-group {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.editor .button-group {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+}
+
+.editor .button-group button {
+    flex: 1 1 78px;
+    width: auto;
+    max-width: 100%;
+}
+
+#csvTableContainer {
+    grid-column: 1 / -1;
+    min-width: 0;
+    overflow-x: auto;
+}
+
+@media (max-width: 600px) {
+    .editor {
+        display: flex !important;
+        flex-direction: column;
+    }
+
+    .editor > .panel,
+    .editor > .actions,
+    .editor > h1 {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .editor > .panel textarea {
+        min-height: 280px;
+    }
+}
+
+</style>
+<style>
+/* JSON CONVERTER - page-specific panel sizing */
+.editor {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    column-gap: 22px !important;
+    row-gap: 20px !important;
+    align-items: stretch;
+}
+
+.editor > .panel:first-child {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    width: 100%;
+}
+
+.editor > .actions {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+}
+
+.editor > .panel:last-child {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    width: 100%;
+}
+
+.editor > .panel textarea {
+    width: 100%;
+    min-height: 620px !important;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+@media (max-width: 900px) {
+    .editor {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .editor > .panel:first-child,
+    .editor > .actions,
+    .editor > .panel:last-child {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .editor > .panel textarea {
+        min-height: 400px !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+
+        <h1>JSON Convertor</h1>
+
+        <p>Format and beautify JSON instantly.</p>
+
+    </header>
+
+
+    <section class="editor">
+
+        <div class="panel">
+
+            <label for="input">
+
+                Input Data
+
+            </label>
+
+            <textarea
+                    id="input"
+                    placeholder="Paste input here..."></textarea>
+                  Or
+                    <input
+type="file"
+id="csvFile"
+accept="*/*">
+
+        </div>
+
+
+        <div class="actions">
+
+          <div class="action-buttons">
+
+   <div class="button-group">
+
+<button id="jsonToCsvBtn">
+
+JSON â†’ CSV
+
+</button>
+<button id="csvToJsonBtn">
+
+CSV â†’ JSON
+
+</button>
+<button id="jsonToXmlBtn">JSON â†’ XML</button>
+
+<button id="xmlToJsonBtn">XML â†’ JSON</button>
+<button id="jsonToYamlBtn">
+JSON â†’ YAML
+</button>
+
+<button id="yamlToJsonBtn">
+YAML â†’ JSON
+</button>
+
+<button id="jsonToAvroBtn">
+JSON â†’ Avro
+</button>
+
+<button id="avroToJsonBtn">
+
+Avro â†’ JSON
+
+</button>
+
+
+<button id="jsonToBase64Btn">
+JSON â†’ Base64
+</button>
+
+<button id="Base64ToJsonBtn">
+
+Base64 â†’ JSON
+
+</button>
+
+
+<button id="jsonToSql">
+JSON â†’ SQL
+</button>
+<button id="sqlToJsonBtn">
+SQL â†’ JSON
+</button>
+
+<button id="jsonToProperties">
+JSON â†’ Properties
+</button>
+<button id="propertiesToJsonBtn">
+Properties â†’ JSON
+</button>
+
+<button id="btn-json-to-ini">
+    JSON â†’ INI
+</button>
+
+<button id="btn-ini-to-json">
+    INI â†’ JSON
+</button>
+
+<button id="btn-json-to-hcl">
+
+    JSON â†’ HCL
+
+</button>
+
+<button id="btn-hcl-to-json">
+
+    HCL â†’ JSON
+
+</button>   
+
+<button id="btn-json-to-graphql">
+
+    JSON â†’ GraphQL
+
+</button>
+
+<button id="btn-graphql-to-json">
+
+    GraphQL â†’ JSON
+
+</button>
+
+<button id="btn-json-to-excel">
+
+    JSON â†’ Excel
+
+</button>
+
+<button id="btn-excel-to-json">
+
+    Excel â†’ JSON
+
+</button>
+
+<button id="jsonToTsvBtn">
+
+JSON â†’ TSV
+
+</button>
+
+<button id="TsvTojsonBtn">
+
+TSV â†’ JSON
+
+</button>
+
+<button id="jsonToMarkdownBtn">
+
+JSON â†’ Markdown
+
+</button>
+
+<button id="MarkdownTojsonBtn">
+
+Markdown â†’ JSON
+
+</button>
+
+<button id="jsonToHtmlBtn">
+
+JSON â†’ HTML
+
+</button>
+
+<button id="HtmlTojsonBtn">
+
+HTML â†’ JSON
+
+</button>
+<button
+    type="button"
+    id="json-to-bson-btn"
+    onclick="window.jsonToBson();">
+    JSON â†’ BSON
+</button>
+<button id="bsonToJsonBtn" type="button"
+ onclick="window.bsonToJson();">
+    BSON â†’ JSON
+</button>
+<button id="csvToSqlBtn">
+    CSV â†’ SQL
+</button>
+<button id="sqlToCsvBtn">
+    SQL â†’ CSV
+</button>
+   </div>
+    <div class="button-group">
+ 
+  <button id="clearBtn">
+
+                Clear
+
+            </button>
+
+            <button id="copyBtn">
+
+                Copy
+
+            </button>
+
+            <button id="downloadBtn">
+
+                Download
+
+            </button>
+</div>
+
+</div>
+
+          
+
+        </div>
+<hr>
+<h1>Class/Function based Conversions </h1>
+<br>
+ <div class="actions">
+
+          <div class="action-buttons">
+ <div class="button-group">
+<button id="jsonToJavaBtn">
+JSON â†’ Java Class
+</button>
+
+<button id="javaToJsonBtn">
+
+Java â†’ JSON
+
+</button>
+
+<button onclick="jsonToPython()">
+    JSON â†’ Python
+</button>
+
+<button onclick="pythonToJson()">
+    Python â†’ JSON
+</button>
+
+<button onclick="jsonToJavaScript()">
+    JSON â†’ JavaScript
+</button>
+
+<button onclick="javascriptToJson()">
+    JavaScript â†’ JSON
+</button>
+
+<button onclick="jsonToTypeScript()">
+    JSON â†’ TypeScript
+</button>
+
+<button onclick="typeScriptToJson()">
+    TypeScript â†’ JSON
+</button>
+
+<button onclick="jsonToCSharp()">
+    JSON â†’ C#
+</button>
+
+<button onclick="cSharpToJson()">
+    C# â†’ JSON
+</button>
+
+<!-- PHP -->
+<button type="button" onclick="jsonToPhp()">
+    JSON â†’ PHP
+</button>
+
+<button type="button" onclick="phpToJson()">
+    PHP â†’ JSON
+</button>
+
+
+<!-- C++ -->
+<button type="button" onclick="jsonToCPlusPlus()">
+    JSON â†’ C++
+</button>
+
+<button type="button" onclick="cPlusPlusToJson()">
+    C++ â†’ JSON
+</button>
+
+
+<!-- Go -->
+<button type="button" onclick="jsonToGo()">
+    JSON â†’ Go
+</button>
+
+<button type="button" onclick="goToJson()">
+    Go â†’ JSON
+</button>
+<button onclick="jsonToKotlin()">
+    JSON â†’ Kotlin
+</button>
+
+<button onclick="kotlinToJson()">
+    Kotlin â†’ JSON
+</button>
+
+
+
+ </div>
+
+ <div class="button-group">
+ 
+  <button id="clearBtn2">
+
+                Clear
+
+            </button>
+
+            <button id="copyBtn2">
+
+                Copy
+
+            </button>
+
+            <button id="downloadBtn2">
+
+                Download
+
+            </button>
+</div>
+            </div></div>
+        <div class="panel">
+
+            <label for="output">
+
+                Formatted Output
+
+            </label>
+
+            <textarea
+                    id="output"
+                    readonly
+                    placeholder="Formatted data will appear here..."></textarea>
+
+        </div>
+<div id="csvTableContainer"></div>
+    </section>
+
+</div>
+
+<div id="downloadModal" class="download-modal">
+
+<div class="download-box">
+
+<h3>Download Output</h3>
+
+<input
+
+id="downloadFileName"
+
+type="text"
+
+value="output">
+
+<div id="downloadFormats">
+<button class="download-format" data-type="json">ðŸ“„ JSON</button>
+<button class="download-format" data-type="csv">ðŸ“Š CSV</button>
+<button class="download-format" data-type="xml">ðŸ§¾ XML</button>
+<button class="download-format" data-type="yaml">ðŸ“˜ YAML</button>
+<button class="download-format" data-type="txt">ðŸ“ TXT</button>
+<button class="download-format" data-type="pdf">ðŸ“• PDF</button>
+<button class="download-format" data-type="docx">ðŸ“˜ DOCX</button>
+<button class="download-format" data-type="xlsx">ðŸ“— Excel</button>
+
+</div>
+
+
+<div class="download-actions"> 
+<button id="downloadCancel">
+    Cancel
+</button>
+
+<button id="downloadConfirm">
+
+Download
+
+</button>
+<label>
+
+<input
+type="checkbox"
+id="downloadTimestamp">
+
+Append Date
+
+</label>
+</div>
+
+
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@3.0.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<script src="../js/download-manager.js"></script>
+
+<script src="json-convertor.js"></script>
+</body>
+
+</html>
+
+

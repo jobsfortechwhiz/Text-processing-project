@@ -1,0 +1,100 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Search and launch tools across all TextToolkit modules.">
+    <title>TextToolkit - All Tools</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="brand">
+            <div class="brand-mark">T</div>
+            <div>
+                <h1>TextToolkit</h1>
+                <p>One place for all your tools</p>
+            </div>
+        </div>
+        <span class="header-label">TOOLS PORTAL</span>
+    </header>
+
+    <main class="portal-main">
+        <section class="hero">
+            <p class="eyebrow">YOUR TOOLKIT, CONNECTED</p>
+            <h2>What do you want to do?</h2>
+            <p class="hero-description">
+                Search across all six modules and open the exact tool you need.
+            </p>
+
+            <div class="search-wrap">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <input
+                    id="globalSearch"
+                    type="search"
+                    placeholder="Search tools, formats, or actions..."
+                    autocomplete="off"
+                    aria-label="Search all TextToolkit tools">
+                <kbd> / </kbd>
+            </div>
+            <p class="search-hint">Search by tool name, action, file format, or module.</p>
+        </section>
+
+        <section class="catalogue-section">
+            <div class="catalogue-heading">
+                <div>
+                    <h2>Explore all tools</h2>
+                    <p id="resultsSummary">Browse tools by module</p>
+                </div>
+                <button id="clearSearchBtn" class="text-button" type="button">
+                    Clear search
+                </button>
+            </div>
+
+            <nav id="moduleFilters" class="module-filters" aria-label="Filter by module">
+                <button class="filter-chip active" type="button" data-module="all">
+                    All modules
+                </button>
+                <button class="filter-chip" type="button" data-module="code-diff">
+                    Code Diff
+                </button>
+                <button class="filter-chip" type="button" data-module="file-converter">
+                    File Converter
+                </button>
+                <button class="filter-chip" type="button" data-module="file-generator">
+                    File Generator
+                </button>
+                <button class="filter-chip" type="button" data-module="json-converter">
+                    JSON Converter
+                </button>
+                <button class="filter-chip" type="button" data-module="json-diff">
+                    JSON Diff
+                </button>
+                <button class="filter-chip" type="button" data-module="json-formatter">
+                    JSON Formatter
+                </button>
+            </nav>
+
+            <div id="toolCatalogue" class="tool-catalogue" aria-live="polite">
+                <div class="loading-state">Loading tools...</div>
+            </div>
+
+            <div id="emptyState" class="empty-state" hidden>
+                <div class="empty-icon">⌕</div>
+                <h3>No matching tools found</h3>
+                <p>Try another search term or select a different module.</p>
+                <button id="resetFiltersBtn" class="secondary-button" type="button">
+                    Show all tools
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <span>TextToolkit</span>
+        <span>Search. Select. Continue in the original tool.</span>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

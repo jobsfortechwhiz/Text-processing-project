@@ -4661,3 +4661,32 @@ document
     );
 
 });
+
+// JSON Converter portal deep links: focus only; never activate controls.
+document.addEventListener("DOMContentLoaded", function () {
+    const operation =
+        new URLSearchParams(window.location.search).get("operation") || "";
+
+    if (!operation) return;
+
+    let target = document.getElementById(operation);
+
+    if (!target) {
+        target = Array.from(
+            document.querySelectorAll("button[onclick]")
+        ).find(button =>
+            (button.getAttribute("onclick") || "")
+                .includes(operation + "(")
+        );
+    }
+
+    if (target) {
+        target.focus();
+        target.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    } else {
+        console.warn("Portal operation control not found:", operation);
+    }
+});
