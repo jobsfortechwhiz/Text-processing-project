@@ -94,3 +94,14 @@ services:
       - json-rest-adapter
     restart: unless-stopped
 
+  swagger-ui:
+    image: swaggerapi/swagger-ui:latest
+    ports:
+      - "8088:8080"
+    environment:
+      SWAGGER_JSON: /openapi/openapi.json
+    volumes:
+      - ./swagger/openapi.json:/openapi/openapi.json:ro
+    restart: unless-stopped
+
+

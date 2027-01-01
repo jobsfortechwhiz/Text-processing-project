@@ -1,0 +1,96 @@
+﻿
+services:
+  upp-backend:
+    image: upp-backend
+    restart: unless-stopped
+
+  json-rest-adapter:
+    build:
+      context: ./json-rest-adapter
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      GRAPHQL_URL: http://graphql-gateway:4000/
+    depends_on:
+      - graphql-gateway
+    restart: unless-stopped
+
+  fileconverter:
+    build:
+      context: .
+      dockerfile: Dockerfile.fileconverter
+    image: texttoolkit-fileconverter
+    ports:
+      - "8081:8081"
+    restart: unless-stopped
+  fileconverter-php:
+   build:
+    context: "./file convertor"
+    dockerfile: Dockerfile.php
+   image: texttoolkit-fileconverter-php
+   volumes:
+    - ./private:/var/www/private:ro
+   restart: unless-stopped
+
+  filegenerator:
+    image: texttoolkit-filegenerator
+    ports:
+      - "8082:8082"
+    restart: unless-stopped
+
+  jsonconverter:
+    build:
+      context: .
+      dockerfile: Dockerfile.jsonconverter
+    image: texttoolkit-jsonconverter
+    ports:
+      - "8083:8083"
+    restart: unless-stopped
+
+  jsonformatter:
+    image: texttoolkit-jsonformatter
+    ports:
+      - "8084:8084"
+    restart: unless-stopped
+
+  jsondiff:
+    image: texttoolkit-jsondiff
+    build:
+      context: .
+      dockerfile: Dockerfile.jsondiff
+    ports:
+      - "8085:8085"
+    restart: unless-stopped
+
+  codediff:
+    image: texttoolkit-codediff
+    ports:
+      - "8086:8086"
+    restart: unless-stopped
+
+  graphql-gateway:
+    build:
+      context: ./graphql-gateway
+      dockerfile: Dockerfile
+    ports:
+      - "4000:4000"
+    environment:
+      UPP_BASE_URL: http://upp-backend
+      FILE_CONVERTER_BASE_URL: http://fileconverter-php
+    depends_on:
+      - upp-backend
+      - fileconverter-php
+    restart: unless-stopped
+
+
+  json-convertor-portal:
+    build:
+      context: ./json-convertor-portal
+      dockerfile: Dockerfile
+    ports:
+      - "8087:80"
+    depends_on:
+      - json-rest-adapter
+    restart: unless-stopped
+

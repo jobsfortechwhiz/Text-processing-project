@@ -1,4 +1,4 @@
-const http = require("node:http");
+﻿const http = require("node:http");
 
 const GRAPHQL_URL =
   process.env.GRAPHQL_URL || "http://graphql-gateway:4000/";
@@ -111,11 +111,13 @@ const allowedOrigins = new Set([
   "http://localhost:8085",
   "http://localhost:8086",
   "http://localhost:8087",
+  "http://localhost:8088",
   "http://127.0.0.1:8083",
   "http://127.0.0.1:8084",
   "http://127.0.0.1:8085",
   "http://127.0.0.1:8086",
-  "http://127.0.0.1:8087"
+  "http://127.0.0.1:8087",
+  "http://127.0.0.1:8088"
 ]);
 
 function sendJson(res, status, data) {
@@ -484,5 +486,6 @@ server.listen(8080, "0.0.0.0", () => {
   console.log(`GraphQL gateway: ${GRAPHQL_URL}`);
   console.log(`Mapped operations: ${operationByEndpoint.size}`);
 });
+
 
 
